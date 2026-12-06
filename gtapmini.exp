@@ -4,13 +4,13 @@ Numeraire shock;
 Method = Johansen;
 Steps = 1;
 automatic accuracy = no;
-subintervals = 1;
 exogenous
           pop
           pcgdswld
           ams 
           tms
-          qo(ENDW_COMM,REG)  ;
+          qo(ENDW,REG)
+          cgdslack  ;
 Rest Endogenous ;
 
 Shock pcgdswld = uniform 10;

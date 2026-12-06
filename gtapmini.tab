@@ -3,7 +3,7 @@
     Mini Trade model 
     October 2019
     Terrie L. Walmsley
-    Base on GTAP Version 6.2
+    Based on GTAP Version 6.2
     ==================================
 
     --------------------
@@ -11,7 +11,9 @@
     --------------------
     version 1 (Oct 2019): GTAP without: taxes, transport margins, sluggish 
                           variables or the CDE.  
-                          Only import duties and iceberg costs are included.
+                          Only import duties and import-augmenting technical change 
+                          (iceberg costs) are included.
+    version 2 (Nov 2026): Changed some notation to help with documentation.
 
     -------------------------
     Overview of the Structure
@@ -23,7 +25,7 @@
 
     Modules:
         1.  Income and allocation across final consmption and savings
-        2.  Final onsumption
+        2.  Final consumption
         3.  Firms
         4.  International Trade
         5.  Equilibrium Conditions
@@ -31,9 +33,13 @@
 
     Appendices:
         A.  Summary Indices
-        B.  Variables included to allows for special closures
-        C.  Equivalent Variation
-        D.  Welfare Decomposition
+        B.  Equivalent Variation
+        C.  Welfare Decomposition 
+
+    Add-on modules:
+        A.  Alternative investment method
+        B.  Long run closure
+
 >!
 
 !<
@@ -66,19 +72,19 @@ File
     ---------------------
 
     |--------------------------------------|
-    |         DEMD_COMM                    |
+    |         DEMD                    |
     |----------------------------------------------------|
-    | ENDW_COMM |       TRAD_COMM          |  CGDS_COMM  |
+    | ENDW |       TRAD          |  CGDS  |
     |----------------------------------------------------|
-    |        NSAV_COMM                                   |
+    |        NSAV                                   |
     |----------------------------------------------------|
-                |                     PROD_COMM          |
+                |                     PROD          |
                 |----------------------------------------|
 
     For Endowments,
 
     |-------------------------|
-    | ENDW_COMM               |
+    | ENDW               |
     |-------------------------|
 >!
 
@@ -86,26 +92,26 @@ Set
     REG # regions in the model #
     read elements from file GTAPSETS header "H1";
 Set
-    TRAD_COMM # traded commodities #
+    TRAD # traded commodities #
     read elements from file GTAPSETS header "H2";
 Set
-    CGDS_COMM # capital goods commodities #
+    CGDS # capital goods commodities #
     read elements from file GTAPSETS header "H9";
 Set
-    ENDW_COMM # endowment commodities #
+    ENDW # endowment commodities #
     read elements from file GTAPSETS header "H6";
 Set
-    PROD_COMM # produced commodities # = TRAD_COMM union CGDS_COMM;
+    PRODN # produced commodities # = TRAD union CGDS;
 Set
-    DEMD_COMM # demanded commodities # = ENDW_COMM union TRAD_COMM;
+    DEMD # demanded commodities # = ENDW union TRAD;
 Set
-    NSAV_COMM # non-savings commodities # = DEMD_COMM union CGDS_COMM;
+    NSAV # non-savings commodities # = DEMD union CGDS;
 Subset
-    PROD_COMM is subset of NSAV_COMM;
+    PRODN is subset of NSAV;
 Set
-    ENDWC_COMM # capital endowment commodity # (capital);
+    ENDWC # capital endowment commodity # (capital);
 Subset
-    ENDWC_COMM is subset of ENDW_COMM;
+    ENDWC is subset of ENDW;
 
 !<
     ----------------------------
@@ -115,9 +121,9 @@ Subset
     We read in here almost all the base data, and define variables and
     coefficients associated with them.  
 
-    The READ statements are divided into six sections:
+    The READ statements are divided into seven sections:
 
-    Private Consumption
+    Consumption
     Saving
     Firms
     International Trade 
@@ -171,32 +177,32 @@ do add up appropriately (to 6 or 7 digits accuracy).
 >!
 
 !<
-    Private Consumption
-    -------------------
+    Consumption
+    -----------
 >!
 
 ! Final consumption - domestic !
-Variable (orig_level=1.0)(all,i,NSAV_COMM)(all,r,REG)
+Variable (orig_level=1.0)(all,i,NSAV)(all,r,REG)
     pm(i,r) # market price of commodity i in region r #;
-Variable (orig_level=VDPM)(all,i,TRAD_COMM)(all,r,REG)
-    qpd(i,r) # private hhld demand for domestic i in region s #;
+Variable (orig_level=VDPM)(all,i,TRAD)(all,r,REG)
+    qpd(i,r) # hhld demand for domestic i in region s #;
 
-Coefficient (ge 0)(all,i,TRAD_COMM)(all,r,REG)
-    VDPM(i,r) # private consumption expenditure on domestic i in r #;
-Update (all,i,TRAD_COMM)(all,r,REG)
+Coefficient (ge 0)(all,i,TRAD)(all,r,REG)
+    VDPM(i,r) # consumption expenditure on domestic i in r #;
+Update (all,i,TRAD)(all,r,REG)
     VDPM(i,r) = pm(i,r) * qpd(i,r);
 Read
     VDPM from file GTAPDATA header "VDPM";
 
 ! Final consumption - imports!
-Variable (orig_level=1.0)(all,i,TRAD_COMM)(all,r,REG)
+Variable (orig_level=1.0)(all,i,TRAD)(all,r,REG)
     pim(i,r) # market price of composite import i in region r #;
-Variable (orig_level=VIPM)(all,i,TRAD_COMM)(all,r,REG)
-    qpm(i,r) # private hhld demand for imports of i in region s #;
+Variable (orig_level=VIPM)(all,i,TRAD)(all,r,REG)
+    qpm(i,r) # hhld demand for imports of i in region s #;
 
-Coefficient (ge 0)(all,i,TRAD_COMM)(all,r,REG)
-    VIPM(i,r) # private consumption expenditure on i in r #;
-Update (all,i,TRAD_COMM)(all,r,REG)
+Coefficient (ge 0)(all,i,TRAD)(all,r,REG)
+    VIPM(i,r) # consumption expenditure on i in r #;
+Update (all,i,TRAD)(all,r,REG)
     VIPM(i,r)= pim(i,r) * qpm(i,r);
 Read
     VIPM from file GTAPDATA header "VIPM";
@@ -207,44 +213,42 @@ Read
 >!
 
 ! Firms use of Factors in production !
-Variable (orig_level=EVFM)(all,e,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)
+Variable (all,e,ENDW)(all,j,TRAD)(all,r,REG)
     qfe(e,j,r)  # demand for endowment e for use in ind. j in region r #;
 
-Coefficient (ge 0)(all,e,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)
+Coefficient (ge 0)(all,e,ENDW)(all,j,PRODN)(all,r,REG)
     EVFM(e,j,r) # producer expenditure on e by j in r valued at mkt prices #;
-Update (all,e,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)
+Update (all,e,ENDW)(all,j,TRAD)(all,r,REG)
     EVFM(e,j,r) = pm(e,r) * qfe(e,j,r);
 Read 
     EVFM from file GTAPDATA header "EVFM";
 ! EVFM is later replaced by VFM !
 
 ! Firms use of Intermediates - domestic, in producton !
-Variable (orig_level=VDFM)(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Variable (orig_level=VDFM)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     qfd(i,j,r)  # domestic good i demanded by industry j in region r #;
 
-Coefficient (ge 0)(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VDFM(i,j,r) # purchases of domestic i for use by j in region r #;
-Update (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Update (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VDFM(i,j,r) = pm(i,r) * qfd(i,j,r);
 Read
     VDFM from file GTAPDATA header "VDFM";
 
 ! Firms use of Intermediates - imported, in producton !
-Variable (orig_level=VIFM)(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Variable (orig_level=VIFM)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     qfm(i,j,r) # demand for i by industry j in region r #;
 
-Coefficient (ge 0)(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VIFM(i,j,r) # purchases of imports i for use by j in region r #;
-Update (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Update (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VIFM(i,j,r) = pim(i,r) * qfm(i,j,r);
 Read
     VIFM from file GTAPDATA header "VIFM";
 
-Coefficient (ge 0)(all,i,DEMD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VFM(i,j,r) # producer expenditure on e by j in r valued at mkt prices #;
-Formula (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)
-    VFM(i,j,r) = EVFM(i,j,r);
-Formula (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Formula (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VFM(i,j,r) = VDFM(i,j,r) + VIFM(i,j,r);
 
 !<
@@ -252,79 +256,93 @@ Formula (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
     --------------------
 >!
 
-! Policy variables - usually set exogensously !
-Variable (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    tms(i,r,s) # source-spec. change in tax on imports of i from r into s #;
-Variable (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+! Policy variables - usually set exogenously !
+Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
+    tms(i,r,s) # source-spec. power of tariff on imports of i from r into s #;
+Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
     ams(i,r,s) # import i from region r augmenting tech change in region s #;
 
 ! Trade !
-Variable (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
     pms(i,r,s) # dom. price for good i from r to region s (incl imp duties) #;
-Variable (orig_level=VIWS)(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Variable (orig_level=VWLD)(all,i,TRAD)(all,r,REG)(all,s,REG)
     qxs(i,r,s) # export sales of commodity i from r to region s #;
 
-Coefficient (ge 0)(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (ge 0)(all,i,TRAD)(all,r,REG)(all,s,REG)
     VIMS(i,r,s) # imports of i from r to s valued at domestic mkt prices #;
-Update (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Update (all,i,TRAD)(all,r,REG)(all,s,REG)
     VIMS(i,r,s) = pms(i,r,s) * qxs(i,r,s);
 Read
     VIMS from file GTAPDATA header "VIMS";
 
-Variable (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
     pcif(i,r,s) # FOB and CIF world price of commodity i supplied from r to s #;
 ! market price in exporting country, CIF and FOB prices are all the same in this 
 model since there are no export taxes of transportation margins. !
 
-Coefficient (ge 0)(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    VIWS(i,r,s) # imports of i from r to s valued CIF (tradeables only) #;
+Coefficient (ge 0)(all,i,TRAD)(all,r,REG)(all,s,REG)
+    VWLD(i,r,s) # imports of i from r to s valued CIF (tradeables only) #;
 ! Since there are no transport margins - imports are also exports values at fob 
 prices (VXWD in GTAP).!
-Update (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    VIWS(i,r,s) = pcif(i,r,s) * qxs(i,r,s);
+Update (all,i,TRAD)(all,r,REG)(all,s,REG)
+    VWLD(i,r,s) = pcif(i,r,s) * qxs(i,r,s);
 Read
-    VIWS from file GTAPDATA header "VIWS";
+    VWLD from file GTAPDATA header "VWLD";
 
-Coefficient (all,i,TRAD_COMM)(all,s,REG)
-    VIM(i,s) # Imports into region s (aggregated by source (exporting) country) #;
-Formula (all,i,TRAD_COMM)(all,s,REG)
+Coefficient (all,i,TRAD)(all,s,REG)
+    VIM(i,s) # Imports of commodity i into region s (aggregated by source (exporting) country) #;
+Formula (all,i,TRAD)(all,s,REG)
     VIM(i,s) = sum(rr,REG, VIMS(i,rr,s));
 
 ! Demand for imports aggregated by source (VIM) should also equal demand for 
 imports aggregated by agents (VIM_ALT). Note that we do not know demand for 
 imports by source and agent (supply chain data). The two are aggregated into a  
 common form and then equated.  !
-Coefficient (all,i,TRAD_COMM)(all,s,REG)
+Coefficient (all,i,TRAD)(all,s,REG)
     VIM_ALT(i,s) # imports into region s (aggregated by agent) #;
-Formula (all,i,TRAD_COMM)(all,s,REG)
-    VIM_ALT(i,s) = sum(j,PROD_COMM, VIFM(i,j,s)) + VIPM(i,s);
+Formula (all,i,TRAD)(all,s,REG)
+    VIM_ALT(i,s) = sum(j,PRODN, VIFM(i,j,s)) + VIPM(i,s);
+
+Coefficient (all,i,TRAD)(all,s,REG)
+    VIMP(i,s) # Imports of commodity i into region s at world prices#;
+Formula (all,i,TRAD)(all,s,REG)
+    VIMP(i,s) = sum(rr,REG, VWLD(i,rr,s));
+
+Coefficient (all,s,REG)
+    VIMPORTS(s) # Imports into region s at world prices #;
+Formula (all,s,REG)
+    VIMPORTS(s) = sum(i, TRAD, VIMP(i,s));
+
+Coefficient (all,i,TRAD)(all,s,REG)
+    VEXP(i,s) # Exports of commodity i by region r (aggregated by destination (importing) country) #;
+Formula (all,i,TRAD)(all,s,REG)
+    VEXP(i,s) = sum(rr, REG, VWLD(i,s,rr));
+
+Coefficient (all,s,REG)
+    VEXPORTS(s) # Exports by region r (aggregated by destination (importing) country) #;
+Formula (all,s,REG)
+    VEXPORTS(s) = sum(i, TRAD, VEXP(i,s));
 
 !<
     Production and Supply of Factor endowments
     ------------------------------------------
 >!
 
-Variable (orig_level=VOM)(all,i,NSAV_COMM)(all,r,REG)
-    qo(i,r) # ind. output (TRAD_COMM) and factor (ENDW_COMM) i in region r #;
+Variable (orig_level=VOM)(all,i,NSAV)(all,r,REG)
+    qo(i,r) # ind. output (TRAD) and factor (ENDW) i in region r #;
 
-Coefficient (all,i,NSAV_COMM)(all,r,REG)
+Coefficient (all,i,NSAV)(all,r,REG)
     VOM(i,r) # value of commodity or endow. i in region r at market prices #;
-Formula (all,e,ENDW_COMM)(all,r,REG)
-    VOM(e,r) = sum(j,PROD_COMM, VFM(e,j,r));
-Formula (all,j,PROD_COMM)(all,r,REG)
-    VOM(j,r) = sum(e,ENDW_COMM, VFM(e,j,r)) 
-             + sum(i,TRAD_COMM, (VDFM(i,j,r) + VIFM(i,j,r))) ;
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    VDM(i,r) # domestic sales of i in r at mkt prices (tradeables only) #;
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    VDM(i,r) = VDPM(i,r) + sum(j,PROD_COMM, VDFM(i,j,r));
+Formula (all,e,ENDW)(all,r,REG)
+    VOM(e,r) = sum(j,PRODN, EVFM(e,j,r));
+Formula (all,j,PRODN)(all,r,REG)
+    VOM(j,r) = sum(e,ENDW, EVFM(e,j,r)) + sum(i,TRAD, VDFM(i,j,r)) + sum(i,TRAD, VIFM(i,j,r));
 
 ! supply of domestic production should equal demand !
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
+Coefficient (all,i,TRAD)(all,r,REG)
     VOM_ALT(i,r) # value of commodity or endow. i in region r at market prices #;
-Formula (all,j,TRAD_COMM)(all,r,REG)
-    VOM_ALT(j,r) = VDM(j,r) + sum(s,REG, VIWS(j,r,s));
+Formula (all,i,TRAD)(all,r,REG)
+    VOM_ALT(i,r) = VDPM(i,r) + sum(j,PRODN, VDFM(i,j,r)) + VEXP(i,r);
 
 !<
     Saving
@@ -357,25 +375,25 @@ Variable (all,r,REG)
 Coefficient (all,r,REG)
     REGINV(r) # regional GROSS investment in r (value of "cgds" output) #;
 Formula (all,r,REG)
-    REGINV(r) = sum(h,CGDS_COMM, VOM(h,r));
+    REGINV(r) = sum(c,CGDS, VOM(c,r));
 
-Equation CAPGOODS
+Equation E_qoCGDS
 # eq'n defines a variable for gross investment (HT 54) #
 (all,r,REG)
     qcgds(r)
-        = sum(h,CGDS_COMM, [VOM(h,r) / REGINV(r)] * qo(h,r));
+        = sum(c,CGDS, [VOM(c,r) / REGINV(r)] * qo(c,r));
 
-Equation PRCGOODS
+Equation E_pcgds
 # eq'n defines the price of cgds (HT 55) #
 (all,r,REG)
-    pcgds(r) = sum(h,CGDS_COMM, [VOM(h,r) / REGINV(r)] * pm(h,r));
+    pcgds(r) = sum(c,CGDS, [VOM(c,r) / REGINV(r)] * pm(c,r));
 
-! Net investment !
+! Capital stocks, depreciation and net investment !
 Variable (all,r,REG)
     kb(r) # beginning-of-period capital stock in r #;
 
 Coefficient (ge 0)(all,r,REG)
-    VDEP(r) # value of capital depeciation in r (exogenous) #;
+    VDEP(r) # value of capital depreciation in r (exogenous) #;
 Update (all,r,REG)
     VDEP(r) = kb(r) * pcgds(r);
 Read
@@ -384,19 +402,18 @@ Read
 Coefficient (all,r,REG)
     NETINV(r) # regional NET investment in region r #;
 Formula (all,r,REG)
-    NETINV(r) = sum(h,CGDS_COMM, VOM(h,r)) - VDEP(r);
+    NETINV(r) = sum(c,CGDS, VOM(c,r)) - VDEP(r);
 
-Equation KAPSVCES
-# eq'n defines a variable for capital services (HT 52) #
-(all,r,REG)
-    kb(r)
-        = sum(h,ENDWC_COMM, [VOM(h,r) / sum(k,ENDWC_COMM, VOM(k,r))] * qo(h,r));
-
-! Capital stocks !
 Coefficient (all,r,REG)
     VKB(r) ;
 Read VKB from file GTAPDATA header "VKB";
-Update (all,r,REG)  VKB(r) = pcgds(r) * kb(r) ;
+Update (all,r,REG)  
+    VKB(r) = pcgds(r) * kb(r) ;
+
+Equation E_kb
+# eq'n defines a variable for capital services (HT 52) #
+(all,r,REG)
+    kb(r) = sum(k,ENDWC, [VOM(k,r) / sum(kk,ENDWC, VOM(kk,r))] * qo(k,r));
 
 !<
     Population
@@ -407,7 +424,7 @@ Variable (all,r,REG)
     pop(r) # regional population - exogenous #;
 
 Coefficient (all,r,REG) 
-    POPN(r) #population fo region r# ;
+    POPN(r) #population for region r# ;
 Read POPN from file GTAPDATA header "POP";
 Update (all,r,REG)  POPN(r) = pop(r) ;
 
@@ -416,21 +433,21 @@ Update (all,r,REG)  POPN(r) = pop(r) ;
     ------------
 >!
 
-! Arminigton elasticities !
-Coefficient (parameter)(all,i,TRAD_COMM)
+! Armington elasticities !
+Coefficient (parameter)(all,i,TRAD)
     ESUBD(i)
     # region-generic el. of sub. domestic/imported for all agents #;
 Read
     ESUBD from file GTAPPARM header "ESBD";
 
-Coefficient (parameter)(all,i,TRAD_COMM)
+Coefficient (parameter)(all,i,TRAD)
     ESUBM(i)
     # region-generic el. of sub. among imports of i in Armington structure #;
 Read
     ESUBM from file GTAPPARM header "ESBM";
 
 ! Elasticities used from Firms demand for value added and intermediates !
-Coefficient (parameter)(all,j,PROD_COMM)
+Coefficient (parameter)(all,j,PRODN)
     ESUBVA(j)
     # elst. of sub. capital/labor/land, in production of value added in j #;
 Read
@@ -442,7 +459,7 @@ Read
     =======
 
     1. Income
-    2. Private Consumption
+    2. Consumption
     3. Firms
     4. International Trade
     5. Equilibrium Conditions
@@ -462,7 +479,7 @@ Read
 
     And since Income = Expenditure
 
-    Income = private expenditure + savings
+    Income = consumption + savings
 
 >!
 
@@ -470,15 +487,15 @@ Variable (all,r,REG)
     y(r) # regional household income in region r #;
 
 ! income from expenditure side !
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    VPM(i,r) # private hhld expenditure on i in r valued at agent's prices #;
-Formula (all,i,TRAD_COMM)(all,r,REG)
+Coefficient (all,i,TRAD)(all,r,REG)
+    VPM(i,r) # hhld expenditure on i in r valued at agent's prices #;
+Formula (all,i,TRAD)(all,r,REG)
     VPM(i,r) = VDPM(i,r) + VIPM(i,r);
 
 Coefficient (all,r,REG)
-    PRIVEXP(r) # private consumption expenditure in region r #;
+    PRIVEXP(r) # consumption expenditure in region r #;
 Formula (all,r,REG)
-    PRIVEXP(r) = sum(i,TRAD_COMM, VPM(i,r));
+    PRIVEXP(r) = sum(i,TRAD, VPM(i,r));
 
 Coefficient (all,r,REG)
     INCOME(r) # level of expenditure, which equals NET income in region r #;
@@ -486,26 +503,26 @@ Formula (all,r,REG)
     INCOME(r) = PRIVEXP(r) + SAVE(r);
 
 ! income from income side = income from expenditure side !
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     MTAX(i,r,s) # tax on imports of good i from source r in destination s #;
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    MTAX(i,r,s) = VIMS(i,r,s) - VIWS(i,r,s);
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
+    MTAX(i,r,s) = VIMS(i,r,s) - VWLD(i,r,s);
 
 ! check income from expenditure side (INCOME) equals income from income side 
 (INCOME_ALT)!
 Coefficient (all,s,REG)
     INCOME_ALT(s) # Income measured via income side #;
 Formula (all,s,REG)
-    INCOME_ALT(s) = sum(i,ENDW_COMM, VOM(i,s)) - VDEP(s) 
-                  + sum(i,TRAD_COMM, sum(r,REG, MTAX(i,r,s))) ;
+    INCOME_ALT(s) = sum(e,ENDW, VOM(e,s)) - VDEP(s) 
+                  + sum(i,TRAD, sum(r,REG, MTAX(i,r,s))) ;
 
-Equation REGIONALINCOME
+Equation E_y
 # regional income = sum of primary factor income and indirect tax receipts #
 (all,s,REG)
     INCOME(s) * y(s)
-        = sum(i,ENDW_COMM, VOM(i,s) * [pm(i,s) + qo(i,s)])
+        = sum(e,ENDW, VOM(e,s) * [pm(e,s) + qo(e,s)])
         - VDEP(s)  * [pcgds(s) + kb(s)]
-        + sum(i,TRAD_COMM, sum(r,REG, VIMS(i,r,s) * [tms(i,r,s)]
+        + sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * [tms(i,r,s)]
         + MTAX(i,r,s) * [pcif(i,r,s) + qxs(i,r,s)]));
 
 ! Allocation across consumption and saving!
@@ -514,61 +531,68 @@ Equation REGIONALINCOME
 Cobb Douglas function !
 
 Variable (all,r,REG)
-    yp(r) # regional private consumption expenditure in region r #;
+    yp(r) # regional consumption expenditure in region r #;
 
-Equation PRIVCONSEXP
-# private consumption expenditure #
+Equation E_yp
+# consumption expenditure #
 (all,r,REG)
     yp(r) = y(r) ;
 
-Equation SAVING
+Equation E_qsave
 # saving #
 (all,r,REG)
     psave(r) + qsave(r) = y(r) ;
 
 !<
-    -----------------------------
-    2. Private Consumption Module
-    -----------------------------
+    ----------------------
+    2. Consumption Module
+    ----------------------
 >!
 
 Variable (all,r,REG)
-    ppriv(r) # price index for private consumption expenditure in region r #;
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    pp(i,r) # private consumption price for commodity i in region r #;
+    qpriv(r) # real consumption index for consumption expenditure in region r #;
 Variable (all,r,REG)
-    up(r) # per capita utility from private expend. in region r #;
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    qp(i,r) # private hhld demand for commodity i in region r #;
+    ppriv(r) # price index for consumption expenditure in region r #;
+Variable (all,i,TRAD)(all,r,REG)
+    pp(i,r) # consumption price for commodity i in region r #;
+Variable (all,r,REG)
+    up(r) # per capita utility from expend. in region r #;
+Variable (all,i,TRAD)(all,r,REG)
+    qp(i,r) # hhld demand for commodity i in region r #;
 
-Equation PCOMPRICE
-# private consumption price for composite commodities #
-(all,i,TRAD_COMM)(all,r,REG)
+Equation E_pp
+# consumption price for composite commodities #
+(all,i,TRAD)(all,r,REG)
     VPM(i,r) * pp(i,r) = VIPM(i,r) * pim(i,r) + VDPM(i,r) * pm(i,r);
 
-Equation PHHLDINDEX
-# price index for private consumption expenditure #
+Equation E_ppriv
+# price index for consumption expenditure #
 (all,r,REG)
-    PRIVEXP(r) * ppriv(r) = sum(i,TRAD_COMM, VPM(i,r) * pp(i,r));
-Equation PRIVU
-# utility from government consumption in r #
+    PRIVEXP(r) * ppriv(r) = sum(i,TRAD, VPM(i,r) * pp(i,r));
+Equation E_qpriv
+# consumption expenditure in r #
 (all,r,REG)
-    yp(r) - pop(r) = ppriv(r) + up(r);
+    yp(r) = ppriv(r) + qpriv(r);
 
-Equation FNLDEM
+Equation E_up
+# per capita utility from consumption in r #
+(all,r,REG)
+    up(r) = qpriv(r) - pop(r) ;
+
+Equation E_qp
 # government consumption demands for composite commodities (HT 41) #
-(all,i,TRAD_COMM)(all,r,REG)
-    qp(i,r) - pop(r) = up(r) - [pp(i,r) - ppriv(r)];
+(all,i,TRAD)(all,r,REG)
+    qp(i,r) = qpriv(r) - [pp(i,r) - ppriv(r)];
 
 ! Domestic v imported demand Nest !
-Equation PHHLDDOM
-# private consumption demand for domestic goods (HT 48) #
-(all,i,TRAD_COMM)(all,r,REG)
+Equation E_qpd
+# consumption demand for domestic goods (HT 48) #
+(all,i,TRAD)(all,r,REG)
     qpd(i,r) = qp(i,r) + ESUBD(i) * [pp(i,r) - pm(i,r)];
 
-Equation PHHLDAGRIMP
-# private consumption demand for aggregate imports (HT 49) #
-(all,i,TRAD_COMM)(all,r,REG)
+Equation E_qpm
+# consumption demand for aggregate imports (HT 49) #
+(all,i,TRAD)(all,r,REG)
     qpm(i,r) = qp(i,r) + ESUBD(i) * [pp(i,r) - pim(i,r)];
 
 !<
@@ -602,75 +626,70 @@ N.B., investment goods are also "produced" by the cgds sector.
 ! Top level: intermediate demand and Value added !
 
 ! Intermediate goods !
-Variable (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Variable (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     pf(i,j,r) # firms' price for commodity i for use by j in r #;
-Variable (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+Variable (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     qf(i,j,r) # demand for commodity i for use by j in region r #;
 
-Equation ICOMPRICE
+Equation E_pf
 # industry price for composite commodities (HT 30) #
-(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VFM(i,j,r) * pf(i,j,r) = VIFM(i,j,r) * pim(i,r) + VDFM(i,j,r) * pm(i,r);
 
-Equation INTDEMAND
+Equation E_qf
 # industry demands for intermediate inputs, including cgds #
-(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     qf(i,j,r)
         = qo(j,r) ;
 
 ! Domestic v imported demand Nest !
-Equation INDIMP
-# industry j demands for composite import i (HT 31) #
-(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
-    qfm(i,j,r) = qf(i,j,r) - ESUBD(i) * [pim(i,r) - pf(i,j,r)];
-
-Equation INDDOM
+Equation E_qfd
 # industry j demands for domestic good i (HT 32) #
-(all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+(all,i,TRAD)(all,j,PRODN)(all,r,REG)
     qfd(i,j,r) = qf(i,j,r) - ESUBD(i) * [pm(i,r) - pf(i,j,r)];
 
+Equation E_qfm
+# industry j demands for composite import i (HT 31) #
+(all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    qfm(i,j,r) = qf(i,j,r) - ESUBD(i) * [pim(i,r) - pf(i,j,r)];
+
 ! Value added !
-Variable (all,j,TRAD_COMM)(all,r,REG)
+Variable (all,j,TRAD)(all,r,REG)
     pva(j,r) # firms' price of value added in industry j of region r #;
-Variable (all,j,TRAD_COMM)(all,r,REG)
+Variable (all,j,TRAD)(all,r,REG)
     qva(j,r) # value added in industry j of region r #;
 
-Coefficient (all,j,TRAD_COMM)(all,r,REG)
+Coefficient (all,j,TRAD)(all,r,REG)
     VVA(j,r) # value added in activity j in region r #;
-Formula (all,j,TRAD_COMM)(all,r,REG)
-    VVA(j,r) = sum(e,ENDW_COMM, VFM(e,j,r));
+Formula (all,j,TRAD)(all,r,REG)
+    VVA(j,r) = sum(e,ENDW, EVFM(e,j,r));
 
-Equation VAPRICE
+Equation E_pva
 # effective price of primary factor composite in each sector/region (HT 33) #
-(all,j,TRAD_COMM)(all,r,REG)
-    VVA(j,r) * pva(j,r) = sum(e,ENDW_COMM, VFM(e,j,r) * [pm(e,r)]);
+(all,j,TRAD)(all,r,REG)
+    VVA(j,r) * pva(j,r) = sum(e,ENDW, EVFM(e,j,r) * [pm(e,r)]);
 
-Equation VADEMAND
+Equation E_qva
 # sector demands for primary factor composite #
-(all,j,TRAD_COMM)(all,r,REG)
+(all,j,TRAD)(all,r,REG)
     qva(j,r) = qo(j,r);
 
 ! Demand for factors !
-Equation ENDWDEMAND
+Equation E_qfe
 # demands for endowment commodities #
-(all,e,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)
+(all,e,ENDW)(all,j,TRAD)(all,r,REG)
     qfe(e,j,r) = qva(j,r)
         - ESUBVA(j) * [pm(e,r) - pva(j,r)];
 
-Equation ENDWDEMAND_CGDS
-# demands for endowment commodities - no endowments used in production of cgds #
-(all,i,ENDW_COMM)(all,j,CGDS_COMM)(all,r,REG)
-    qfe(i,j,r) = 0 ;
-
 ! Zero Profits Equations: Price (market) of good depends on cost of producing 
 the good. !
-Equation ZEROPROFITS
+Equation E_pm
 # industry zero pure profits condition #
-(all,j,PROD_COMM)(all,r,REG)
+(all,j,PRODN)(all,r,REG)
     VOM(j,r) * pm(j,r) 
-        = sum(e,ENDW_COMM, VFM(e,j,r) * [pm(e,r)])
-        + sum(i,TRAD_COMM, VDFM(i,j,r) * [pm(i,r)])
-        + sum(i,TRAD_COMM, VIFM(i,j,r) * [pim(i,r)]);
+        = sum(e,ENDW, EVFM(e,j,r) * [pm(e,r)])
+        + sum(i,TRAD, VDFM(i,j,r) * [pm(i,r)])
+        + sum(i,TRAD, VIFM(i,j,r) * [pim(i,r)]);
 
 !<
     ----------------------
@@ -679,40 +698,40 @@ Equation ZEROPROFITS
 >!
 
 ! Price linkages !
-Equation EXPRICES
+Equation E_pcif
 # eq'n links agent's and world prices #
-(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+(all,i,TRAD)(all,r,REG)(all,s,REG)
     pcif(i,r,s) = pm(i,r) ;
 ! No export taxes or transporation margins, so CIF price is the market price of 
 the good !
 
-Equation MKTPRICES
+Equation E_pms
 # eq'n links price of imports to world price via tariff #
-(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+(all,i,TRAD)(all,r,REG)(all,s,REG)
     pms(i,r,s) = tms(i,r,s) + pcif(i,r,s);
 
 ! Demand for imports !
-Variable (all,i,TRAD_COMM)(all,s,REG)
+Variable (all,i,TRAD)(all,s,REG)
     qim(i,s) # aggregate imports of i in region s, market price weights #;
 
-Equation DPRICEIMP
+Equation E_pim
 # price for aggregate imports (HT 28) #
-(all,i,TRAD_COMM)(all,s,REG)
+(all,i,TRAD)(all,s,REG)
     VIM(i,s) * pim(i,s) = sum(r,REG, VIMS(i,r,s) * [pms(i,r,s) - ams(i,r,s)]);
 
 ! Demand for imports equal demand for imports for final consumption and by firms
 (and investment) for intermediate inputs !
-Equation MKTCLIMP
+Equation E_qim
 # eq'n assures mkt clearing for imported goods entering each region (HT 2) #
-(all,i,TRAD_COMM)(all,r,REG)
+(all,i,TRAD)(all,r,REG)
     VIM(i,r) * qim(i,r)
-        = sum(j,PROD_COMM, VIFM(i,j,r) * qfm(i,j,r))
+        = sum(j,PRODN, VIFM(i,j,r) * qfm(i,j,r))
         + VIPM(i,r) * qpm(i,r);
 
-! Demand for imports by source country !
-Equation IMPORTDEMAND
+! Demand for imports by source country - armington level 2!
+Equation E_qxs
 # regional demand for disaggregated imported commodities by source (HT 29)  #
-(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+(all,i,TRAD)(all,r,REG)(all,s,REG)
     qxs(i,r,s)
         = -ams(i,r,s) + qim(i,s)
         - ESUBM(i) * [pms(i,r,s) - ams(i,r,s) - pim(i,s)];
@@ -724,40 +743,41 @@ Equation IMPORTDEMAND
 >!
 
 ! Market Clearing Conditions !
-
-! Production = Demand for domestic goods plus exports !
-Variable (orig_level=VDM)(all,i,TRAD_COMM)(all,r,REG)
-    qds(i,r) # domestic sales of commodity i in r #;
-Equation MKTCLDOM
-# eq'n assures market clearing for domestic sales (HT 3) #
-(all,i,TRAD_COMM)(all,r,REG)
-    VDM(i,r) * qds(i,r)
-        = sum(j,PROD_COMM, VDFM(i,j,r) * qfd(i,j,r))
-        + VDPM(i,r) * qpd(i,r);
-
-Equation MKTCLTRD_MARG
-# eq'n assures market clearing for margins commodities (HT 1) #
-(all,i,TRAD_COMM)(all,r,REG)
+Equation E_qoTRAD
+# eq'n assures market clearing for commodities #
+(all,i,TRAD)(all,r,REG)
     VOM(i,r) * qo(i,r)
-        = VDM(i,r) * qds(i,r)
-        + sum(s,REG, VIWS(i,r,s) * qxs(i,r,s));
+        = sum(j,PRODN, VDFM(i,j,r) * qfd(i,j,r))
+        + VDPM(i,r) * qpd(i,r)
+        + sum(s,REG, VWLD(i,r,s) * qxs(i,r,s));
 
 ! Demand for Endowments/factors by firms must equal supply of endowments (qo) !
-Equation MKTCLENDWM
-# eq'n assures mkt clearing for perfectly mobile endowments in each r (HT 4) #
-(all,e,ENDW_COMM)(all,r,REG)
-    VOM(e,r) * qo(e,r) = sum(j,PROD_COMM, VFM(e,j,r) * qfe(e,j,r)) ;
+Equation E_qoENDW
+# eq'n assures mkt clearing for mobile endowments in each r #
+(all,e,ENDW)(all,r,REG)
+    VOM(e,r) * qo(e,r) = sum(j,TRAD, EVFM(e,j,r) * qfe(e,j,r)) ;
 
 !<
     ----------------------------
     6. Investment and Walras Law
     ----------------------------
 
-    Simplified version of GTAP - all regional savings is aggregated into a global 
-    pool. Savings is then allocated across regions for investment purposes in the 
-    same proportions.
+    In the MiniT model the trade balance relative to income of REGBUTONE regions
+    is fixed. This determines investment.
+
+    Why REGBUTONE?  
+    Because if all regions except one have a fixed trade balance relative to 
+    income, the last regions trade balance is known.  It must be whatever ensures 
+            global exports = global imports.  
+
 >!
 
+! Special set for fixing trade balance !
+Set ONE # Last region # = (all,r,REG: $POS(r) = maxs(rr, REG, $POS(rr)));
+Set REGBUTONE # all regions except Last region # = REG - ONE ;
+
+! Global savings and global investment is used to check walras law and pcgdswld
+ is defined as the numeraire. !
 Variable
     pcgdswld # world average price of capital goods (net investment weights) #;
 Variable
@@ -775,6 +795,17 @@ Coefficient
 Formula
     GLOBINV = sum(r,REG, NETINV(r));
 
+! price of savings !
+Equation E_psave
+# savings price is set equal to global price #
+(all,r,REG)
+    psave(r) = pcgdswld ;
+
+! global price of savings!
+Equation E_pcgdswld
+# eq'n generates a price index for the aggregate global cgds composite #
+    pcgdswld = sum(r,REG, [NETINV(r) / GLOBINV] * pcgds(r));
+
 ! Total global (net) investment (GLOBINV) should equal total global savings 
 (GLOBINV_ALT) !
 Coefficient
@@ -782,34 +813,20 @@ Coefficient
 Formula
     GLOBINV_ALT = sum(r,REG, SAVE(r));
 
-Equation WALRAS_D
+Equation E_walras_dem
 # Extra eq'n computes change in demand in the omitted market. #
     GLOBINV * walras_dem = sum(r,REG, SAVE(r) * [psave(r) + qsave(r)]);
 
-! Net Investment in each region rises by the same amount - globalcgds !
-Equation RORGLOBAL
-# net investment depends on clobalcgds  #
-(all,r,REG)
-    [REGINV(r) / NETINV(r)] * qcgds(r) - [VDEP(r) / NETINV(r)] * kb(r)
-        = globalcgds ;
-
-! price of savings !
-Equation SAVEPRICE
-# savings price #
-(all,r,REG)
-    psave(r) = pcgdswld ;
-
-! global price of savings!
-Equation PRICGDS
-# eq'n generates a price index for the aggregate global cgds composite #
-    pcgdswld = sum(r,REG, [NETINV(r) / GLOBINV] * pcgds(r));
+Equation E_globalcgds
+# either expected global rate of return or global net investment (HT 11) #
+    globalcgds = sum(r,REG, [REGINV(r) / GLOBINV] * qcgds(r) - [VDEP(r) / GLOBINV] * kb(r));
 
 ! check on walras law!
-Equation WALRAS_S
+Equation E_walras_sup
 # Extra eq'n computes change in supply in the omitted market. #
     walras_sup = pcgdswld + globalcgds;
 
-Equation WALRAS
+Equation E_walraslack
 # Check Walras' Law.  Value of "walraslack" should be zero, endogenously. #
     walras_sup = walras_dem + walraslack;
 
@@ -819,9 +836,10 @@ Equation WALRAS
     ==========
 
         A.  Summary Indices
-        B.  Variables included to allows for special closures
-        C.  Equivalent Variation
-        D.  Welfare Decomposition
+        B.  Equivalent Variation
+        C.  Welfare Decomposition
+        D.  Alternative investment method and long run closure
+
 >!
 
 !<
@@ -834,33 +852,33 @@ Equation WALRAS
 >!
 
 ! Real factor prices !
-Variable (orig_level=1.0)(all,e,ENDW_COMM)(all,r,REG)
+Variable (orig_level=1.0)(all,e,ENDW)(all,r,REG)
     pfactreal(e,r) # ratio of return to primary factor i to CPI in r #;
-Equation REALRETURN
+Equation E_pfactreal
 # eq'n defines the real rate of return to primary factor i in region r #
-(all,e,ENDW_COMM)(all,r,REG)
+(all,e,ENDW)(all,r,REG)
     pfactreal(e,r) = pm(e,r) - ppriv(r);
 
 ! Terms of trade !
 Variable (orig_level=1.0)(all,r,REG)
     psw(r) # index of prices received for tradeables produced in r #;
-Equation REGSUPRICE
+Equation E_psw
 # estimate change in index of prices received for tradeables i produced in r #
 (all,r,REG)
-    sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s))) * psw(r)
-        = sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s) * pcif(i,r,s)));
+    VEXPORTS(r) * psw(r)
+        = sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s)));
 
 Variable (orig_level=1.0)(all,s,REG)
     pdw(s) # index of prices paid for tradeables used in region r #;
-Equation REGDEMPRICE
+Equation E_pdw
 # estimate change in index of prices paid for tradeable products used in r #
 (all,s,REG)
-    sum(i,TRAD_COMM, sum(r,REG, VIWS(i,r,s))) * pdw(s)
-        = sum(i,TRAD_COMM, sum(r,REG, VIWS(i,r,s) * pcif(i,r,s)));
+    VIMPORTS(s) * pdw(s)
+        = sum(i,TRAD, sum(r,REG, VWLD(i,r,s) * pcif(i,r,s)));
 
 Variable (orig_level=1.0)(all,r,REG)
     tot(r) # terms of trade for region r: tot(r) = psw(r) - pdw(r) #;
-Equation TOTeq
+Equation E_tot
 # terms of trade equation computed as difference in psw and pdw (HT 66) #
 (all,r,REG)
     tot(r) = psw(r) - pdw(r);
@@ -870,108 +888,87 @@ Coefficient (all,r,REG)
     GDP(r) # Gross Domestic Product in region r #;
 Formula (all,r,REG)
     GDP(r)
-        = sum(i,TRAD_COMM, VPM(i,r))
-        + sum(k,CGDS_COMM, VOM(k,r))
-        + sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s)))
-        - sum(i,TRAD_COMM, sum(s,REG, VIWS(i,s,r)));
+        = sum(i,TRAD, VPM(i,r))
+        + sum(c,CGDS, VOM(c,r))
+        + sum(i,TRAD, sum(s,REG, VWLD(i,r,s)))
+        - sum(i,TRAD, sum(s,REG, VWLD(i,s,r)));
 
 Variable (orig_level=GDP)(all,r,REG)
     qgdp(r) # GDP quantity index #;
-Equation QGDP_r
+Equation E_qgdp
 # GDP quantity index #
 (all,r,REG)
     GDP(r) * qgdp(r)
-        = sum(i,TRAD_COMM, VPM(i,r) * qp(i,r))
+        = sum(i,TRAD, VPM(i,r) * qp(i,r))
         + REGINV(r) * qcgds(r)
-        + sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s) * qxs(i,r,s)))
-        - sum(i,TRAD_COMM, sum(s,REG, VIWS(i,s,r) * qxs(i,s,r)));
+        + sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * qxs(i,r,s)))
+        - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * qxs(i,s,r)));
 
 ! exports !
-Variable (all,i,TRAD_COMM)(all,r,REG)
+Variable (all,i,TRAD)(all,r,REG)
     qxw(i,r) # aggregate exports of i from region r, FOB weights #;
-Equation QREGEX_ir_MARG
+Equation E_qxw
 # change in volume of exports of margin commodity m from r #
-(all,i,TRAD_COMM)(all,r,REG)
-    sum(s,REG, VIWS(i,r,s)) * qxw(i,r)
-        = sum(s,REG, VIWS(i,r,s) * qxs(i,r,s)) ;
+(all,i,TRAD)(all,r,REG)
+    VEXP(i,r) * qxw(i,r)
+        = sum(s, REG, VWLD(i,r,s) * qxs(i,r,s)) ;
 
 Variable (all,r,REG)
     qxwreg(r) # volume of merchandise exports, by region #;
-Equation QREGEX_r
+Equation E_qxwreg
 # computes % change in quantity index of exports, by region #
 (all,r,REG)
-    sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s))) * qxwreg(r) 
-         = sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s)) * qxw(i,r));
+    VEXPORTS(r) * qxwreg(r) 
+         = sum(i,TRAD, sum(s,REG, VWLD(i,r,s)) * qxw(i,r));
 
 ! imports !
-Variable (all,i,TRAD_COMM)(all,s,REG)
+Variable (all,i,TRAD)(all,s,REG)
     qiw(i,s) # aggregate imports of i into region s, CIF weights #;
-Equation QREGIM_is
+Equation E_qiw
 # change in volume of imports of commodity i into s #
-(all,i,TRAD_COMM)(all,s,REG)
-    sum(r,REG, VIWS(i,r,s)) * qiw(i,s) = sum(r,REG, VIWS(i,r,s) * qxs(i,r,s));
+(all,i,TRAD)(all,s,REG)
+    VIMP(i,s) * qiw(i,s) = sum(r,REG, VWLD(i,r,s) * qxs(i,r,s));
 
 Variable (all,r,REG)
     qiwreg(r) # volume of merchandise imports, by region #;
-Equation QREGIM_s
+Equation E_qiwreg
 # computes % change in quantity index of imports, by region #
 (all,s,REG)
-    sum(i,TRAD_COMM, sum(r,REG, VIWS(i,r,s))) * qiwreg(s) 
-      = sum(i,TRAD_COMM, sum(r,REG, VIWS(i,r,s)) * qiw(i,s));
+    VIMPORTS(s) * qiwreg(s) 
+      = sum(i,TRAD, sum(r,REG, VWLD(i,r,s)) * qiw(i,s));
 
 ! Trade balance !
-Variable (change)(all,r,REG)
-    DTBAL(r) # change in trade balance X - M, $ US million #;
-Equation TRADEBALANCE
-# computes change in trade balance (X - M), by region (HT 98) #
-(all,r,REG)
-    DTBAL(r)
-        = (sum(s,REG, sum(i,TRAD_COMM, VIWS(i,r,s) /100 
-                   * (qxs(i,r,s) + pcif(i,r,s)))) 
-        - sum(s,REG, sum(i,TRAD_COMM, VIWS(i,s,r) /100 
-                   * (qxs(i,s,r) + pcif(i,s,r))))) ;
-
-!<
-    -----------------------------------------------------
-    B.  Variables included to allows for special closures
-    -----------------------------------------------------
->!
-
-Variable (all,r,REG)
-    ke(r) # end-of-period capital stock in r #;
-
-! Long run closure where investment adds to capital stocks !
-Equation KEND
-# End cap. stock equals begin. cap. stock plus net invest. (gross less deprec.) #
-(all,r,REG)
-    [VKB(r) + NETINV(r)] * ke(r) = REGINV(r) * qcgds(r) 
-                                 + [VKB(r) - VDEP(r)] * kb(r) ;
-
-Variable (all,i,ENDWC_COMM)(all,r,REG)
-    expand(i,r) # change in investment levels relative to endowment stock #;
-! Used to implement a long run closure !
-Equation BALDWIN
-# change in investment levels relative to endowment stock #
-(all,i,ENDWC_COMM)(all,r,REG)
-    expand(i,r) = qcgds(r) - qo(i,r);
-
-! Fix trade Balance by endoegnising investment !
 Coefficient (all,r,REG)
     TBAL(r) # trade balance for region r #;
 Formula (all,r,REG)
-    TBAL(r) = sum(s,REG, sum(i,TRAD_COMM, VIWS(i,r,s))) 
-            - sum(s,REG, sum(i,TRAD_COMM, VIWS(i,s,r)));
+    TBAL(r) = VEXPORTS(r) - VIMPORTS(r);
+
+Coefficient (all,r,REG)
+    TBAL_ALT(r) # trade balance for region r #;
+Formula (all,r,REG)
+    TBAL_ALT(r) = SAVE(r) + VDEP(r) - REGINV(r)  ;
+
+Variable (change)(all,r,REG)
+    DTBAL(r) # change in trade balance X - M, $ US million #;
+Equation E_DTBAL
+# computes change in trade balance (X - M), by region (HT 98) #
+(all,r,REG)
+    DTBAL(r)
+        = (sum(s,REG, sum(i,TRAD, VWLD(i,r,s) /100 
+                   * (qxs(i,r,s) + pcif(i,r,s)))) 
+        - sum(s,REG, sum(i,TRAD, VWLD(i,s,r) /100 
+                   * (qxs(i,s,r) + pcif(i,s,r))))) ;
 
 Variable (change)(all,r,REG)
     DTBALR(r) # change in ratio of trade balance to regional income #;
-Equation DTBALRATIO
+Equation E_DTBALR
 # change in ratio of trade balance to regional income #
 (all,r,REG)
     100 * INCOME(r) * DTBALR(r) = 100 * DTBAL(r) - TBAL(r) * y(r);
 
 !<
     -----------------------
-    C. Equivalent Variation
+    B. Equivalent Variation
     -----------------------
 
 >!
@@ -983,21 +980,21 @@ Variable (all,r,REG)
 Variable (all,r,REG)
     u(r) # per capita utility from aggregate hhld expend. in region r #;
 
-Equation PRICEINDEXREG
+Equation E_p
     # price index for disposition of income by regional household #
     (all,r,REG)
     INCOME(r) * p(r)
         = PRIVEXP(r) * ppriv(r)
         + SAVE(r) * psave(r);
 
-Equation UTILITY
+Equation E_u
 # regional household utility #
 (all,r,REG)
     u(r) = [y(r) - pop(r) - p(r)] ;
 
 Variable (all,r,REG)
     yev(r) # regional household income in region r, for EV calc. #;
-Equation INCOME_EQUIV
+Equation E_yev
 # equivalent income #
 (all,r,REG)
     u(r) = [yev(r) - pop(r)];
@@ -1011,242 +1008,239 @@ Update (all,r,REG)
 
 Variable (change)(all,r,REG)
     EV(r) # equivalent variation, $ US million #;
-Equation EVREG
+Equation E_EV
 # regional EV (HT 67) #
 (all,r,REG)
     EV(r) = [INCOMEEV(r) / 100] * yev(r);
 
 Variable (change)
     WEV # equivalent variation for the world #;
-Equation EVWLD
+Equation E_WEV
 # EV for the world (HT 68) #
     WEV = sum(r,REG, EV(r));
 
 !<
     ------------------------
-    D. Welfare Decomposition
+    C. Welfare Decomposition
     ------------------------
     See GTAP Technical Paper No. 5 for derivation and interpretation.
 >!
 
 Variable (linear,change)(all,r,REG)
     EV_ALT(r) # regional EV computed in alternative way #;
-Equation EV_DECOMPOSITION
+Equation E_EV_ALT
 # decomposition of Equivalent Variation #
 (all,r,REG)
     EV_ALT(r)
         = [0.01 * INCOMEEV(r) / INCOME(r)] 
-            * [sum(i,TRAD_COMM, sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))
-            + sum(i,ENDW_COMM, VOM(i,r) * [qo(i,r) - pop(r)])
+            * [sum(i,TRAD, sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))
+            + sum(e,ENDW, VOM(e,r) * [qo(e,r) - pop(r)])
             - VDEP(r) * [kb(r) - pop(r)]
-            + sum(i,TRAD_COMM, sum(s,REG, VIMS(i,s,r) * ams(i,s,r)))
-            + sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s) * pcif(i,r,s)))
+            + sum(i,TRAD, sum(s,REG, VIMS(i,s,r) * ams(i,s,r)))
+            + sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s)))
             + NETINV(r) * pcgds(r)
-            - sum(i,TRAD_COMM, sum(s,REG, VIWS(i,s,r) * pcif(i,s,r)))
+            - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * pcif(i,s,r)))
             - SAVE(r) * psave(r)]
         + 0.01 * INCOMEEV(r) * pop(r);
 
 Variable (linear,change)
     WEV_ALT # expression for WEV computed in alternative way #;
-Equation WORLDEV
+Equation E_WEV_ALT
 # Equivalent Variation for the world #
     WEV_ALT = sum(r,REG, EV_ALT(r));
 
 Variable (linear,change) (all,r,REG)
     CNTpopr(r) # contribution to EV in region r of change in population #;
-Equation CONT_EV_pop
+Equation E_CNTpopr
 (all,r,REG)
     CNTpopr(r) = 0.01 * INCOMEEV(r) * pop(r);
 
 Variable (linear,change) (all,r,REG)
     CNTalleffr(r) # total contribution to regional EV of allocative effects #;
-Equation CONT_EV_alleffr
+Equation E_CNTalleffr
 (all,r,REG)
     CNTalleffr(r)
         = [0.01 * INCOMEEV(r) / INCOME(r)]
-        * [sum(i,TRAD_COMM, sum(s,REG,
+        * [sum(i,TRAD, sum(s,REG,
                 MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))];
 
-Variable (linear,change) (all,i,TRAD_COMM)(all,r,REG)
+Variable (linear,change) (all,i,TRAD)(all,r,REG)
     CNTalleffir(i,r)
     # total contribution to regional EV of allocative effects #;
-Equation CONT_EV_alleffir_T
-(all,i,TRAD_COMM)(all,r,REG)
+Equation E_CNTalleffir_T
+(all,i,TRAD)(all,r,REG)
     CNTalleffir(i,r)
         = [0.01 * INCOMEEV(r) / INCOME(r)]
         * [sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)])];
 
-Variable (linear,change) (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Variable (linear,change) (all,i,TRAD)(all,r,REG)(all,s,REG)
     CNTqimisr(i,r,s)
     # cont. to EV of changes in imports of i from SRCE s to DEST r #;
-Equation CONT_EV_qimisr
-(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Equation E_CNTqimisr
+(all,i,TRAD)(all,r,REG)(all,s,REG)
     CNTqimisr(i,r,s)
         = [0.01 * INCOMEEV(s) / INCOME(s)] * MTAX(i,r,s) * [qxs(i,r,s) - pop(s)];
 
 Variable (orig_level=1.0)
     pxwwld # price index of world trade #;
-Equation PWLDEX
+Equation E_pxwwld
 # computes % change in price index of global exports (HT 87) #
-    sum(i,TRAD_COMM, sum(r,REG, sum(s,REG, VIWS(i,r,s)))) * pxwwld 
-    = sum(i,TRAD_COMM, sum(r,REG, sum(s,REG, VIWS(i,r,s) * pcif(i,r,s))));
+    sum(r, REG, VEXPORTS(r)) * pxwwld 
+    = sum(i,TRAD, sum(r,REG, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s))));
 
 Variable (linear,change) (all,r,REG)
     CNTtotr(r)
     # contribution to regional EV of changes in its terms of trade #;
-Equation CONT_EV_totr
+Equation E_CNTtotr
 (all,r,REG)
     CNTtotr(r)
         = [0.01 * INCOMEEV(r) / INCOME(r)]
-        * [sum(i,TRAD_COMM, sum(s,REG, VIWS(i,r,s) * [pcif(i,r,s) - pxwwld]))
-        - sum(i,TRAD_COMM, sum(s,REG, VIWS(i,s,r) * [pcif(i,s,r) - pxwwld]))];
+        * [sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * [pcif(i,r,s) - pxwwld]))
+        - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * [pcif(i,s,r) - pxwwld]))];
 
 Variable (linear,change) (all,r,REG)
     CNTcgdsr(r) # contribution to regional EV of changes in the price of cgds #;
-Equation CNT_EV_cgdsr
+Equation E_CNTcgdsr
 (all,r,REG)
     CNTcgdsr(r)
         = [0.01 * INCOMEEV(r) / INCOME(r)]
         * [NETINV(r) * [pcgds(r) - pxwwld] - SAVE(r) * [psave(r) - pxwwld]];
 
 Variable (linear,change) (all,r,REG)
-    CNTendwr(r) # contribution to regional EV of changes in all ENDW_COMM #;
-Equation CONT_EV_endwr
+    CNTendwr(r) # contribution to regional EV of changes in all ENDW #;
+Equation E_CNTendwr
 (all,r,REG)
     CNTendwr(r)
         = [0.01 * INCOMEEV(r) / INCOME(r)]
-        * [sum(i,ENDW_COMM, VOM(i,r) * [qo(i,r) - pop(r)])
+        * [sum(e,ENDW, VOM(e,r) * [qo(e,r) - pop(r)])
             - VDEP(r) * [kb(r) - pop(r)]];
 
-Variable (linear,change) (all,i,ENDW_COMM)(all,r,REG)
-    CNTendwir(i,r) # contribution to regional EV of changes in ENDW_COMM i #;
-Equation CONT_EV_endwir
-(all,i,ENDW_COMM)(all,r,REG)
-    CNTendwir(i,r) = [0.01 * INCOMEEV(r) / INCOME(r)] 
-                   * [VOM(i,r) * [qo(i,r) - pop(r)]];
+Variable (linear,change) (all,e,ENDW)(all,r,REG)
+    CNTendwir(e,r) # contribution to regional EV of changes in ENDW i #;
+Equation E_CNTendwir
+(all,e,ENDW)(all,r,REG)
+    CNTendwir(e,r) = [0.01 * INCOMEEV(r) / INCOME(r)] 
+                   * [VOM(e,r) * [qo(e,r) - pop(r)]];
 
 Variable (linear,change) (all,s,REG)
     CNTtechr(s) # contribution to regional EV of all technical change #;
-Equation CONT_EV_techr
+Equation E_CNTtechr
 (all,s,REG)
     CNTtechr(s)
         = [0.01 * INCOMEEV(s) / INCOME(s)]
-        * [sum(i,TRAD_COMM, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)))];
+        * [sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)))];
 
 Variable (linear,change)(all,s,REG)
     CNTtech_amsr(s) # cont. to EV of bilateral import-augmenting tech change #;
-Equation CONT_EV_tech_amsr
+Equation E_CNTtech_amsr
 (all,s,REG)
     CNTtech_amsr(s)
         = [0.01 * INCOMEEV(s) / INCOME(s)]
-        * sum(i,TRAD_COMM, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)));
+        * sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)));
 
-Variable (linear,change) (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Variable (linear,change) (all,i,TRAD)(all,r,REG)(all,s,REG)
     CNTtech_amsirs(i,r,s)
- # cont. to EV of bilateral import augmenting tech change for TRAD_COMM i #;
-Equation CONT_EV_tech_amsirs
-(all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+ # cont. to EV of bilateral import augmenting tech change for TRAD i #;
+Equation E_CNTtech_amsirs
+(all,i,TRAD)(all,r,REG)(all,s,REG)
     CNTtech_amsirs(i,r,s) = [0.01 * INCOMEEV(s) / INCOME(s)] 
                           * VIMS(i,r,s) * ams(i,r,s);
-
-!<
-    -------------------------------
-    D. Terms of Trade Decomposition
-    -------------------------------
-
-    Computations for decomposition the terms-of-trade effect
-    Reference: Robert McDougall, SALTER No. 12 Working Paper
->!
-
-Zerodivide (zero_by_zero) default 0;
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    SX_IRS(i,r,s) # share of exports of good i from region r to s #;
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    SX_IRS(i,r,s) = VIWS(i,r,s) / sum(ss,REG, VIWS(i,r,ss));
-Zerodivide (zero_by_zero) off;
-
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    px_ir(i,r) # export price index for good i and region r #;
-Equation EXPPRICE_NMRG
-# price index for total exports of i from r #
-(all,i,TRAD_COMM)(all,r,REG)
-    px_ir(i,r) = sum(s,REG, SX_IRS(i,r,s) * pcif(i,r,s));
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    SM_IRS(i,r,s) # share of imports of good i into s from r at FOB prices #;
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    SM_IRS(i,r,s) = VIWS(i,r,s) / sum(rr,REG, VIWS(i,rr,s));
-
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    pm_ir(i,r) # imports price index for good i and region r #;
-Equation IMPPRICE1_NMRG
-# price index for total imports of i in s -- non-margins commodities #
-(all,i,TRAD_COMM)(all,s,REG)
-    pm_ir(i,s) = sum(r,REG, SM_IRS(i,r,s) * pcif(i,r,s));
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    SW_IR(i,r) # share of region r exports in world total for good i #;
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    SW_IR(i,r)
-        = sum(s,REG, VIWS(i,r,s)) / sum(rr,REG, sum(s,REG, VIWS(i,rr,s)));
-
-Variable (all,i,TRAD_COMM)
-    px_i(i) # world export price index for commodity i #;
-Equation WRLDPRICEi
-# world export price index for good i #
-(all,i,TRAD_COMM)
-    px_i(i) = sum(r,REG, SW_IR(i,r) * px_ir(i,r));
-
-Coefficient (all,i,TRAD_COMM)
-    SW_I(i) # share of exports of i in world total #;
-Formula (all,i,TRAD_COMM)
-    SW_I(i)
-        = sum(r,REG, sum(s,REG, VIWS(i,r,s)))
-        / [sum(ii,TRAD_COMM, sum(r,REG, sum(s,REG, VIWS(ii,r,s))))];
-
-Variable
-    px_ # world export price index for all commodities #;
-Equation WRLDPRICE
-# world export price index for all goods #
-    px_ = sum(i,TRAD_COMM, SW_I(i) * px_i(i));
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    SX_IR(i,r) # share of good i in total exports from r #;
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    SX_IR(i,r)
-        = sum(s,REG, VIWS(i,r,s))
-        / [sum(ii,TRAD_COMM, sum(s,REG, VIWS(ii,r,s)))];
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    SM_IR(i,r)  # share of good i in total imports into r #;
-Formula (all,i,TRAD_COMM)(all,s,REG)
-    SM_IR(i,s) =  sum(r,REG, VIWS(i,r,s)) 
-               / sum(ii,TRAD_COMM, sum(r,REG, VIWS(ii,r,s)));
-
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    c1_ir(i,r) # contribution of world price, px_i, to ToT #;
-Equation c1_irEQ
-# contribution of world export price index of good i to ToT for region r #
-(all,i,TRAD_COMM)(all,r,REG)
-    c1_ir(i,r) = [SX_IR(i,r) - SM_IR(i,r)] * [px_i(i) - px_];
-
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    c2_ir(i,r) # contribution of regional export price, px_ir, to ToT #;
-Equation c2_irEQ
-# contribution of regional export price of good i for region r #
-(all,i,TRAD_COMM)(all,r,REG)
-    c2_ir(i,r) = SX_IR(i,r) * [px_ir(i,r) - px_i(i)];
-
-Variable (all,i,TRAD_COMM)(all,r,REG)
-    c3_ir(i,r) # contribution of regional import price, pm_ir, to ToT #;
-Equation c3_irEQ
-# contribution of imports price index of good i for region r #
-(all,i,TRAD_COMM)(all,r,REG)
-    c3_ir(i,r) = SM_IR(i,r) * [pm_ir(i,r) - px_i(i)];
 
 !<
     ====================
     END OF MTM.TAB FILE
     ====================
 >!
+
+!<
+    Add-on modules:
+        A.  Alternative investment method
+        B.  Long run closure
+>!
+!<
+    ---------------------------------
+    A.  Alternative investment method
+    ---------------------------------
+
+    Investment responds to current rates of return, causing future expected 
+    rates of return to equalize across regions. 
+
+>!
+
+! Current rate of return depends on rental and price of capital goods!
+Variable (all,r,REG)
+    rental(r) # rental rate on capital = pm("capital",r) #;
+Variable (all,r,REG)
+    rorc(r) # current net rate of return on capital stock in r #;
+
+Equation E_rental
+# eq'n defines a variable for capital rental rate #
+(all,r,REG)
+    rental(r) = sum(k,ENDWC, [VOM(k,r) / sum(kk,ENDWC, VOM(kk,r))] * pm(k,r));
+
+Coefficient (all,r,REG)
+    GRNETRATIO(r) # ratio of GROSS/NET rates of return on capital in r #;
+Formula (all,r,REG)
+    GRNETRATIO(r)
+        = sum(k,ENDWC, VOM(k,r))
+        / [sum(k,ENDWC, VOM(k,r)) - VDEP(r)];
+
+Equation RORCURRENT
+# current rate of return on capital in region r (HT 57) #
+(all,r,REG)
+    rorc(r) = GRNETRATIO(r) * [rental(r) - pcgds(r)];
+
+! Equations that determine investment and how it responds to rates of return. !
+Variable (all,r,REG)
+    ke(r) # end-of-period capital stock in r #;
+Equation E_ke
+# End cap. stock equals begin. cap. stock plus net invest. (gross less deprec.) #
+(all,r,REG)
+    [VKB(r) + NETINV(r)] * ke(r) = REGINV(r) * qcgds(r) 
+                                 + [VKB(r) - VDEP(r)] * kb(r) ;
+
+Variable (all,r,REG)
+    rore(r) # expected net rate of return on capital stock in r #;
+Variable
+    rorg # global net rate of return on capital stock #;
+Variable (all,r,REG)
+    cgdslack(r) # Exogenous if want ROR method #;
+
+Coefficient (parameter)(all,r,REG)
+    RORFLEX(r)
+    # flexibility of expected net ROR on capital stock in r wrt investment #;
+Read
+    RORFLEX from file GTAPPARM header "RFLX";
+!<
+    RORFLEX is the flexibility of the expected net rate of return on the
+    capital stock, in region r, with respect to investment.  If a region's
+    capital stock increases by 1%, then it is expected that the net rate of
+    return on capital will decline by RORFLEX %.  A larger absolute value for
+    this parameter will reduce the tendency of international investment flows
+    to respond to changes in expected rates of return.
+>!
+
+Equation E_rore
+# expected rate of return depends on the current return and investment (HT 58) #
+(all,r,REG)
+    rore(r) = rorc(r) - RORFLEX(r) * [ke(r) - kb(r)];
+
+Equation E_qcgds_alt
+# expected rates equalize (in % changes)  #
+(all,r,REG)
+    rore(r) = rorg + cgdslack(r) ;
+
+!<
+    ---------------------------------
+    B.  Long run closure
+    ---------------------------------
+>!
+
+Variable (all,k,ENDWC)(all,r,REG)
+    expand(k,r) # change in investment levels relative to endowment stock #;
+! Used to implement a long run closure !
+Equation E_expand
+# change in investment levels relative to endowment stock #
+(all,k,ENDWC)(all,r,REG)
+    expand(k,r) = qcgds(r) - qo(k,r);
 

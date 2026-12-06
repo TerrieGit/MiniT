@@ -1,0 +1,693 @@
+
+    TTTTTTTTTT  AAAAAAAAAA   BBBBBBB      LLLL        OOOOOOOOOO
+    TTTTTTTTTT  AAA    AAA   BBBBBBBBB    LLLL        OOOOOOOOOO
+       TTT      AAA    AAA   BBB    BBB   LLLL        OOO    OOO
+       TTT      AAA    AAA   BBB  BBB     LLLL        OOO    OOO
+       TTT      AAAAAAAAAA   BBBBBBB      LLLL        OOO    OOO
+       TTT      AAAAAAAAAA   BBB  BBB     LLLL        OOO    OOO
+       TTT      AAA    AAA   BBB    BBB   LLLL        OOO    OOO
+       TTT      AAA    AAA   BBBBBBBBB    LLLLLLLLL   OOOOOOOOOO
+       TTT      AAA    AAA   BBBBBBB      LLLLLLLLL   OOOOOOOOOO
+
+ <TABLO  Version 7.0   August 2018>                                    
+
+
+
+
+
+                     GEMPACK SOFTWARE
+     << COPYRIGHT 1987-2018:  The Impact Project and KPSOFT >>
+   
+   
+
+    +++  INFORMATION ABOUT THIS PRINT FILE  +++
+   
+
+ ! This file was created at 13:59:34 on 02-DEC-2026 by the program
+ !  <TABLO  Version 7.0   August 2018>
+ ! which accesses some of the routines in the GEMPACK software release
+ !  <GEMPACK Release 12.1.004   January 2020>
+ 
+ !     -------------------------------------------------------                
+ !    !            GEMPACK Software System Licence            !               
+ !    !  Single-user Source-code Licence for GEMPACK on a PC  !               
+ !    !                 Licence No.  GFS-1744                 !               
+ !    !          Licence for Release 12.1 of GEMPACK          !               
+ !    !                  Terrie L. Walmsley                   !               
+ !    !             Named User-Terrie L. Walmsley             !               
+ !     -------------------------------------------------------                
+    
+
+    +++  END OF INFORMATION ABOUT THIS PRINT FILE  +++
+
+ ======================================================
+           TABLO PORTABLE   
+ ++> TABLO OPTIONS   ( --> indicates those in effect )
+ ======================================================
+
+
+
+      -----------                   ----------
+  --> F1 CHECK                      L1 CHECK
+      F2 CONDENSATION               L2 CONDENSATION
+      F3 CODE GENERATION        --> L3 CODE GENERATION
+      Mode
+      ----
+      INTERACTIVE
+      BATCH
+  --> UNSPECIFIED
+
+
+ ==================================================
+ ++> TABLO Input file is 'gtpvol.tab'
+ ++> This Information file is 'gtpvol'
+ ==================================================
+
+
+
+ ******************************************************************************
+ -1-
+ -->                     Starting CHECK stage
+
+ ******************************************************************************
+
+
+      1   !___________________________GTAPVOL.TAB FILE__________________________________!
+      2   !                                                                             !
+      3   !                                   GTAP Mini                                 !
+      4   !                         The GTAP Modeling Framework                         !
+      5   !                  Computing Volume Changes from Results                      !
+      6   !                                 1994 Model                                  !
+      7   !                           Version 3, November 1997                          !
+      8   ! To be used with results produced using Version 3, Nov. 1997 of GTAP.TAB     !
+      9   !_____________________________________________________________________________!
+     10    
+     11   !-----------------------------------------------------------------------------!
+     12   ! HISTORY of GTAPVOL.TAB                                                      !
+     13   !-----------------------------------------------------------------------------!
+     14   ! Version 1    July 1994   (Used in GTAP Short Course, July-August 1994)
+     15     Version 2    April 1995  (Drops variables for aggregated trade quantities:
+     16                               qex(i,r) and qim(i,r). These may be computed
+     17                               directly by summarizing volumes derived from
+     18                               qxs(i,r,s) )
+     19     Version 3    Nov 1997    (Allows for additional v.4 primary factors and
+     20   			    writes HAR file for viewing with VIEWHAR. Display
+     21   			    file is no longer used.
+     22     Version 4    Sept 1998    Reduces sets to minimum necessary with new Union
+     23                               operators.
+     24     Version 5    October 2019 version for Mini GTAP Terrie L. Walmsley          !
+     25    
+     26   !-----------------------------------------------------------------------------!
+     27   !                                    SETS                                     !
+     28   !-----------------------------------------------------------------------------!
+     29    
+     30   !-----------------------------------------------------------------------------!
+     31   ! Sets define relevant groupings of entities over which we will be performing
+     32     operations in the model.  SUBSETS are defined in order to facilitate
+     33     summation over only a portion of a given group, e.g. tradeable commodities. !
+     34    
+     35   !-----------------------------------------------------------------------------!
+     36    
+     37   FILE GTAPSETS # File with set specification #;
+     38    
+     39   SET REG # Regions in the model #
+     40         MAXIMUM SIZE 10 READ ELEMENTS FROM FILE gtapsets HEADER "H1";
+     41    
+     42   SET TRAD_COMM # TRADED COMMODITIES #
+     43         MAXIMUM SIZE 10 READ ELEMENTS FROM FILE gtapsets HEADER "H2";
+     44    
+     45   SET CGDS_COMM # CAPITAL GOODS Commodities #
+     46         MAXIMUM SIZE 1  READ ELEMENTS FROM FILE gtapsets HEADER "H9";
+     47    
+     48   SET ENDW_COMM # ENDOWMENT COMMODITIES #
+     49         MAXIMUM SIZE 5  READ ELEMENTS FROM FILE gtapsets HEADER "H6";
+     50    
+     51   SET ENDWC_COMM # Capital Endowment Commodity # (capital) ;
+     52    
+     53   SET PROD_COMM # PRODUCED COMMODITIES  # = TRAD_COMM UNION CGDS_COMM ;
+     54    
+     55   SET DEMD_COMM # DEMANDED COMMODITIES # = ENDW_COMM UNION TRAD_COMM  ;
+     56    
+     57   SET NSAV_COMM # NON-SAVINGS COMMODITIES # = DEMD_COMM UNION CGDS_COMM ;
+     58    
+     59   SUBSET PROD_COMM IS SUBSET OF NSAV_COMM ;
+     60    
+     61   SUBSET ENDWC_COMM IS SUBSET OF NSAV_COMM;
+     62    
+     63    
+     64   !-----------------------------------------------------------------------------!
+     65   !                                   FILES                                     !
+     66   !-----------------------------------------------------------------------------!
+     67    
+     68   FILE        GTAPDATA # The file containing all base data. # ;
+     69   FILE        GSLTOHAR # The file containing results.       # ;
+     70    
+     71   !-----------------------------------------------------------------------------!
+     72   !                                 Data base                                   !
+     73   !-----------------------------------------------------------------------------!
+     74    
+     75   !-----------------------------------------------------------------------------!
+     76   !               base revenues and expenditures at market prices               !
+     77   !-----------------------------------------------------------------------------!
+     78    
+     79   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            VWLD(i,r,s)
+     80               ! exports of commodity i from region r to
+     81               destination s valued at market prices
+     82               (tradeables only)  ! ;
+     83    
+     84   COEFFICIENT (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)      EVFM(i,j,r)
+     85               ! producer expenditure on i by industry j,
+     86                 in region r, valued at market prices ! ;
+     87    
+     88   COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      VDFM(i,j,r)
+     89               ! purchases of domestic i r for use in j in region r ! ;
+     90    
+     91   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       VDPM(i,r)
+     92               ! private household expenditure on domestic i in r ! ;
+     93    
+     94   COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      VIFM(i,j,r)
+     95               ! purchases of imports i for use in j in region r ! ;
+     96    
+     97   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       VIPM(i,r)
+     98               ! private household expenditure on i in r ! ;
+     99    
+    100   ! Now read in the base data.                                             !
+    101    
+    102   READ (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)                  VWLD(i,r,s)
+    103                    FROM FILE GTAPDATA HEADER "VWLD" ;
+    104    
+    105   READ (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)            EVFM(i,j,r)
+    106               FROM FILE GTAPDATA HEADER "EVFM" ;
+    107    
+    108   READ (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)            VIFM(i,j,r)
+    109               FROM FILE GTAPDATA HEADER "VIFM" ;
+    110    
+    111   READ (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)            VDFM(i,j,r)
+    112               FROM FILE GTAPDATA HEADER "VDFM" ;
+    113    
+    114   READ (all,i,TRAD_COMM)(all,r,REG)                             VIPM(i,r)
+    115               FROM FILE GTAPDATA HEADER "VIPM" ;
+    116    
+    117   READ (all,i,TRAD_COMM)(all,r,REG)                             VDPM(i,r)
+    118               FROM FILE GTAPDATA HEADER "VDPM" ;
+    119    
+    120    
+    121   !-----------------------------------------------------------------------------!
+    122   !                   DERIVATIVES OF THE BASE DATA                              !
+    123   !-----------------------------------------------------------------------------!
+    124    
+    125   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                         VDM(i,r)
+    126               ! domestic sales of commodity i in region r
+    127                 valued at market prices (tradeables only)  ! ;
+    128    
+    129   FORMULA (all,i,TRAD_COMM)(all,r,REG)
+    130           VDM(i,r) = VDPM(i,r)
+    131                    + sum(j,PROD_COMM, VDFM(i,j,r)) ;
+    132    
+    133   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                         VXM(i,r)
+    134               ! value of exports of commodity i in r
+    135                 at domestic market prices ! ;
+    136    
+    137   FORMULA (all,i,TRAD_COMM)(all,r,REG)
+    138            VXM(i,r) = sum(s,REG, VWLD(i,r,s)) ;
+    139    
+    140   COEFFICIENT (all,i,NSAV_COMM)(all,r,REG)                         VOM(i,r)
+    141               ! value of commodity i output in region r. ! ;
+    142    
+    143   FORMULA (all,i,ENDW_COMM)(all,r,REG)
+    144           VOM(i,r) = sum(j,PROD_COMM, EVFM(i,j,r)) ;
+    145    
+    146   FORMULA (all,i,TRAD_COMM)(all,r,REG)
+    147           VOM(i,r) = VDM(i,r) + VXM(i,r) ;
+    148    
+    149   ! but we don't worry about investment !
+    150    
+    151   FORMULA (all,h,CGDS_COMM)(all,r,REG)
+    152           VOM(h,r) = 0 ;
+    153    
+    154    
+    155   !-----------------------------------------------------------------------------!
+    156   !                             Solution Variables                              !
+    157   !-----------------------------------------------------------------------------!
+    158    
+    159   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            qxs(i,r,s)
+    160               ! percentage change in exports of commodity i from region r to
+    161               destination s ! ;
+    162    
+    163   COEFFICIENT (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)      qfe(i,j,r)
+    164               ! percentage change in endowment demand i by industry j,
+    165                 in region r ! ;
+    166    
+    167   COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfd(i,j,r)
+    168               ! p.c. in imports of i for use in j in region r ! ;
+    169    
+    170   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       qpd(i,r)
+    171               ! p.c. in private household demand for imports of i in r ! ;
+    172    
+    173   COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfm(i,j,r)
+    174               ! p.c. in imports of i for use in j in region r ! ;
+    175    
+    176   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       qpm(i,r)
+    177               ! p.c. in private household demand for imports of i in r ! ;
+    178    
+    179   COEFFICIENT (all,i,NSAV_COMM)(all,r,REG)                       qo(i,r)
+    180               ! percentage change in output of i by in region r ! ;
+    181    
+    182   ! Now read in the solution variables                                       !
+    183    
+    184   READ     (all,i,NSAV_COMM)(all,r,REG)                       qo(i,r)
+    185            from file gsltohar header "qo  "  ;
+    186    
+    187            (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            qxs(i,r,s)
+    188            from file gsltohar header "qxs "  ;
+    189    
+    190            (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)      qfe(i,j,r)
+    191            from file gsltohar header "qfe "  ;
+    192    
+    193            (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfm(i,j,r)
+    194            from file gsltohar header "qfm "  ;
+    195    
+    196            (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfd(i,j,r)
+    197            from file gsltohar header "qfd "  ;
+    198    
+    199            (all,i,TRAD_COMM)(all,r,REG)                       qpm(i,r)
+    200            from file gsltohar header "qpm "  ;
+    201    
+    202            (all,i,TRAD_COMM)(all,r,REG)                       qpd(i,r)
+    203            from file gsltohar header "qpd "  ;
+    204    
+    205   ! Next compute the relevant volume changes                                 !
+    206    
+    207   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            DQXS(i,r,s)
+    208               ! change in volume of exports of commodity i from region r to
+    209               destination s, evaluated at initial market prices ! ;
+    210   FORMULA     (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    211            DQXS(i,r,s) = [qxs(i,r,s)/100] * VWLD(i,r,s) ;
+    212    
+    213   COEFFICIENT (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)       DQFE(i,j,r)
+    214               ! change in volume of endowment commodity i in j of region r
+    215               evaluated at initial market prices ! ;
+    216   FORMULA     (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)
+    217            DQFE(i,j,r) = [qfe(i,j,r)/100] * EVFM(i,j,r) ;
+    218    
+    219   COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)       DQFM(i,j,r)
+    220               ! change in volume of imported, intermediate commodity i
+    221                in j of region r evaluated at initial market prices ! ;
+    222   FORMULA     (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+    223            DQFM(i,j,r) = [qfm(i,j,r)/100] * VIFM(i,j,r) ;
+    224    
+    225   COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)       DQFD(i,j,r)
+    226               ! change in volume of domestic use of intermediate commodity i
+    227                in j of region r evaluated at initial market prices ! ;
+    228   FORMULA     (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
+    229            DQFD(i,j,r) = [qfd(i,j,r)/100] * VDFM(i,j,r) ;
+    230    
+    231   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)       DQPM(i,r)
+    232               ! change in volume of private hhld imported commodity i
+    233                of region r evaluated at initial market prices ! ;
+    234   FORMULA     (all,i,TRAD_COMM)(all,r,REG)
+    235            DQPM(i,r) = [qpm(i,r)/100] * VIPM(i,r) ;
+    236    
+    237   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)       DQPD(i,r)
+    238               ! change in volume of private hhld domestic commodity i
+    239                of region r evaluated at initial market prices ! ;
+    240   FORMULA     (all,i,TRAD_COMM)(all,r,REG)
+    241            DQPD(i,r) = [qpd(i,r)/100] * VDPM(i,r) ;
+    242    
+    243   COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)       DQO(i,r)
+    244               ! change in volume of output of commodity i
+    245                of region r evaluated at initial market prices ! ;
+    246   FORMULA     (all,i,TRAD_COMM)(all,r,REG)
+    247            DQO(i,r) = [qo(i,r)/100] * VOM(i,r) ;
+    248    
+    249   COEFFICIENT (all,r,REG)(all,s,REG)            DTOT(r,s)
+    250               ! change in volume of total exports from region r to
+    251               destination s, evaluated at initial market prices ! ;
+    252   FORMULA     (all,r,REG)(all,s,REG)
+    253            DTOT(r,s) = sum(i,TRAD_COMM, DQXS(i,r,s)) ;
+    254    
+    255   ! Note that by creating alternative subsets of traded commodities, you
+    256     can also compute changes in the bilateral trade volume of, eg., food
+    257     products.
+    258    
+    259    It is also sometimes handy to create new variables, for example, the volume
+    260    of US exports of i to destination s, in order to obtain a 2 dimensional
+    261    display file which can be used directly as a table.  !
+    262    
+    263   ! Now write the output of this program to a HAR file for easy viewing and
+    264     summation. !
+    265    
+    266   FILE (New) OUTFILE # HAR file of volume changes # ;
+    267    
+    268   Write
+    269   DQXS to file OUTFILE header "DQXS"
+    270    longname "DVol, exports of i from r to s, I.M.P.";
+    271   DQFE to file OUTFILE header "DQFE"
+    272    longname "DVol, endowment commodity i in ind j of r, I.M.P.";
+    273   DQFM to file OUTFILE header "DQFM"
+    274    longname "DVol, imported, intermediate commodity i in ind j of r, I.M.P.";
+    275   DQFD to file OUTFILE header "DQFD"
+    276    longname "DVol, domestic, intermediate commodity i in ind j of r, I.M.P.";
+    277   DQPM to file OUTFILE header "DQPM"
+    278    longname "DVol, private hhld imported commodity i of r, I.M.P.";
+    279   DQPD to file OUTFILE header "DQPD"
+    280    longname "DVol, private hhld domestic commodity i of r, I.M.P.";
+    281   DTOT to file OUTFILE header "DTOT"
+    282    longname "DVol, total exports from r to s, I.M.P.";
+    283   DQO  to file OUTFILE header "DQO "
+    284    longname "DVol, output of commodity i in r, I.M.P.";
+    285    
+    286    
+    287   !___________________End of TABLO File GTAPVOL.TAB_____________________________!
+    288    
+
+
+
+
+ ========================
+ ++ INPUT STATEMENT TABLE
+ ========================
+
+          Starts   Syntax  Semantic
+  Number  at line  Error?   Error?            Description
+  ------------------------------------------------------------
+     1        37     no       no      FILE 'GTAPSETS'                         
+     2        39     no       no      SET 'REG'                               
+     3        42     no       no      SET 'TRAD_COMM'                         
+     4        45     no       no      SET 'CGDS_COMM'                         
+     5        48     no       no      SET 'ENDW_COMM'                         
+     6        51     no       no      SET 'ENDWC_COMM'                        
+     7        53     no       no      SET 'PROD_COMM'                         
+     8        53     no       no      SUBSET 1 'TRAD_COMM' of 'PROD_COMM'     
+     9        53     no       no      SUBSET 2 'CGDS_COMM' of 'PROD_COMM'     
+    10        55     no       no      SET 'DEMD_COMM'                         
+    11        55     no       no      SUBSET 3 'ENDW_COMM' of 'DEMD_COMM'     
+    12        55     no       no      SUBSET 4 'TRAD_COMM' of 'DEMD_COMM'     
+    13        57     no       no      SET 'NSAV_COMM'                         
+    14        57     no       no      SUBSET 5 'DEMD_COMM' of 'NSAV_COMM'     
+    15        57     no       no      SUBSET 6 'CGDS_COMM' of 'NSAV_COMM'     
+    16        57     no       no      SUBSET 7 'TRAD_COMM' of 'NSAV_COMM'     
+    17        57     no       no      SUBSET 8 'ENDW_COMM' of 'NSAV_COMM'     
+    18        59     no       no      SUBSET 9 'PROD_COMM' of 'NSAV_COMM'     
+    19        61     no       no      SUBSET 10 'ENDWC_COMM' of 'NSAV_COMM'   
+    20        68     no       no      FILE 'GTAPDATA'                         
+    21        69     no       no      FILE 'GSLTOHAR'                         
+    22        79     no       no      COEFFICIENT 'VWLD'                      
+    23        84     no       no      COEFFICIENT 'EVFM'                      
+    24        88     no       no      COEFFICIENT 'VDFM'                      
+    25        91     no       no      COEFFICIENT 'VDPM'                      
+    26        94     no       no      COEFFICIENT 'VIFM'                      
+    27        97     no       no      COEFFICIENT 'VIPM'                      
+    28       102     no       no      READ into 'VWLD'                        
+    29       105     no       no      READ into 'EVFM'                        
+    30       108     no       no      READ into 'VIFM'                        
+    31       111     no       no      READ into 'VDFM'                        
+    32       114     no       no      READ into 'VIPM'                        
+    33       117     no       no      READ into 'VDPM'                        
+    34       125     no       no      COEFFICIENT 'VDM'                       
+    35       129     no       no      Formula for 'VDM'                       
+    36       133     no       no      COEFFICIENT 'VXM'                       
+    37       137     no       no      Formula for 'VXM'                       
+    38       140     no       no      COEFFICIENT 'VOM'                       
+    39       143     no       no      Formula for 'VOM'                       
+    40       146     no       no      Formula for 'VOM'                       
+    41       151     no       no      Formula for 'VOM'                       
+    42       159     no       no      COEFFICIENT 'qxs'                       
+    43       163     no       no      COEFFICIENT 'qfe'                       
+    44       167     no       no      COEFFICIENT 'qfd'                       
+    45       170     no       no      COEFFICIENT 'qpd'                       
+    46       173     no       no      COEFFICIENT 'qfm'                       
+    47       176     no       no      COEFFICIENT 'qpm'                       
+    48       179     no       no      COEFFICIENT 'qo'                        
+    49       184     no       no      READ into 'qo'                          
+    50       187     no       no      READ into 'qxs'                         
+    51       190     no       no      READ into 'qfe'                         
+    52       193     no       no      READ into 'qfm'                         
+    53       196     no       no      READ into 'qfd'                         
+    54       199     no       no      READ into 'qpm'                         
+    55       202     no       no      READ into 'qpd'                         
+    56       207     no       no      COEFFICIENT 'DQXS'                      
+    57       210     no       no      Formula for 'DQXS'                      
+    58       213     no       no      COEFFICIENT 'DQFE'                      
+    59       216     no       no      Formula for 'DQFE'                      
+    60       219     no       no      COEFFICIENT 'DQFM'                      
+    61       222     no       no      Formula for 'DQFM'                      
+    62       225     no       no      COEFFICIENT 'DQFD'                      
+    63       228     no       no      Formula for 'DQFD'                      
+    64       231     no       no      COEFFICIENT 'DQPM'                      
+    65       234     no       no      Formula for 'DQPM'                      
+    66       237     no       no      COEFFICIENT 'DQPD'                      
+    67       240     no       no      Formula for 'DQPD'                      
+    68       243     no       no      COEFFICIENT 'DQO'                       
+    69       246     no       no      Formula for 'DQO'                       
+    70       249     no       no      COEFFICIENT 'DTOT'                      
+    71       252     no       no      Formula for 'DTOT'                      
+    72       266     no       no      FILE 'OUTFILE'                          
+    73       268     no       no      WRITE from 'DQXS'                       
+    74       271     no       no      WRITE from 'DQFE'                       
+    75       273     no       no      WRITE from 'DQFM'                       
+    76       275     no       no      WRITE from 'DQFD'                       
+    77       277     no       no      WRITE from 'DQPM'                       
+    78       279     no       no      WRITE from 'DQPD'                       
+    79       281     no       no      WRITE from 'DTOT'                       
+    80       283     no       no      WRITE from 'DQO'                        
+
+
+
+
+ ============
+ ++ SET TABLE
+ ============
+
+                    Defined   [Max] Inter             Set numbers this
+  Number    Name    at line    Size temp? Elements    is subset of
+  ---------------------------------------------------------------------
+     1  REG            39 [      10]  no   read 
+     2  TRAD_COMM      42 [      10]  no   read      6     7     8
+     3  CGDS_COMM      45 [       1]  no   read      6     8
+     4  ENDW_COMM      48 [       5]  no   read      7     8
+     5  ENDWC_COMM     51         1   no   fixed     8
+     6  PROD_COMM      53 [       0]  no   other     8
+     7  DEMD_COMM      55 [       0]  no   other     8
+     8  NSAV_COMM      57 [       0]  no   other
+
+
+
+
+ ===============
+ ++ SUBSET TABLE
+ ===============
+
+  Number  Lt Set  Lt Set        Big set  Big set
+          number  name          number   name   
+  ---------------------------------------------------
+       1       2  TRAD_COMM           6  PROD_COMM   
+       2       3  CGDS_COMM           6  PROD_COMM   
+       3       4  ENDW_COMM           7  DEMD_COMM   
+       4       2  TRAD_COMM           7  DEMD_COMM   
+       5       7  DEMD_COMM           8  NSAV_COMM   
+       6       3  CGDS_COMM           8  NSAV_COMM   
+       7       2  TRAD_COMM           8  NSAV_COMM   
+       8       4  ENDW_COMM           8  NSAV_COMM   
+       9       6  PROD_COMM           8  NSAV_COMM   
+      10       5  ENDWC_COMM          8  NSAV_COMM   
+
+
+
+
+ =============
+ ++ FILE TABLE
+ =============
+
+         Logical            Defined  File  File
+  Number  Name              at line  Type  Form  Actual name (if given)
+  --------------------------------------------------------------------
+     1  GTAPSETS                37    old  head
+     2  GTAPDATA                68    old  head
+     3  GSLTOHAR                69    old  head
+     4  OUTFILE                266    new  head
+
+
+
+
+ ====================
+ ++ COEFFICIENT TABLE
+ ====================
+
+                        Defined  No            Arguments range
+  Number    Name        at line  Args Type     over sets numbered
+  ------------------------------------------------------------
+     1    VWLD              79     3  real       2     1     1
+     2    EVFM              84     3  real       4     6     1
+     3    VDFM              88     3  real       2     6     1
+     4    VDPM              91     2  real       2     1
+     5    VIFM              94     3  real       2     6     1
+     6    VIPM              97     2  real       2     1
+     7    VDM              125     2  real       2     1
+     8    VXM              133     2  real       2     1
+     9    VOM              140     2  real       8     1
+    10    qxs              159     3  real       2     1     1
+    11    qfe              163     3  real       4     2     1
+    12    qfd              167     3  real       2     6     1
+    13    qpd              170     2  real       2     1
+    14    qfm              173     3  real       2     6     1
+    15    qpm              176     2  real       2     1
+    16    qo               179     2  real       8     1
+    17    DQXS             207     3  real       2     1     1
+    18    DQFE             213     3  real       4     2     1
+    19    DQFM             219     3  real       2     6     1
+    20    DQFD             225     3  real       2     6     1
+    21    DQPM             231     2  real       2     1
+    22    DQPD             237     2  real       2     1
+    23    DQO              243     2  real       2     1
+    24    DTOT             249     2  real       1     1
+
+
+
+
+ ================
+ ++ FORMULA TABLE
+ ================
+
+           Defined   Semantic      LHS                RHS
+  Number   at line    Error?    coefficient       coefficient numbers
+  -------------------------------------------------------------------
+     1         129     no      VDM                4     3
+     2         137     no      VXM                1
+     3         143     no      VOM                2
+     4         146     no      VOM                7     8
+     5         151     no      VOM         
+     6         210     no      DQXS              10     1
+     7         216     no      DQFE              11     2
+     8         222     no      DQFM              14     5
+     9         228     no      DQFD              12     3
+    10         234     no      DQPM              15     6
+    11         240     no      DQPD              13     4
+    12         246     no      DQO               16     9
+    13         252     no      DTOT              17
+
+
+
+
+ =============
+ ++ READ TABLE
+ =============
+
+           Defined    Semantic  Coefficient   File number
+  Number   at line     Error?    read into     read from   Header
+  ---------------------------------------------------------------
+     1        102       no      VWLD                2       VWLD
+     2        105       no      EVFM                2       EVFM
+     3        108       no      VIFM                2       VIFM
+     4        111       no      VDFM                2       VDFM
+     5        114       no      VIPM                2       VIPM
+     6        117       no      VDPM                2       VDPM
+     7        184       no      qo                  3       qo  
+     8        187       no      qxs                 3       qxs 
+     9        190       no      qfe                 3       qfe 
+    10        193       no      qfm                 3       qfm 
+    11        196       no      qfd                 3       qfd 
+    12        199       no      qpm                 3       qpm 
+    13        202       no      qpd                 3       qpd 
+
+
+
+
+ ==============
+ ++ WRITE TABLE
+ ==============
+
+        Defined   Sem     Coeff/Var     Write
+ Number at line  Error?   written       file   Header     Long Name
+ --------------------------------------------------------------------------------
+     1      268   no      DQXS              4  DQXS   "DVol, exports of i from 
+                                                       r to s, I.M.P."
+     2      271   no      DQFE              4  DQFE   "DVol, endowment commodit
+                                                       y i in ind j of r, I.M.P
+                                                       ."
+     3      273   no      DQFM              4  DQFM   "DVol, imported, intermed
+                                                       iate commodity i in ind 
+                                                       j of r, I.M.P."
+     4      275   no      DQFD              4  DQFD   "DVol, domestic, intermed
+                                                       iate commodity i in ind 
+                                                       j of r, I.M.P."
+     5      277   no      DQPM              4  DQPM   "DVol, private hhld impor
+                                                       ted commodity i of r, I.
+                                                       M.P."
+     6      279   no      DQPD              4  DQPD   "DVol, private hhld domes
+                                                       tic commodity i of r, I.
+                                                       M.P."
+     7      281   no      DTOT              4  DTOT   "DVol, total exports from
+                                                        r to s, I.M.P."
+     8      283   no      DQO               4  DQO    "DVol, output of commodit
+                                                       y i in r, I.M.P."
+
+
+   
+ ======================
+ ++ INPUT CHECK SUMMARY
+ ======================
+
+ Total number of statements is 80.
+ There are NO syntax errors or semantic problems.
+
+
+ ******************************************************************************
+ -3-
+ -->                     Starting CODE GENERATION
+
+ ******************************************************************************
+
+
+
+  CODE OPTIONS CHOSEN
+  -------------------
+
+
+                         TABLO PORTABLE
+               CODE OPTIONS   ( --> indicates those in effect )
+
+      NEQ Do no equations           PGS Prepare output for GEMSIM
+      NDS Do no displays        --> WFP Write a Fortran Program
+      NWR Do no writes                    (i.e. a TABLO-generated program)
+                                --> FC5 Fast Compile TG-prog under LF95
+      ACC All comment lines in      DMS Allow simulations even
+             code                         though are no UPDATEs
+                                    CIN Code file name same as
+                                          Information file name
+                                    CDM Old option. Has no effect.
+                                    NRZ No run-time reports re use of
+                                           ZERODIVIDE default values
+                                    NXS No "extra" statements allowed
+
+  Select an option   :  <opt>      Deselect an option      : -<opt>
+  Help for an option : ?<opt>      Help on all options     : ??
+  Redisplay options  : /           Finish option selection : Carriage return
+
+  END OF CODE OPTIONS CHOSEN
+  --------------------------
+  
+! ( Program is 'gtpvol.for'.)
+ (Total number of lines of code is 2893.)
+
+ This program
+     o can carry out 8 WRITEs
+
+ MXGSRS = 0, MXGSIS = 0.
+ MXGSLG = 0, MXGSIC = 0.
+
+ MXGSOP = 0, MXGSIN = 0.
+ MXGSRC = 0, MXGSNS=0.
+! (Model Information file is 'gtpvol.min'.)
+
+ (Total number of programs written is 1.)
+
+ *******************************************************************
+ Successful completion of TABLO.
+ The program is
+   'gtpvol.for'.
+
+ This program
+     o can carry out 8 WRITEs
+
+ *******************************************************************

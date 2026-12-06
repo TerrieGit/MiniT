@@ -25,6 +25,8 @@ exogenous
           pcgdswld
           ams 
           tms
-          qo(ENDW_COMM,REG)  ;
+          qo(ENDW,REG)
+          RORmethod
+          globalshift ;
 Rest Endogenous ;
 shock pcgdswld = uniform 10;

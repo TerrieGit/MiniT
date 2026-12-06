@@ -162,9 +162,9 @@ Read
     VIMS from file GTAPDATA header "VIMS";
 
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    VIWS(i,r,s) # Imports of i from r to s valued cif (tradeables only) #;
+    VWLD(i,r,s) # Imports of i from r to s valued cif (tradeables only) #;
 Read
-    VIWS from file GTAPDATA header "VIWS";
+    VWLD from file GTAPDATA header "VWLD";
 
 !<
     ----------------------------
@@ -211,13 +211,13 @@ Coefficient (all,r,REG)
     # Value of merchandise and services sales to the world market from r #;
 Formula (all,r,REG)
     VEXPORTS(r)
-        = sum{i,TRAD_COMM, sum{s,REG, VIWS(i,r,s)}};
+        = sum{i,TRAD_COMM, sum{s,REG, VWLD(i,r,s)}};
 
 Coefficient (all,s,REG)
     VIMPORTS(s)
     # Value of merchandise and services purchases from world market by s #;
 Formula (all,s,REG)
-    VIMPORTS(s) = sum{i,TRAD_COMM, sum{r,REG, VIWS(i,r,s)}};
+    VIMPORTS(s) = sum{i,TRAD_COMM, sum{r,REG, VWLD(i,r,s)}};
 
 Coefficient  (all,r,REG)(all,k,GDPEXPEND)
     GDPEXP(r,k) # Composition of GDP from the expenditure side #;
@@ -244,7 +244,7 @@ Coefficient (all,r,REG)
     NETAXES(r) # Net tax revenues in r #;
 Formula (all,r,REG)
     NETAXES(r)
-        = sum{i,TRAD_COMM, sum{s,REG, VIMS(i,s,r) - VIWS(i,s,r)}};
+        = sum{i,TRAD_COMM, sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)}};
 
 Coefficient (all,r,REG)(all,k,GDPSOURCE)
     GDPSRC(r,k) # Composition of GDP from the sources side #;
@@ -270,9 +270,9 @@ Formula (all,r,REG)
 Coefficient (all,r,REG)(all,k,CURACCT)(all,i,TRAD_COMM)
     CURRENTACCT(r,k,i) # X - M = S - I #;
 Formula (all,r,REG)(all,m,TRAD_COMM)
-    CURRENTACCT(r,"exp",m) = sum{s,REG, VIWS(m,r,s)};
+    CURRENTACCT(r,"exp",m) = sum{s,REG, VWLD(m,r,s)};
 Formula  (all,r,REG)(all,i,TRAD_COMM)
-    CURRENTACCT(r,"imp",i) = - sum{s,REG, VIWS(i,s,r)};
+    CURRENTACCT(r,"imp",i) = - sum{s,REG, VWLD(i,s,r)};
 
 !<
     2.Trade, Transport and Protection ( Reg x Reg )
@@ -286,9 +286,9 @@ Formula  (all,r,REG)(all,i,TRAD_COMM)
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,k,IMPVALUE)
     VALIMPORTS(i,r,s,k) # Value of imports at domestic prices #;
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    VALIMPORTS(i,r,s,"impcost") = VIWS(i,r,s);
+    VALIMPORTS(i,r,s,"impcost") = VWLD(i,r,s);
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    VALIMPORTS(i,r,s,"mtax") = VIMS(i,r,s) - VIWS(i,r,s);
+    VALIMPORTS(i,r,s,"mtax") = VIMS(i,r,s) - VWLD(i,r,s);
 
 !<
     3. Commodities ( Comm x Reg )
@@ -309,7 +309,7 @@ Formula (all,i,TRAD_COMM)(all,j,OUT)(all,r,REG)
 Formula (all,i,TRAD_COMM)(all,r,REG)
     OUTDISP(i,"dom",r) = VDM(i,r);
 Formula (all,i,TRAD_COMM)(all,r,REG)
-    OUTDISP(i,"export",r) = sum{s,REG, VIWS(i,r,s)};
+    OUTDISP(i,"export",r) = sum{s,REG, VWLD(i,r,s)};
 
 Coefficient (all,i,TRAD_COMM)(all,m,SALES)(all,r,REG)
     DOMSALESDISP(i,m,r)
@@ -439,7 +439,7 @@ Coefficient
 
 Zerodivide default 1;
 Formula    (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    rTMS(i,r,s) = 100*{[VIMS(i,r,s)/VIWS(i,r,s)]-1};
+    rTMS(i,r,s) = 100*{[VIMS(i,r,s)/VWLD(i,r,s)]-1};
 Zerodivide off;
 
 Write
@@ -460,10 +460,10 @@ Formula
 (all,i,DEMD_COMM)(all,j,PROD_COMM)(all,r,REG) SUMMARY(i,j,r) = VFM(i,j,r);
 (all,i,TRAD_COMM)(all,r,REG) SUMMARY(i,"hou",r) = VPM(i,r);
 (all,i,TRAD_COMM)(all,r,REG) SUMMARY(i,"exp",r)
-              = sum{s,REG, VIWS(i,r,s)} ;
+              = sum{s,REG, VWLD(i,r,s)} ;
 
 (all,i,TRAD_COMM)(all,r,REG) SUMMARY(i,"lessTariff",r) =
-  - sum{s,REG, VIMS(i,s,r) - VIWS(i,s,r)};
+  - sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)};
 
 (all,i,TRAD_COMM)(all,r,REG) SUMMARY(i,"lessImpCIF",r) =
 -  VIPM(i,r)  ! imp hou !
@@ -520,9 +520,9 @@ Formula (all,o,DTRAD)(all,c,Invest)(all,r,REG)
 Formula (all,o,MTRAD)(all,c,Invest)(all,r,REG)
     IOT(o,c,r) = sum(j, CGDS_COMM, VIFM(MAPM(o),j,r));
 Formula (all,o,DTRAD)(all,c,Exports)(all,r,REG)
-    IOT(o,c,r) = sum(s, REG, VIWS(MAPD(o),r,s));
+    IOT(o,c,r) = sum(s, REG, VWLD(MAPD(o),r,s));
 Formula (all,o,MTRAD)(all,c,ImpDuty)(all,r,REG)
-    IOT(o,c,r) = (sum(s, REG, VIWS(MAPM(o),s,r) - VIMS(MAPM(o),s,r)));
+    IOT(o,c,r) = (sum(s, REG, VWLD(MAPM(o),s,r) - VIMS(MAPM(o),s,r)));
 
 write IOT to file GTAPView header "IOT";
 
@@ -530,7 +530,7 @@ write IOT to file GTAPView header "IOT";
 Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
     VXWD(i,s,r) # Exports by commodity i from region s to region r #;
 Formula (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
-    VXWD(i,s,r) = VIWS(i,s,r);
+    VXWD(i,s,r) = VWLD(i,s,r);
 
 Coefficient (all,i,TRAD_COMM)(all,r,REG)
     EXPORTSir(i,r) # Exports by commodity i by region r #;
@@ -565,7 +565,7 @@ Formula
 Coefficient (all,r,REG)
     IMPORTSr(r) # Imports #;
 Formula (all,r,REG)
-    IMPORTSr(r) = sum(i, TRAD_COMM, sum(rr, REG, VIWS(i,rr,r)));
+    IMPORTSr(r) = sum(i, TRAD_COMM, sum(rr, REG, VWLD(i,rr,r)));
 
 Coefficient (all,r,REG)
     OPENNESS(r) # Openness #;

@@ -1,6 +1,6 @@
  
- This GEMPACK log file was created at 17:30:41 on 27-NOV-2026 by the program
-  <gtapmini.for 19-AUG-2025 (a TABLO-generated program)>
+ This GEMPACK log file was created at 15:12:08 on 02-DEC-2026 by the program
+  <gtapmini.for 02-DEC-2026 (a TABLO-generated program)>
  which accesses some of the routines in the GEMPACK software release
   <GEMPACK Release 12.1.004   January 2020>
  
@@ -13,7 +13,7 @@
  Sending output just to a log file
   
  
- <gtapmini.for 19-AUG-2025 (a TABLO-generated program)>
+ <gtapmini.for 02-DEC-2026 (a TABLO-generated program)>
    This program accesses some of the routines in the GEMPACK software release
  <GEMPACK Release 12.1.004   January 2020>
   
@@ -104,7 +104,9 @@
            pcgdswld
            ams
            tms
-           qo(ENDW_COMM,REG)  ;
+           qo(ENDW,REG)
+           RORmethod
+           globalshift ;
  Rest Endogenous ;
  shock pcgdswld = uniform 10;
  
@@ -118,13 +120,13 @@
   -----------------
  (Opened, as header, existing file 'C:\runGTAP375\MTM\GTAPMINI.axt'.)
  
-  !  This file was created at 13:59:48 on 19-AUG-2025 by the program
+  !  This file was created at 15:09:22 on 02-DEC-2026 by the program
   !    <TABLO  Version 7.0   August 2018>
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 12.1.004   January 2020>
   !  [The program which created this file was compiled with GF64.]
   
- Auxiliary Table File was created by TABLO at 13:59:48 on 19-AUG-2025
+ Auxiliary Table File was created by TABLO at 15:09:22 on 02-DEC-2026
  [TABLO file used here is "gtapmini.tab".]
  [TABLO STI file used here is "C:\runGTAP375\MTM\gtapmini.STI".]
   [Reporting CPU times]
@@ -139,7 +141,7 @@
   Column Filter threshold is set to 5.0000001E-02
   Harwell paramter for reuse is set to -1.000000
  
- [This TG-program was created by TABLO at 13:59:48 on 19-AUG-2025.]
+ [This TG-program was created by TABLO at 15:09:22 on 02-DEC-2026.]
  When TABLO was run, GPDIR="C:\GP"
  
   [Starting to check "extra" statements on the Command file.]
@@ -176,31 +178,31 @@
   (Data file with logical name 'GTAPSETS')
  (Opened, as header, existing file 'C:\runGTAP375\MTM\sets.har'.)
  
-  !  This file was created at 8/19/2025 2:13:06 PM by the program
-  !    ViewHAR
+  !  This file was created at 14:36:58 on 02-DEC-2026 by the program
+  !    <minigtap.for 02-DEC-2026> [minigtap.tab,TABmate.sif]
   !  which accesses some of the routines in the GEMPACK software release
-  !    HARFILE.PAS 23/May/2022
-  !  [The program which created this file was compiled with DELPHI.]
+  !    <GEMPACK Release 12.1.004   January 2020>
+  !  [The program which created this file was compiled with GF64.]
   
  
   (Data file with logical name 'GTAPDATA')
  (Opened, as header, existing file 'C:\runGTAP375\MTM\basedata.har'.)
  
-  !  This file was created at 15:37:00 on 18-OCT-2019 by the program
-  !    <aggMTM.for 18-OCT-2019> [aggMTM.tab,TABmate.sif]
+  !  This file was created at 14:36:58 on 02-DEC-2026 by the program
+  !    <minigtap.for 02-DEC-2026> [minigtap.tab,TABmate.sif]
   !  which accesses some of the routines in the GEMPACK software release
-  !    <GEMPACK Release 11.3.001   May 2014>
-  !  [The program which created this file was compiled with IF64.]
+  !    <GEMPACK Release 12.1.004   January 2020>
+  !  [The program which created this file was compiled with GF64.]
   
  
   (Data file with logical name 'GTAPPARM')
  (Opened, as header, existing file 'C:\runGTAP375\MTM\default.prm'.)
  
-  !  This file was created at 15:37:00 on 18-OCT-2019 by the program
-  !    <aggMTM.for 18-OCT-2019> [aggMTM.tab,TABmate.sif]
+  !  This file was created at 14:36:58 on 02-DEC-2026 by the program
+  !    <minigtap.for 02-DEC-2026> [minigtap.tab,TABmate.sif]
   !  which accesses some of the routines in the GEMPACK software release
-  !    <GEMPACK Release 11.3.001   May 2014>
-  !  [The program which created this file was compiled with IF64.]
+  !    <GEMPACK Release 12.1.004   January 2020>
+  !  [The program which created this file was compiled with GF64.]
   
  
   UPDATED VERSION OF DATA FILE WITH LOGICAL NAME 'GTAPDATA
@@ -211,52 +213,59 @@
  Set 'REG'
  (Opened, as header, existing file 'C:\runGTAP375\MTM\sets.har'.)
    [Set has size 3.]
- Set 'TRAD_COMM'
+ Set 'TRAD'
    [Set has size 3.]
- Set 'CGDS_COMM'
+ Set 'CGDS'
    [Set has size 1.]
- Set 'ENDW_COMM'
-   [Set has size 3.]
- Set 'PROD_COMM'
+ Set 'ENDW'
+   [Set has size 5.]
+ Set 'PRODN'
    [Set has size 4.]
- 'TRAD_COMM' as a subset of 'PROD_COMM'
- 'CGDS_COMM' as a subset of 'PROD_COMM'
- Set 'DEMD_COMM'
-   [Set has size 6.]
- 'ENDW_COMM' as a subset of 'DEMD_COMM'
- 'TRAD_COMM' as a subset of 'DEMD_COMM'
- Set 'NSAV_COMM'
-   [Set has size 7.]
- 'DEMD_COMM' as a subset of 'NSAV_COMM'
- 'CGDS_COMM' as a subset of 'NSAV_COMM'
- 'TRAD_COMM' as a subset of 'NSAV_COMM'
- 'ENDW_COMM' as a subset of 'NSAV_COMM'
- 'PROD_COMM' as a subset of 'NSAV_COMM'
- Set 'ENDWC_COMM'
+ 'TRAD' as a subset of 'PRODN'
+ 'CGDS' as a subset of 'PRODN'
+ Set 'DEMD'
+   [Set has size 8.]
+ 'ENDW' as a subset of 'DEMD'
+ 'TRAD' as a subset of 'DEMD'
+ Set 'NSAV'
+   [Set has size 9.]
+ 'DEMD' as a subset of 'NSAV'
+ 'CGDS' as a subset of 'NSAV'
+ 'TRAD' as a subset of 'NSAV'
+ 'ENDW' as a subset of 'NSAV'
+ 'PRODN' as a subset of 'NSAV'
+ Set 'ENDWC'
    [Set has size 1.]
- 'ENDWC_COMM' as a subset of 'ENDW_COMM'
- 'ENDWC_COMM' as a subset of 'DEMD_COMM'
- 'ENDWC_COMM' as a subset of 'NSAV_COMM'
- [CPU for reads, formulas etc is 0.00 seconds.]
+ 'ENDWC' as a subset of 'ENDW'
+ 'ENDWC' as a subset of 'DEMD'
+ 'ENDWC' as a subset of 'NSAV'
+  Formula for set 'ONE'
+ Set 'ONE'
+   [Set has size 1.]
+ 'ONE' as a subset of 'REG'
+ Set 'REGBUTONE'
+   [Set has size 2.]
+ 'REGBUTONE' as a subset of 'REG'
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   ------- MODEL REPORT ------
   The un-condensed model contains:
-      75 variables comprising 690 components
-  and 74 equation blocks comprising 623 separate equations.
+      82 variables comprising 734 components
+  and 78 equation blocks comprising 657 separate equations.
  
       12 variables (comprising 258 components) will be backsolved for.
       0 variables (comprising 0 components) were substituted out.
       0 variables (comprising 0 components) were omitted.
  
   So the condensed model contains:
-      63 variables comprising 432 components
-  and 62 equation blocks comprising 365 separate equations.
+      70 variables comprising 476 components
+  and 66 equation blocks comprising 399 separate equations.
   ------- END OF MODEL REPORT ------
   
    (1 character strings, each of length 1 read. Header "SVFM")
  
-  Total memory currently used for all arrays is approximately 0.12 megabytes.
+  Total memory currently used for all arrays is approximately 0.13 megabytes.
   [This does NOT include memory related to MMNZ, MMNZ1 and MMNZ2. The
    associated arrays are not allocated.]
   [Add about 5-10 megabytes for the memory used by the code.]
@@ -271,11 +280,13 @@
   (All components of 'ams' chosen to be exogenous.)
   (All components of 'tms' chosen to be exogenous.)
   (The following components of 'qo' have been chosen to be exogenous :
-  1-3, 8-10, 15-17
+  1-5, 10-14, 19-23
+  (All components of 'RORmethod' chosen to be exogenous.)
+  (All components of 'globalshift' chosen to be exogenous.)
  (Finished specifying closure.)
  
   [ Current closure is valid, namely,
-    there are 67 exogenous and 365 endogenous.]
+    there are 77 exogenous and 399 endogenous.]
  
  
  (Completed specifying a closure.)
@@ -290,27 +301,29 @@
  
  (Total number of nonzero shocks is 1.)
  (Opened, as header, existing file 'C:\runGTAP375\MTM\basedata.har'.)
- Reading VDPM(TRAD_COMM,REG)
+ Reading VDPM(TRAD,REG)
  (Read real array, size 3x3, header "VDPM".)
- Reading VIPM(TRAD_COMM,REG)
+ Reading VIPM(TRAD,REG)
  (Read real array, size 3x3, header "VIPM".)
- Reading EVFM(ENDW_COMM,PROD_COMM,REG)
- (Read real array, size 3x4x3, header "EVFM".)
- Reading VDFM(TRAD_COMM,PROD_COMM,REG)
+ Reading EVFM(ENDW,PRODN,REG)
+ (Read real array, size 5x4x3, header "EVFM".)
+ Reading VDFM(TRAD,PRODN,REG)
  (Read real array, size 3x4x3, header "VDFM".)
- Reading VIFM(TRAD_COMM,PROD_COMM,REG)
+ Reading VIFM(TRAD,PRODN,REG)
  (Read real array, size 3x4x3, header "VIFM".)
   Formula for 'VFM'
-  Formula for 'VFM'
- Reading VIMS(TRAD_COMM,REG,REG)
+ Reading VIMS(TRAD,REG,REG)
  (Read real array, size 3x3x3, header "VIMS".)
- Reading VIWS(TRAD_COMM,REG,REG)
- (Read real array, size 3x3x3, header "VIWS".)
+ Reading VWLD(TRAD,REG,REG)
+ (Read real array, size 3x3x3, header "VWLD".)
   Formula for 'VIM'
   Formula for 'VIM_ALT'
+  Formula for 'VIMP'
+  Formula for 'VIMPORTS'
+  Formula for 'VEXP'
+  Formula for 'VEXPORTS'
   Formula for 'VOM'
   Formula for 'VOM'
-  Formula for 'VDM'
   Formula for 'VOM_ALT'
  Reading SAVE(REG)
  (Read real array, size 3, header "SAVE".)
@@ -323,11 +336,11 @@
  Reading POPN(REG)
  (Read real array, size 3, header "POP".)
  (Opened, as header, existing file 'C:\runGTAP375\MTM\default.prm'.)
- Reading ESUBD(TRAD_COMM)
+ Reading ESUBD(TRAD)
  (Read real array, size 3, header "ESBD".)
- Reading ESUBM(TRAD_COMM)
+ Reading ESUBM(TRAD)
  (Read real array, size 3, header "ESBM".)
- Reading ESUBVA(PROD_COMM)
+ Reading ESUBVA(PRODN)
  (Read real array, size 4, header "ESBV".)
   Formula for 'VPM'
   Formula for 'PRIVEXP'
@@ -339,6 +352,7 @@
   Formula for 'GLOBINV_ALT'
   Formula for 'GDP'
   Formula for 'TBAL'
+  Formula for 'TBAL_ALT'
   Formula for 'INCOMEEV'
   Formula for 'SX_IRS'
   Formula for 'SM_IRS'
@@ -346,6 +360,9 @@
   Formula for 'SW_I'
   Formula for 'SX_IR'
   Formula for 'SM_IR'
+  Formula for 'GRNETRATIO'
+ Reading RORFLEX(REG)
+ (Read real array, size 3, header "RFLX".)
   (Checking that values of 'VDPM' are in the required range.)
   (Checking that values of 'VIPM' are in the required range.)
   (Checking that values of 'EVFM' are in the required range.)
@@ -353,14 +370,8 @@
   (Checking that values of 'VIFM' are in the required range.)
   (Checking that values of 'VFM' are in the required range.)
   (Checking that values of 'VIMS' are in the required range.)
-  (Checking that values of 'VIWS' are in the required range.)
+  (Checking that values of 'VWLD' are in the required range.)
   (Checking that values of 'VDEP' are in the required range.)
-  Formula for 'C00040'
-  Formula for 'C00041'
-  Formula for 'C00042'
-  Formula for 'C00043'
-  Formula for 'C00044'
-  Formula for 'C00045'
   Formula for 'C00046'
   Formula for 'C00047'
   Formula for 'C00048'
@@ -371,12 +382,16 @@
   Formula for 'C00053'
   Formula for 'C00054'
   Formula for 'C00055'
+  Formula for 'C00056'
+  Formula for 'C00057'
+  Formula for 'C00058'
+  Formula for 'C00059'
  [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Writing the Solution Coefficients (SLC) file.)
  
-  Total memory currently used for all arrays is approximately 0.69 megabytes.
+  Total memory currently used for all arrays is approximately 0.70 megabytes.
   [This includes memory relating to current values:    MMNZ=50000, MMNZ1=50000 and MMNZ2=50000.]
   [Add about 5-10 megabytes for the memory used by the code.]
   [Total memory currently allocated for Coefficients and Updated
@@ -384,29 +399,29 @@
  
   [Starting TGCSM2W submatrices]
  
-  Equation 'CAPGOODS'
+  Equation 'E_qoCGDS'
      Submatrix for variable 'qo'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'qcgds'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'PRCGOODS'
+  Equation 'E_pcgds'
      Submatrix for variable 'pm'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'pcgds'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'KAPSVCES'
+  Equation 'E_kb'
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
      Submatrix for variable 'kb'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'REGIONALINCOME'
+  Equation 'E_y'
      Submatrix for variable 'pm'
-     (Number of nonzeros is 27, all on the LHS.)
+     (Number of nonzeros is 32, all on the LHS.)
      Submatrix for variable 'qxs'
-     (Number of nonzeros is 18, all on the LHS.)
+     (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
      Submatrix for variable 'pcgds'
@@ -416,13 +431,13 @@
      Submatrix for variable 'y'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'PRIVCONSEXP'
+  Equation 'E_yp'
      Submatrix for variable 'y'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'yp'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'SAVING'
+  Equation 'E_qsave'
      Submatrix for variable 'psave'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'qsave'
@@ -430,7 +445,7 @@
      Submatrix for variable 'y'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'PCOMPRICE'
+  Equation 'E_pp'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'pim'
@@ -438,31 +453,37 @@
      Submatrix for variable 'pp'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'PHHLDINDEX'
+  Equation 'E_ppriv'
      Submatrix for variable 'ppriv'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'pp'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'PRIVU'
+  Equation 'E_qpriv'
      Submatrix for variable 'yp'
      (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'qpriv'
+     (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'ppriv'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_up'
+     Submatrix for variable 'qpriv'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'up'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'FNLDEM'
+  Equation 'E_qp'
+     Submatrix for variable 'qpriv'
+     (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'ppriv'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'pp'
      (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'up'
-     (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'qp'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'PHHLDDOM'
+  Equation 'E_qpd'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'qpd'
@@ -472,31 +493,27 @@
      Submatrix for variable 'qp'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'ENDWDEMAND'
+  Equation 'E_qfe'
      Submatrix for variable 'pm'
-     (Number of nonzeros is 69, all on the LHS.)
+     (Number of nonzeros is 189, all on the LHS.)
      Submatrix for variable 'qfe'
-     (Number of nonzeros is 27, all on the LHS.)
+     (Number of nonzeros is 45, all on the LHS.)
      Submatrix for variable 'qo'
-     (Number of nonzeros is 27, all on the LHS.)
+     (Number of nonzeros is 45, all on the LHS.)
  
-  Equation 'ENDWDEMAND_CGDS'
-     Submatrix for variable 'qfe'
-     (Number of nonzeros is 9, all on the LHS.)
- 
-  Equation 'ZEROPROFITS'
+  Equation 'E_pm'
      Submatrix for variable 'pm'
-     (Number of nonzeros is 60, all on the LHS.)
+     (Number of nonzeros is 75, all on the LHS.)
      Submatrix for variable 'pim'
      (Number of nonzeros is 36, all on the LHS.)
  
-  Equation 'DPRICEIMP'
+  Equation 'E_pim'
      Submatrix for variable 'pm'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'pim'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'MKTCLIMP'
+  Equation 'E_qim'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'pim'
@@ -510,7 +527,7 @@
      Submatrix for variable 'qim'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'IMPORTDEMAND'
+  Equation 'E_qxs'
      Submatrix for variable 'pm'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'pim'
@@ -520,33 +537,47 @@
      Submatrix for variable 'qim'
      (Number of nonzeros is 27, all on the LHS.)
  
-  Equation 'MKTCLDOM'
+  Equation 'E_qoTRAD'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'qpd'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'pim'
      (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'qo'
-     (Number of nonzeros is 36, all on the LHS.)
-     Submatrix for variable 'qds'
-     (Number of nonzeros is 9, all on the LHS.)
- 
-  Equation 'MKTCLTRD_MARG'
      Submatrix for variable 'qxs'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'qo'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'qds'
-     (Number of nonzeros is 9, all on the LHS.)
+     (Number of nonzeros is 36, all on the LHS.)
  
-  Equation 'MKTCLENDWM'
+  Equation 'E_qoENDW'
      Submatrix for variable 'qfe'
-     (Number of nonzeros is 21, all on the LHS.)
+     (Number of nonzeros is 36, all on the LHS.)
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
  
-  Equation 'WALRAS_D'
+  Equation 'E_qcgds'
+     Submatrix for variable 'pcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'qcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'y'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'BASmethod'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_psave'
+     Submatrix for variable 'psave'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'pcgdswld'
+     (Number of nonzeros is 3, all corresponding to shocks.)
+ 
+  Equation 'E_pcgdswld'
+     Submatrix for variable 'pcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'pcgdswld'
+     (Number of nonzeros is 1, all corresponding to shocks.)
+ 
+  Equation 'E_walras_dem'
      Submatrix for variable 'psave'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'qsave'
@@ -554,27 +585,15 @@
      Submatrix for variable 'walras_dem'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'RORGLOBAL'
+  Equation 'E_globalcgds'
      Submatrix for variable 'qcgds'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'kb'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'globalcgds'
-     (Number of nonzeros is 3, all on the LHS.)
+     (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'SAVEPRICE'
-     Submatrix for variable 'psave'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'pcgdswld'
-     (Number of nonzeros is 3, all corresponding to shocks.)
- 
-  Equation 'PRICGDS'
-     Submatrix for variable 'pcgds'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'pcgdswld'
-     (Number of nonzeros is 1, all corresponding to shocks.)
- 
-  Equation 'WALRAS_S'
+  Equation 'E_walras_sup'
      Submatrix for variable 'pcgdswld'
      (Number of nonzeros is 1, all corresponding to shocks.)
      Submatrix for variable 'globalcgds'
@@ -582,7 +601,7 @@
      Submatrix for variable 'walras_sup'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'WALRAS'
+  Equation 'E_walraslack'
      Submatrix for variable 'walras_dem'
      (Number of nonzeros is 1, all on the LHS.)
      Submatrix for variable 'walras_sup'
@@ -590,27 +609,27 @@
      Submatrix for variable 'walraslack'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'REALRETURN'
+  Equation 'E_pfactreal'
      Submatrix for variable 'pm'
-     (Number of nonzeros is 9, all on the LHS.)
+     (Number of nonzeros is 15, all on the LHS.)
      Submatrix for variable 'ppriv'
-     (Number of nonzeros is 9, all on the LHS.)
+     (Number of nonzeros is 15, all on the LHS.)
      Submatrix for variable 'pfactreal'
-     (Number of nonzeros is 9, all on the LHS.)
+     (Number of nonzeros is 15, all on the LHS.)
  
-  Equation 'REGSUPRICE'
+  Equation 'E_psw'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'psw'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'REGDEMPRICE'
+  Equation 'E_pdw'
      Submatrix for variable 'pm'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'pdw'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'TOTeq'
+  Equation 'E_tot'
      Submatrix for variable 'psw'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'pdw'
@@ -618,7 +637,7 @@
      Submatrix for variable 'tot'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'QGDP_r'
+  Equation 'E_qgdp'
      Submatrix for variable 'qxs'
      (Number of nonzeros is 36, all on the LHS.)
      Submatrix for variable 'qcgds'
@@ -628,31 +647,31 @@
      Submatrix for variable 'qgdp'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'QREGEX_ir_MARG'
+  Equation 'E_qxw'
      Submatrix for variable 'qxs'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'qxw'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'QREGEX_r'
+  Equation 'E_qxwreg'
      Submatrix for variable 'qxw'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'qxwreg'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'QREGIM_is'
+  Equation 'E_qiw'
      Submatrix for variable 'qxs'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'qiw'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'QREGIM_s'
+  Equation 'E_qiwreg'
      Submatrix for variable 'qiw'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'qiwreg'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'TRADEBALANCE'
+  Equation 'E_DTBAL'
      Submatrix for variable 'pm'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'qxs'
@@ -660,15 +679,7 @@
      Submatrix for variable 'DTBAL'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'KEND'
-     Submatrix for variable 'qcgds'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'kb'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'ke'
-     (Number of nonzeros is 3, all on the LHS.)
- 
-  Equation 'BALDWIN'
+  Equation 'E_expand'
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
      Submatrix for variable 'qcgds'
@@ -676,7 +687,7 @@
      Submatrix for variable 'expand'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'DTBALRATIO'
+  Equation 'E_DTBALR'
      Submatrix for variable 'y'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'DTBAL'
@@ -684,7 +695,7 @@
      Submatrix for variable 'DTBALR'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'PRICEINDEXREG'
+  Equation 'E_p'
      Submatrix for variable 'psave'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'ppriv'
@@ -692,7 +703,7 @@
      Submatrix for variable 'p'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'UTILITY'
+  Equation 'E_u'
      Submatrix for variable 'y'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'p'
@@ -700,29 +711,29 @@
      Submatrix for variable 'u'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'INCOME_EQUIV'
+  Equation 'E_yev'
      Submatrix for variable 'u'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'yev'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'EVREG'
+  Equation 'E_EV'
      Submatrix for variable 'yev'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'EV'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'EVWLD'
+  Equation 'E_WEV'
      Submatrix for variable 'EV'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'WEV'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'EV_DECOMPOSITION'
+  Equation 'E_EV_ALT'
      Submatrix for variable 'pm'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'qxs'
-     (Number of nonzeros is 18, all on the LHS.)
+     (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
      Submatrix for variable 'psave'
@@ -734,35 +745,35 @@
      Submatrix for variable 'EV_ALT'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'WORLDEV'
+  Equation 'E_WEV_ALT'
      Submatrix for variable 'EV_ALT'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'WEV_ALT'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'CONT_EV_pop'
+  Equation 'E_CNTpopr'
      Submatrix for variable 'CNTpopr'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'CONT_EV_alleffir_T'
+  Equation 'E_CNTalleffir_T'
      Submatrix for variable 'qxs'
-     (Number of nonzeros is 18, all on the LHS.)
+     (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'CNTalleffir'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'CONT_EV_qimisr'
+  Equation 'E_CNTqimisr'
      Submatrix for variable 'qxs'
-     (Number of nonzeros is 18, all on the LHS.)
+     (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'CNTqimisr'
      (Number of nonzeros is 27, all on the LHS.)
  
-  Equation 'PWLDEX'
+  Equation 'E_pxwwld'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'pxwwld'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'CNT_EV_cgdsr'
+  Equation 'E_CNTcgdsr'
      Submatrix for variable 'psave'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'pcgds'
@@ -772,7 +783,7 @@
      Submatrix for variable 'CNTcgdsr'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'CONT_EV_endwr'
+  Equation 'E_CNTendwr'
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
      Submatrix for variable 'kb'
@@ -780,45 +791,45 @@
      Submatrix for variable 'CNTendwr'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'CONT_EV_endwir'
+  Equation 'E_CNTendwir'
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
      Submatrix for variable 'CNTendwir'
-     (Number of nonzeros is 9, all on the LHS.)
+     (Number of nonzeros is 15, all on the LHS.)
  
-  Equation 'CONT_EV_techr'
+  Equation 'E_CNTtechr'
      Submatrix for variable 'CNTtechr'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'CONT_EV_tech_amsr'
+  Equation 'E_CNTtech_amsr'
      Submatrix for variable 'CNTtech_amsr'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'EXPPRICE_NMRG'
+  Equation 'E_px_ir'
      Submatrix for variable 'pm'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'px_ir'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'IMPPRICE1_NMRG'
+  Equation 'E_pm_ir'
      Submatrix for variable 'pm'
      (Number of nonzeros is 27, all on the LHS.)
      Submatrix for variable 'pm_ir'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'WRLDPRICEi'
+  Equation 'E_px_i'
      Submatrix for variable 'px_ir'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'px_i'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'WRLDPRICE'
+  Equation 'E_px_'
      Submatrix for variable 'px_i'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'px_'
      (Number of nonzeros is 1, all on the LHS.)
  
-  Equation 'c1_irEQ'
+  Equation 'E_c1_ir'
      Submatrix for variable 'px_i'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'px_'
@@ -826,7 +837,7 @@
      Submatrix for variable 'c1_ir'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'c2_irEQ'
+  Equation 'E_c2_ir'
      Submatrix for variable 'px_ir'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'px_i'
@@ -834,16 +845,54 @@
      Submatrix for variable 'c2_ir'
      (Number of nonzeros is 9, all on the LHS.)
  
-  Equation 'c3_irEQ'
+  Equation 'E_c3_ir'
      Submatrix for variable 'pm_ir'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'px_i'
      (Number of nonzeros is 9, all on the LHS.)
      Submatrix for variable 'c3_ir'
      (Number of nonzeros is 9, all on the LHS.)
+ 
+  Equation 'E_rental'
+     Submatrix for variable 'pm'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rental'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'RORCURRENT'
+     Submatrix for variable 'pcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rental'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rorc'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_rore'
+     Submatrix for variable 'kb'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rorc'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rore'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'ke'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_ke'
+     Submatrix for variable 'qcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'kb'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'ke'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_qcgds_alt'
+     Submatrix for variable 'rore'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rorg'
+     (Number of nonzeros is 3, all on the LHS.)
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
  
   CUMULATIVELY-RETAINED ENDOGENOUS
@@ -851,7 +900,7 @@
   
  
    Total number (of components) chosen to
-    be cumulatively-retained endogenous is 623.
+    be cumulatively-retained endogenous is 657.
   
  
   VERBAL DESCRIPTION IS AS FOLLOWS:
@@ -863,42 +912,42 @@
  
   (Beginning a simulation.)
  
-   (Total number of endogenous variables is 365.)
+   (Total number of endogenous variables is 399.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 1501.)
+    in the left hand side matrix is 1725.)
   [KSTEPA=1, NPASSA=1]
  
   (Calculating the LU decomposition.)
-  Karp-Sipser Initialization matched 363 rows corresponding to 99.45%
+  Karp-Sipser Initialization matched 396 rows corresponding to 99.25%
    [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 3244.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 3754.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  Elapsed time to do up to first solve (this subinterval) is
    less than one second.
  
   (Beginning the backsolve after pass 1 of this 1-pass calculation.)
-  Backsolving for variable 'CNTalleffr using equation 'CONT_EV_alleffr'
-  Backsolving for variable 'qfm using equation 'INDIMP'
-  Backsolving for variable 'CNTtotr using equation 'CONT_EV_totr'
-  Backsolving for variable 'pf using equation 'ICOMPRICE'
-  Backsolving for variable 'qfd using equation 'INDDOM'
-  Backsolving for variable 'pms using equation 'MKTPRICES'
-  Backsolving for variable 'CNTtech_amsirs using equation 'CONT_EV_tech_amsirs'
-  Backsolving for variable 'qf using equation 'INTDEMAND'
-  Backsolving for variable 'pcif using equation 'EXPRICES'
-  Backsolving for variable 'qva using equation 'VADEMAND'
-  Backsolving for variable 'pva using equation 'VAPRICE'
-  Backsolving for variable 'qpm using equation 'PHHLDAGRIMP'
+  Backsolving for variable 'CNTalleffr using equation 'E_CNTalleffr'
+  Backsolving for variable 'qfm using equation 'E_qfm'
+  Backsolving for variable 'CNTtotr using equation 'E_CNTtotr'
+  Backsolving for variable 'pf using equation 'E_pf'
+  Backsolving for variable 'qfd using equation 'E_qfd'
+  Backsolving for variable 'pms using equation 'E_pms'
+  Backsolving for variable 'CNTtech_amsirs using equation 'E_CNTtech_amsirs'
+  Backsolving for variable 'qf using equation 'E_qf'
+  Backsolving for variable 'pcif using equation 'E_pcif'
+  Backsolving for variable 'qva using equation 'E_qva'
+  Backsolving for variable 'pva using equation 'E_pva'
+  Backsolving for variable 'qpm using equation 'E_qpm'
   [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
@@ -909,7 +958,7 @@
  Update of "VDFM"
  Update of "VIFM"
  Update of "VIMS"
- Update of "VIWS"
+ Update of "VWLD"
  Update of "SAVE"
  Update of "VDEP"
  Update of "VKB"
@@ -924,10 +973,10 @@
   Elapsed time for step 1 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 1-pass calculation is: less than one second.
- [CPU for all of this 1-step calculation is 0.02 seconds.]
+ [CPU for all of this 1-step calculation is 0.03 seconds.]
  Elapsed time for all this 1-step calculation is: less than one second.
  
-  Total memory currently used for all arrays is approximately 0.69 megabytes.
+  Total memory currently used for all arrays is approximately 0.70 megabytes.
   [This includes memory relating to current values:    MMNZ=50000, MMNZ1=50000 and MMNZ2=50000.]
   [Add about 5-10 megabytes for the memory used by the code.]
   [Total memory currently allocated for Coefficients and Updated
@@ -935,27 +984,27 @@
   [This is probably the most memory that will be used in this run.]
   
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
-   Real matrix with 623 rows and 1 columns written. Header 'CUMS'
+   Real matrix with 657 rows and 1 columns written. Header 'CUMS'
  
   (Final cumulative solution written to Solution file.)
  (Read real array, size 3x3, header "0001".)
  (Read real array, size 3x3, header "0002".)
- (Read real array, size 3x4x3, header "0003".)
+ (Read real array, size 5x4x3, header "0003".)
  (Read real array, size 3x4x3, header "0004".)
  (Read real array, size 3x4x3, header "0005".)
  (Read real array, size 3x3x3, header "0007".)
  (Read real array, size 3x3x3, header "0008".)
- (Read real array, size 3, header "0014".)
- (Read real array, size 3, header "0016".)
- (Read real array, size 3, header "0018".)
+ (Read real array, size 3, header "0017".)
  (Read real array, size 3, header "0019".)
- (Read real array, size 3, header "0033".)
-  [Total CPU is 0.05 seconds.]
+ (Read real array, size 3, header "0021".)
+ (Read real array, size 3, header "0022".)
+ (Read real array, size 3, header "0037".)
+  [Total CPU is 0.08 seconds.]
  
   (Minimum values for successful completion seem to be:
-    MMNZ=3244, MMNZ1=3244, MMNZ2=3244.)
+    MMNZ=3754, MMNZ1=3754, MMNZ2=3754.)
  
-  Total memory currently used for all arrays is approximately 0.12 megabytes.
+  Total memory currently used for all arrays is approximately 0.13 megabytes.
   [This does NOT include memory related to MMNZ, MMNZ1 and MMNZ2. The
    associated arrays are not allocated.]
   [Add about 5-10 megabytes for the memory used by the code.]
@@ -965,7 +1014,7 @@
     been reported earlier - search for "most memory".]
   
  
-  Maximum residual ratio across whole simulation is 6.4878556E-08
+  Maximum residual ratio across whole simulation is 7.0094003E-08
   
  (Solution file is 'C:\runGTAP375\work\gtapmini.sl4'.)
  (SLC file is 'C:\runGTAP375\work\gtapmini.slc'.)
@@ -977,4 +1026,4 @@
   
   Total elapsed time is: less than one second.
 
- This run ended at 17:30:41 on 27-NOV-2026
+ This run ended at 15:12:08 on 02-DEC-2026

@@ -1,0 +1,783 @@
+
+    TTTTTTTTTT  AAAAAAAAAA   BBBBBBB      LLLL        OOOOOOOOOO
+    TTTTTTTTTT  AAA    AAA   BBBBBBBBB    LLLL        OOOOOOOOOO
+       TTT      AAA    AAA   BBB    BBB   LLLL        OOO    OOO
+       TTT      AAA    AAA   BBB  BBB     LLLL        OOO    OOO
+       TTT      AAAAAAAAAA   BBBBBBB      LLLL        OOO    OOO
+       TTT      AAAAAAAAAA   BBB  BBB     LLLL        OOO    OOO
+       TTT      AAA    AAA   BBB    BBB   LLLL        OOO    OOO
+       TTT      AAA    AAA   BBBBBBBBB    LLLLLLLLL   OOOOOOOOOO
+       TTT      AAA    AAA   BBBBBBB      LLLLLLLLL   OOOOOOOOOO
+
+ <TABLO  Version 7.0   August 2018>                                    
+
+
+
+
+
+                     GEMPACK SOFTWARE
+     << COPYRIGHT 1987-2018:  The Impact Project and KPSOFT >>
+   
+   
+
+    +++  INFORMATION ABOUT THIS PRINT FILE  +++
+   
+
+ ! This file was created at 16:10:46 on 05-DEC-2026 by the program
+ !  <TABLO  Version 7.0   August 2018>
+ ! which accesses some of the routines in the GEMPACK software release
+ !  <GEMPACK Release 12.1.004   January 2020>
+ 
+ !     -------------------------------------------------------                
+ !    !            GEMPACK Software System Licence            !               
+ !    !  Single-user Source-code Licence for GEMPACK on a PC  !               
+ !    !                 Licence No.  GFS-1744                 !               
+ !    !          Licence for Release 12.1 of GEMPACK          !               
+ !    !                  Terrie L. Walmsley                   !               
+ !    !             Named User-Terrie L. Walmsley             !               
+ !     -------------------------------------------------------                
+    
+
+    +++  END OF INFORMATION ABOUT THIS PRINT FILE  +++
+
+ ======================================================
+           TABLO PORTABLE   
+ ++> TABLO OPTIONS   ( --> indicates those in effect )
+ ======================================================
+
+
+
+      -----------                   ----------
+  --> F1 CHECK                      L1 CHECK
+      F2 CONDENSATION               L2 CONDENSATION
+      F3 CODE GENERATION        --> L3 CODE GENERATION
+      Mode
+      ----
+      INTERACTIVE
+      BATCH
+  --> UNSPECIFIED
+
+
+ ==================================================
+ ++> TABLO Input file is 'decomp.tab'
+ ++> This Information file is 'decomp'
+ ==================================================
+
+
+
+ ******************************************************************************
+ -1-
+ -->                     Starting CHECK stage
+
+ ******************************************************************************
+
+
+      1   !<
+      2       ==========
+      3       DECOMP.TAB for GTAPmini
+      4       ==========
+      5    
+      6       Authors: Tom Hertel and Wusheng Yu
+      7    
+      8       TAB file for displaying interesting welfare decomposition results via
+      9       viewhar
+     10    
+     11    
+     12       -------------------
+     13       History of the File
+     14       -------------------
+     15    
+     16       October 2019: revised for min version (Terrie L. Walmsley)
+     17       September 2003: revised by Robert McDougall
+     18           - extended CNTalldemd from TRAD_COMM to DEMD_COMM
+     19           - new longnames
+     20           - module structure cleanups
+     21           - format cleanups
+     22       May 2000: revised by Ken Itakura
+     23           - added MARG_COMM and NMRG_COMM as in the version 5 of GTAP
+     24           - added Module structure
+     25           - added decomposition feature for I-S components
+     26       January 2000: revised by Tom Hertel
+     27           - changed trade volume definition to correspond to GTAP TAB file
+     28             (VXMD)
+     29           - removed endowment commodities from A2
+     30           - added full decomposition of endowment commodity tax effects (A3)
+     31           - added depreciation contribution to decomposition
+     32           - added contribution import-augmenting technical change
+     33           - removed non-homotheticity effect which is now subsumed in scale
+     34             factor
+     35           - fixed transport and terms of trade effects to correspond to the new
+     36             TAB file
+     37           - changed denominator for output and export taxes so that correspond
+     38             to same rates used elsewhere in GTAP
+     39           - added term for impact of change in preferences on EV
+     40       September 1998:
+     41           - added missing terms to the header for decomposition by tax type and
+     42             eliminated unnecessary sets.
+     43       June 1998:
+     44           - revised sets to fit with the GTAP.TAB file.
+     45           - added further resolution for the non-trade taxes.
+     46       December 1997: revised for the South Africa short course
+     47           - fixed a problem in the way trade volumes were computed
+     48       Summer 1997: revised for the 1997 GTAP short course
+     49       Early 1997: Inception
+     50    
+     51    
+     52       ------------------------------------
+     53       Overview of the DECOMP.TAB Structure
+     54       ------------------------------------
+     55    
+     56       FILES
+     57       SETS
+     58       READS for Common Coefficients
+     59       Modules
+     60   >!
+     61    
+     62    
+     63   !<
+     64       -----
+     65       FILES
+     66       -----
+     67   >!
+     68    
+     69   File
+     70       GTAPSETS # file with set specification #;
+     71   File
+     72       GTAPSOL # file containing all solution variables #;
+     73   File
+     74       GTAPBASE # file containing all base data #;
+     75   File
+     76       GTAPUPDATE # file containing all updated base data #;
+     77   File (new)
+     78       WELVIEW # file containing welfare decompositions #;
+     79    
+     80    
+     81   !<
+     82       ----
+     83       SETS
+     84       ----
+     85   >!
+     86    
+     87   Set
+     88       REG # regions in the model #
+     89       maximum size 10 read elements from file GTAPSETS header "H1";
+     90   Set
+     91       TRAD_COMM # traded commodities #
+     92       maximum size 10 read elements from file GTAPSETS header "H2";
+     93   Set
+     94       CGDS_COMM # capital goods commodities #
+     95       maximum size 1 read elements from file GTAPSETS header "H9";
+     96   Set
+     97       ENDW_COMM # endowment commodities #
+     98       maximum size 5 read elements from file GTAPSETS header "H6";
+     99   Set
+    100       ENDWC_COMM # capital endowment commodity # (capital);
+    101   Set
+    102       PROD_COMM # produced commodities # = TRAD_COMM UNION CGDS_COMM;
+    103   Set
+    104       DEMD_COMM # demanded commodities # = ENDW_COMM UNION TRAD_COMM;
+    105   Set
+    106       NSAV_COMM # non-savings commodities # = DEMD_COMM UNION CGDS_COMM;
+    107   Subset
+    108       PROD_COMM is subset of NSAV_COMM;
+    109   Subset
+    110       ENDWC_COMM is subset of NSAV_COMM;
+    111    
+    112    
+    113   !<
+    114       The followings are new sets for DECOMP.TAB.  Supplementary sets for
+    115       "toggles" in VIEWHAR.
+    116   >!
+    117    
+    118   Set
+    119       COLUMN(alloc_A1,endw_B1,tech_C1,pop_D1,tot_E1);
+    120   Set
+    121       TECHTYPE(import);
+    122   Set
+    123       TYPE(mtax);
+    124   Set
+    125       PRICES(pworld,pexport,pimport);
+    126   Set
+    127       DIR(imported,domestic);
+    128   Set
+    129       ACTIVITY(firm, private);
+    130   Set
+    131       COL(welcnt, dvol, taxrateb, taxrateu);
+    132   Set
+    133       DIREC(import);
+    134   Set
+    135       FORM(percent,value);
+    136   Set
+    137       COLM(ISbal,p_cgds,p_save);
+    138    
+    139   !<
+    140       -----------------------------
+    141       READS for Common Coefficients
+    142       -----------------------------
+    143    
+    144       Note: A common coefficient is the one used across several modules.
+    145   >!
+    146    
+    147   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    148       BVWLD(i,r,s)
+    149       # exports of i from r to s at market prices (tradeables only) #;
+    150   Read
+    151       BVWLD from file GTAPBASE header "VWLD";
+    152   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    153       UVWLD(i,r,s)
+    154       # exports of i from r to s at market prices (tradeables only) #;
+    155   Read
+    156       UVWLD from file GTAPUPDATE header "VWLD";
+    157    
+    158   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    159       BVIMS(i,r,s) # imports of i from r to s at domestic market prices #;
+    160   Read
+    161       BVIMS from file GTAPBASE header "VIMS";
+    162    
+    163   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    164       UVIMS(i,r,s) # imports of i from r to s at domestic market prices #;
+    165   Read
+    166       UVIMS from file GTAPUPDATE header "VIMS";
+    167    
+    168   !<
+    169       =======
+    170       Modules
+    171       =======
+    172    
+    173       A:  EV Decomposition: Summary
+    174       A1: Allocative Efficiency Effect: Commodity Summary
+    175       A2: Allocative Efficiency Effect: Tax Type Summary
+    176       AX: Decomposition of Allocative Effect, by Tax Type and Commodity
+    177       B1: Endowment Effect, Gross of Depreciation
+    178       B2: Endowment Effect: Depreciation
+    179       C1: Technical Change Effect
+    180       D1: Population Effect
+    181       E1: Terms of Trade Effect
+    182       F1: I-S Effect: Explanatory Factors
+    183   >!
+    184    
+    185    
+    186   !<
+    187       -----------------------------
+    188       A:  EV Decomposition: Summary
+    189       -----------------------------
+    190   >!
+    191    
+    192   Coefficient (all,r,REG)
+    193       CNTalleffr(r)
+    194       # total contribution to regional EV of allocative effects #;
+    195   Read
+    196       CNTalleffr from file GTAPSOL header "ALLR";
+    197    
+    198   Coefficient (all,r,REG)
+    199       CNTendwr(r)
+    200       # contribution to regional EV of changes in all ENDW_COMM #;
+    201   Read
+    202       CNTendwr from file GTAPSOL header "ENDR";
+    203    
+    204   Coefficient (all,r,REG)
+    205       CNTtechr(r)
+    206       # contribution to regional EV of all technical change #;
+    207   Read
+    208       CNTtechr from file GTAPSOL header "TECR";
+    209    
+    210   Coefficient (all,r,REG)
+    211       CNTpopr(r)
+    212       # contribution to regional EV of all technical change #;
+    213   Read
+    214       CNTpopr from file GTAPSOL header "POPR";
+    215    
+    216   Coefficient (all,r,REG)
+    217       CNTtotr(r)
+    218       # contribution to regional EV of changes in its terms of trade #;
+    219   Read
+    220       CNTtotr from file GTAPSOL header "TOTR";
+    221    
+    222   Coefficient (all,r,REG)
+    223       CNTcgdsr(r)
+    224       # contribution to regional EV of changes in the price of cgds #;
+    225   Read
+    226       CNTcgdsr from file GTAPSOL header "CGDS";
+    227    
+    228   Coefficient (all,r,REG)(all,j,COLUMN)
+    229       WELFARE(r,j) # aggregate report of welfare change #;
+    230   Formula (all,r,REG)
+    231       WELFARE(r,"alloc_A1") = CNTalleffr(r);
+    232   Formula (all,r,REG)
+    233       WELFARE(r,"endw_B1") = CNTendwr(r);
+    234   Formula (all,r,REG)
+    235       WELFARE(r,"tech_C1") = CNTtechr(r);
+    236   Formula (all,r,REG)
+    237       WELFARE(r,"pop_D1") = CNTpopr(r);
+    238   Formula (all,r,REG)
+    239       WELFARE(r,"tot_E1") = CNTtotr(r) + CNTcgdsr(r);
+    240    
+    241   Write
+    242       WELFARE to file WELVIEW header "A"
+    243       longname "EV Decomposition: Summary";
+    244    
+    245    
+    246   !<
+    247       -----------------------------------------------------------------
+    248       AX: Decomposition of Allocative Effect, by Tax Type and Commodity
+    249       -----------------------------------------------------------------
+    250    
+    251       A23:  Trade Tax Effect
+    252   >!
+    253    
+    254   !<
+    255       A23:  Trade Tax Effect
+    256       ----------------------
+    257    
+    258       A231: Trade Tax Effect: Explanatory Factors
+    259       ...........................................
+    260   >!
+    261    
+    262   Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+    263       CNTqimisr(i,s,r)
+    264       # contrib. to WEV of changes in imports of i from srce s to dest r #;
+    265   Read
+    266       CNTqimisr from file GTAPSOL header "QIMS";
+    267    
+    268   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,k,TYPE)
+    269       TTAX(i,r,s,k);
+    270   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,k,TYPE)
+    271       TTAX(i,r,s,k) = CNTqimisr(i,r,s);
+    272    
+    273   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    274       BIMTAX(i,r,s);
+    275   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    276       BIMTAX(i,r,s) = [BVIMS(i,r,s) - BVWLD(i,r,s)] / BVWLD(i,r,s) * 100;
+    277    
+    278   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    279       UIMTAX(i,r,s);
+    280   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    281       UIMTAX(i,r,s) = [UVIMS(i,r,s) - UVWLD(i,r,s)] / UVWLD(i,r,s) * 100;
+    282    
+    283   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    284       qxs(i,r,s) # export sales of commodity i from r to region s #;
+    285   Read
+    286       qxs from file GTAPSOL header "qxs";
+    287    
+    288   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,c,COL)(all,d,DIREC)
+    289       TRADE(i,r,s,c,d);
+    290   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    291       TRADE(i,r,s,"welcnt","import") = TTAX(i,r,s,"mtax");
+    292   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    293       TRADE(i,r,s,"dvol","import") = BVWLD(i,r,s) * qxs(i,r,s) / 100;
+    294   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    295       TRADE(i,r,s,"taxrateb","import") = BIMTAX(i,r,s);
+    296   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    297       TRADE(i,r,s,"taxrateu","import") = UIMTAX(i,r,s);
+    298    
+    299   Write
+    300       TRADE to file WELVIEW header "A231"
+    301       longname "Trade Tax Effect: Explanatory Factors";
+    302    
+    303    
+    304   !<
+    305       -------------------------------------------
+    306       B1: Endowment Effect, Gross of Depreciation
+    307       -------------------------------------------
+    308   >!
+    309    
+    310   Coefficient (all,i,ENDW_COMM)(all,r,REG)
+    311       CNTendwir(i,r) # contribution to regional EV of changes in ENDW_COMM i #;
+    312   Read
+    313       CNTendwir from file GTAPSOL header "ENDI";
+    314    
+    315   Coefficient (all,r,REG)(all,i,ENDW_COMM)
+    316       CNTendw(r,i) # contribution to welfare by ENDW_COMM i in region r #;
+    317   Formula (all,r,REG)(all,i,ENDW_COMM)
+    318       CNTendw(r,i) = CNTendwir(i,r);
+    319   Write
+    320       CNTendw to file WELVIEW header "B1"
+    321       longname "Endowment Effect, Gross of Depreciation";
+    322    
+    323    
+    324   !<
+    325       ---------------------------
+    326       C1: Technical Change Effect
+    327       ---------------------------
+    328    
+    329       C1:  Technical Change Effect: Summary
+    330       C1X: Technical Change Effect: Further Decomposition
+    331   >!
+    332    
+    333    
+    334   Coefficient (all,r,REG)
+    335       CNTtech_amsr(r)
+    336       # contribution to regional EV of import-augmenting technical change #;
+    337   Read
+    338       CNTtech_amsr from file GTAPSOL header "AMSR";
+    339    
+    340   Coefficient (all,r,REG)(all,i,TECHTYPE)
+    341       CNTtech(r,i) # contribution to welfare change by tech #;
+    342   Formula (all,r,REG)(all,i,TECHTYPE)
+    343       CNTtech(r,i) = CNTtech_amsr(r);
+    344    
+    345   Write
+    346       CNTtech to file WELVIEW header "C1"
+    347       longname "Technical Change Effect: Summary";
+    348    
+    349    
+    350   !<
+    351       C1X: Technical Change Effect: Further Decomposition
+    352       ---------------------------------------------------
+    353   >!
+    354    
+    355   Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+    356       Ctech_amsirs(i,r,s);
+    357   Read
+    358       Ctech_amsirs from file GTAPSOL header "AMIR";
+    359   Write
+    360       Ctech_amsirs to file WELVIEW header "C16"
+    361       longname "(ams) Bilateral Import Augm. Tech. Change Effect";
+    362    
+    363   !<
+    364       -----------------
+    365       END OF DECOMP.TAB
+    366       -----------------
+    367   >!
+
+
+
+
+ ========================
+ ++ INPUT STATEMENT TABLE
+ ========================
+
+          Starts   Syntax  Semantic
+  Number  at line  Error?   Error?            Description
+  ------------------------------------------------------------
+     1        69     no       no      FILE 'GTAPSETS'                         
+     2        71     no       no      FILE 'GTAPSOL'                          
+     3        73     no       no      FILE 'GTAPBASE'                         
+     4        75     no       no      FILE 'GTAPUPDATE'                       
+     5        77     no       no      FILE 'WELVIEW'                          
+     6        87     no       no      SET 'REG'                               
+     7        90     no       no      SET 'TRAD_COMM'                         
+     8        93     no       no      SET 'CGDS_COMM'                         
+     9        96     no       no      SET 'ENDW_COMM'                         
+    10        99     no       no      SET 'ENDWC_COMM'                        
+    11       101     no       no      SET 'PROD_COMM'                         
+    12       101     no       no      SUBSET 1 'TRAD_COMM' of 'PROD_COMM'     
+    13       101     no       no      SUBSET 2 'CGDS_COMM' of 'PROD_COMM'     
+    14       103     no       no      SET 'DEMD_COMM'                         
+    15       103     no       no      SUBSET 3 'ENDW_COMM' of 'DEMD_COMM'     
+    16       103     no       no      SUBSET 4 'TRAD_COMM' of 'DEMD_COMM'     
+    17       105     no       no      SET 'NSAV_COMM'                         
+    18       105     no       no      SUBSET 5 'DEMD_COMM' of 'NSAV_COMM'     
+    19       105     no       no      SUBSET 6 'CGDS_COMM' of 'NSAV_COMM'     
+    20       105     no       no      SUBSET 7 'TRAD_COMM' of 'NSAV_COMM'     
+    21       105     no       no      SUBSET 8 'ENDW_COMM' of 'NSAV_COMM'     
+    22       107     no       no      SUBSET 9 'PROD_COMM' of 'NSAV_COMM'     
+    23       109     no       no      SUBSET 10 'ENDWC_COMM' of 'NSAV_COMM'   
+    24       118     no       no      SET 'COLUMN'                            
+    25       120     no       no      SET 'TECHTYPE'                          
+    26       122     no       no      SET 'TYPE'                              
+    27       124     no       no      SET 'PRICES'                            
+    28       126     no       no      SET 'DIR'                               
+    29       128     no       no      SET 'ACTIVITY'                          
+    30       130     no       no      SET 'COL'                               
+    31       132     no       no      SET 'DIREC'                             
+    32       134     no       no      SET 'FORM'                              
+    33       136     no       no      SET 'COLM'                              
+    34       147     no       no      COEFFICIENT 'BVWLD'                     
+    35       150     no       no      READ into 'BVWLD'                       
+    36       152     no       no      COEFFICIENT 'UVWLD'                     
+    37       155     no       no      READ into 'UVWLD'                       
+    38       158     no       no      COEFFICIENT 'BVIMS'                     
+    39       160     no       no      READ into 'BVIMS'                       
+    40       163     no       no      COEFFICIENT 'UVIMS'                     
+    41       165     no       no      READ into 'UVIMS'                       
+    42       192     no       no      COEFFICIENT 'CNTalleffr'                
+    43       195     no       no      READ into 'CNTalleffr'                  
+    44       198     no       no      COEFFICIENT 'CNTendwr'                  
+    45       201     no       no      READ into 'CNTendwr'                    
+    46       204     no       no      COEFFICIENT 'CNTtechr'                  
+    47       207     no       no      READ into 'CNTtechr'                    
+    48       210     no       no      COEFFICIENT 'CNTpopr'                   
+    49       213     no       no      READ into 'CNTpopr'                     
+    50       216     no       no      COEFFICIENT 'CNTtotr'                   
+    51       219     no       no      READ into 'CNTtotr'                     
+    52       222     no       no      COEFFICIENT 'CNTcgdsr'                  
+    53       225     no       no      READ into 'CNTcgdsr'                    
+    54       228     no       no      COEFFICIENT 'WELFARE'                   
+    55       230     no       no      Formula for 'WELFARE'                   
+    56       232     no       no      Formula for 'WELFARE'                   
+    57       234     no       no      Formula for 'WELFARE'                   
+    58       236     no       no      Formula for 'WELFARE'                   
+    59       238     no       no      Formula for 'WELFARE'                   
+    60       241     no       no      WRITE from 'WELFARE'                    
+    61       262     no       no      COEFFICIENT 'CNTqimisr'                 
+    62       265     no       no      READ into 'CNTqimisr'                   
+    63       268     no       no      COEFFICIENT 'TTAX'                      
+    64       270     no       no      Formula for 'TTAX'                      
+    65       273     no       no      COEFFICIENT 'BIMTAX'                    
+    66       275     no       no      Formula for 'BIMTAX'                    
+    67       278     no       no      COEFFICIENT 'UIMTAX'                    
+    68       280     no       no      Formula for 'UIMTAX'                    
+    69       283     no       no      COEFFICIENT 'qxs'                       
+    70       285     no       no      READ into 'qxs'                         
+    71       288     no       no      COEFFICIENT 'TRADE'                     
+    72       290     no       no      Formula for 'TRADE'                     
+    73       292     no       no      Formula for 'TRADE'                     
+    74       294     no       no      Formula for 'TRADE'                     
+    75       296     no       no      Formula for 'TRADE'                     
+    76       299     no       no      WRITE from 'TRADE'                      
+    77       310     no       no      COEFFICIENT 'CNTendwir'                 
+    78       312     no       no      READ into 'CNTendwir'                   
+    79       315     no       no      COEFFICIENT 'CNTendw'                   
+    80       317     no       no      Formula for 'CNTendw'                   
+    81       319     no       no      WRITE from 'CNTendw'                    
+    82       334     no       no      COEFFICIENT 'CNTtech_amsr'              
+    83       337     no       no      READ into 'CNTtech_amsr'                
+    84       340     no       no      COEFFICIENT 'CNTtech'                   
+    85       342     no       no      Formula for 'CNTtech'                   
+    86       345     no       no      WRITE from 'CNTtech'                    
+    87       355     no       no      COEFFICIENT 'Ctech_amsirs'              
+    88       357     no       no      READ into 'Ctech_amsirs'                
+    89       359     no       no      WRITE from 'Ctech_amsirs'               
+
+
+
+
+ ============
+ ++ SET TABLE
+ ============
+
+                    Defined   [Max] Inter             Set numbers this
+  Number    Name    at line    Size temp? Elements    is subset of
+  ---------------------------------------------------------------------
+     1  REG            87 [      10]  no   read 
+     2  TRAD_COMM      90 [      10]  no   read      6     7     8
+     3  CGDS_COMM      93 [       1]  no   read      6     8
+     4  ENDW_COMM      96 [       5]  no   read      7     8
+     5  ENDWC_COMM     99         1   no   fixed     8
+     6  PROD_COMM     101 [       0]  no   other     8
+     7  DEMD_COMM     103 [       0]  no   other     8
+     8  NSAV_COMM     105 [       0]  no   other
+     9  COLUMN        118         5   no   fixed
+    10  TECHTYPE      120         1   no   fixed
+    11  TYPE          122         1   no   fixed
+    12  PRICES        124         3   no   fixed
+    13  DIR           126         2   no   fixed
+    14  ACTIVITY      128         2   no   fixed
+    15  COL           130         4   no   fixed
+    16  DIREC         132         1   no   fixed
+    17  FORM          134         2   no   fixed
+    18  COLM          136         3   no   fixed
+
+
+
+
+ ===============
+ ++ SUBSET TABLE
+ ===============
+
+  Number  Lt Set  Lt Set        Big set  Big set
+          number  name          number   name   
+  ---------------------------------------------------
+       1       2  TRAD_COMM           6  PROD_COMM   
+       2       3  CGDS_COMM           6  PROD_COMM   
+       3       4  ENDW_COMM           7  DEMD_COMM   
+       4       2  TRAD_COMM           7  DEMD_COMM   
+       5       7  DEMD_COMM           8  NSAV_COMM   
+       6       3  CGDS_COMM           8  NSAV_COMM   
+       7       2  TRAD_COMM           8  NSAV_COMM   
+       8       4  ENDW_COMM           8  NSAV_COMM   
+       9       6  PROD_COMM           8  NSAV_COMM   
+      10       5  ENDWC_COMM          8  NSAV_COMM   
+
+
+
+
+ =============
+ ++ FILE TABLE
+ =============
+
+         Logical            Defined  File  File
+  Number  Name              at line  Type  Form  Actual name (if given)
+  --------------------------------------------------------------------
+     1  GTAPSETS                69    old  head
+     2  GTAPSOL                 71    old  head
+     3  GTAPBASE                73    old  head
+     4  GTAPUPDATE              75    old  head
+     5  WELVIEW                 77    new  head
+
+
+
+
+ ====================
+ ++ COEFFICIENT TABLE
+ ====================
+
+                        Defined  No            Arguments range
+  Number    Name        at line  Args Type     over sets numbered
+  ------------------------------------------------------------
+     1    BVWLD            147     3  real       2     1     1
+     2    UVWLD            152     3  real       2     1     1
+     3    BVIMS            158     3  real       2     1     1
+     4    UVIMS            163     3  real       2     1     1
+     5    CNTalleffr       192     1  real       1
+     6    CNTendwr         198     1  real       1
+     7    CNTtechr         204     1  real       1
+     8    CNTpopr          210     1  real       1
+     9    CNTtotr          216     1  real       1
+    10    CNTcgdsr         222     1  real       1
+    11    WELFARE          228     2  real       1     9
+    12    CNTqimisr        262     3  real       2     1     1
+    13    TTAX             268     4  real       2     1     1    11
+    14    BIMTAX           273     3  real       2     1     1
+    15    UIMTAX           278     3  real       2     1     1
+    16    qxs              283     3  real       2     1     1
+    17    TRADE            288     5  real       2     1     1    15    16
+
+    18    CNTendwir        310     2  real       4     1
+    19    CNTendw          315     2  real       1     4
+    20    CNTtech_amsr     334     1  real       1
+    21    CNTtech          340     2  real       1    10
+    22    Ctech_amsirs     355     3  real       2     1     1
+
+
+
+
+ ================
+ ++ FORMULA TABLE
+ ================
+
+           Defined   Semantic      LHS                RHS
+  Number   at line    Error?    coefficient       coefficient numbers
+  -------------------------------------------------------------------
+     1         230     no      WELFARE            5
+     2         232     no      WELFARE            6
+     3         234     no      WELFARE            7
+     4         236     no      WELFARE            8
+     5         238     no      WELFARE            9    10
+     6         270     no      TTAX              12
+     7         275     no      BIMTAX             3     1
+     8         280     no      UIMTAX             4     2
+     9         290     no      TRADE             13
+    10         292     no      TRADE              1    16
+    11         294     no      TRADE             14
+    12         296     no      TRADE             15
+    13         317     no      CNTendw           18
+    14         342     no      CNTtech           20
+
+
+
+
+ =============
+ ++ READ TABLE
+ =============
+
+           Defined    Semantic  Coefficient   File number
+  Number   at line     Error?    read into     read from   Header
+  ---------------------------------------------------------------
+     1        150       no      BVWLD               3       VWLD
+     2        155       no      UVWLD               4       VWLD
+     3        160       no      BVIMS               3       VIMS
+     4        165       no      UVIMS               4       VIMS
+     5        195       no      CNTalleffr          2       ALLR
+     6        201       no      CNTendwr            2       ENDR
+     7        207       no      CNTtechr            2       TECR
+     8        213       no      CNTpopr             2       POPR
+     9        219       no      CNTtotr             2       TOTR
+    10        225       no      CNTcgdsr            2       CGDS
+    11        265       no      CNTqimisr           2       QIMS
+    12        285       no      qxs                 2       qxs 
+    13        312       no      CNTendwir           2       ENDI
+    14        337       no      CNTtech_amsr        2       AMSR
+    15        357       no      Ctech_amsirs        2       AMIR
+
+
+
+
+ ==============
+ ++ WRITE TABLE
+ ==============
+
+        Defined   Sem     Coeff/Var     Write
+ Number at line  Error?   written       file   Header     Long Name
+ --------------------------------------------------------------------------------
+     1      241   no      WELFARE           5  A      "EV Decomposition: Summar
+                                                       y"
+     2      299   no      TRADE             5  A231   "Trade Tax Effect: Explan
+                                                       atory Factors"
+     3      319   no      CNTendw           5  B1     "Endowment Effect, Gross 
+                                                       of Depreciation"
+     4      345   no      CNTtech           5  C1     "Technical Change Effect:
+                                                        Summary"
+     5      359   no      Ctech_amsirs      5  C16    "(ams) Bilateral Import A
+                                                       ugm. Tech. Change Effect"
+
+
+   
+ ======================
+ ++ INPUT CHECK SUMMARY
+ ======================
+
+ Total number of statements is 89.
+ There are NO syntax errors or semantic problems.
+
+
+ ******************************************************************************
+ -3-
+ -->                     Starting CODE GENERATION
+
+ ******************************************************************************
+
+
+
+  CODE OPTIONS CHOSEN
+  -------------------
+
+
+                         TABLO PORTABLE
+               CODE OPTIONS   ( --> indicates those in effect )
+
+      NEQ Do no equations           PGS Prepare output for GEMSIM
+      NDS Do no displays        --> WFP Write a Fortran Program
+      NWR Do no writes                    (i.e. a TABLO-generated program)
+                                --> FC5 Fast Compile TG-prog under LF95
+      ACC All comment lines in      DMS Allow simulations even
+             code                         though are no UPDATEs
+                                    CIN Code file name same as
+                                          Information file name
+                                    CDM Old option. Has no effect.
+                                    NRZ No run-time reports re use of
+                                           ZERODIVIDE default values
+                                    NXS No "extra" statements allowed
+
+  Select an option   :  <opt>      Deselect an option      : -<opt>
+  Help for an option : ?<opt>      Help on all options     : ??
+  Redisplay options  : /           Finish option selection : Carriage return
+
+  END OF CODE OPTIONS CHOSEN
+  --------------------------
+  
+! ( Program is 'decomp.for'.)
+ (Total number of lines of code is 3173.)
+
+ This program
+     o can carry out 5 WRITEs
+
+ MXGSRS = 0, MXGSIS = 0.
+ MXGSLG = 0, MXGSIC = 0.
+
+ MXGSOP = 0, MXGSIN = 0.
+ MXGSRC = 0, MXGSNS=0.
+! (Model Information file is 'decomp.min'.)
+
+ (Total number of programs written is 1.)
+
+ *******************************************************************
+ Successful completion of TABLO.
+ The program is
+   'decomp.for'.
+
+ This program
+     o can carry out 5 WRITEs
+
+ *******************************************************************

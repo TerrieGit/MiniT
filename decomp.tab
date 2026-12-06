@@ -144,38 +144,16 @@ Set
     Note: A common coefficient is the one used across several modules.
 >!
 
-Coefficient (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)
-    BEVFM(i,j,r) # producer expenditure on i by industry j #;
-Read
-    BEVFM from file GTAPBASE header "EVFM";
-Coefficient (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
-    BVIFM(i,j,r) # purchases of imported i r for use in j in region r #;
-Read
-    BVIFM from file GTAPBASE header "VIFM";
-Coefficient (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)
-    BVDFM(i,j,r) # purchases of domestic i r for use in j in region r #;
-Read
-    BVDFM from file GTAPBASE header "VDFM";
-
-Coefficient (all,i,NSAV_COMM)(all,r,REG)
-    BVOM(i,r) # value of commodity i output in region r #;
-Formula (all,i,ENDW_COMM)(all,r,REG)
-    BVOM(i,r) = sum(j, PROD_COMM, BEVFM(i,j,r));
-Formula (all,i,PROD_COMM)(all,r,REG)
-    BVOM(i,r)
-        = sum(j,ENDW_COMM, BEVFM(j,i,r))
-        + sum(j,TRAD_COMM, BVIFM(j,i,r) + BVDFM(j,i,r));        
-
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    BVIWS(i,r,s)
+    BVWLD(i,r,s)
     # exports of i from r to s at market prices (tradeables only) #;
 Read
-    BVIWS from file GTAPBASE header "VIWS";
+    BVWLD from file GTAPBASE header "VWLD";
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    UVIWS(i,r,s)
+    UVWLD(i,r,s)
     # exports of i from r to s at market prices (tradeables only) #;
 Read
-    UVIWS from file GTAPUPDATE header "VIWS";
+    UVWLD from file GTAPUPDATE header "VWLD";
 
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     BVIMS(i,r,s) # imports of i from r to s at domestic market prices #;
@@ -295,12 +273,12 @@ Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,k,TYPE)
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     BIMTAX(i,r,s);
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    BIMTAX(i,r,s) = [BVIMS(i,r,s) - BVIWS(i,r,s)] / BVIWS(i,r,s) * 100;
+    BIMTAX(i,r,s) = [BVIMS(i,r,s) - BVWLD(i,r,s)] / BVWLD(i,r,s) * 100;
 
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     UIMTAX(i,r,s);
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    UIMTAX(i,r,s) = [UVIMS(i,r,s) - UVIWS(i,r,s)] / UVIWS(i,r,s) * 100;
+    UIMTAX(i,r,s) = [UVIMS(i,r,s) - UVWLD(i,r,s)] / UVWLD(i,r,s) * 100;
 
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     qxs(i,r,s) # export sales of commodity i from r to region s #;
@@ -312,7 +290,7 @@ Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,c,COL)(all,d,DIREC)
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"welcnt","import") = TTAX(i,r,s,"mtax");
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-    TRADE(i,r,s,"dvol","import") = BVIWS(i,r,s) * qxs(i,r,s) / 100;
+    TRADE(i,r,s,"dvol","import") = BVWLD(i,r,s) * qxs(i,r,s) / 100;
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"taxrateb","import") = BIMTAX(i,r,s);
 Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
@@ -381,102 +359,6 @@ Read
 Write
     Ctech_amsirs to file WELVIEW header "C16"
     longname "(ams) Bilateral Import Augm. Tech. Change Effect";
-
-!<
-    -------------------------
-    E1: Terms of Trade Effect
-    -------------------------
->!
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    c1_ir(i,r) # contribution of world price, px_i, to ToT #;
-Read
-    c1_ir from file GTAPSOL header "C1IR";
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    c2_ir(i,r) # contribution of regional export price, px_ir, to ToT #;
-Read
-    c2_ir from file GTAPSOL header "C2IR";
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)
-    c3_ir(i,r) # contribution of regional import price, pm_ir, to ToT #;
-Read
-    c3_ir from file GTAPSOL header "C3IR";
-
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,t,PRICES)(all,s,FORM)
-    TOT(i,r,t,s)
-    # terms trade effects decomposed by effects of different prices #;
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    TOT(i,r,"pworld","percent") = c1_ir(i,r);
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    TOT(i,r,"pexport","percent") = c2_ir(i,r);
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    TOT(i,r,"pimport","percent") = -c3_ir(i,r);
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    TOT(i,r,"pworld","value")
-        = CNTtotr(r) * c1_ir(i,r)
-        / sum(j,TRAD_COMM, sum(t,PRICES, TOT(j,r,t,"percent")));
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    TOT(i,r,"pexport","value")
-        = CNTtotr(r) * c2_ir(i,r)
-        / sum(t,PRICES, sum(j,TRAD_COMM, TOT(j,r,t,"percent")));
-Formula (all,i,TRAD_COMM)(all,r,REG)
-    TOT(i,r,"pimport","value")
-        = -c3_ir(i,r) * CNTtotr(r)
-        / sum(t,PRICES, sum(j,TRAD_COMM, TOT(j,r,t,"percent")));
-
-Write
-    TOT to file WELVIEW header "E1"
-    longname "Terms of Trade Effect";
-
-
-!<
-    -----------------------------------
-    F1: I-S Effect: Explanatory Factors
-    -----------------------------------
->!
-
-Coefficient (all,r,REG)
-    BSAVE(r) # expenditure on NET savings in region r at agent's prices #;
-Read
-    BSAVE from file GTAPBASE header "SAVE";
-
-Coefficient (ge 0)(all,r,REG)
-    BVDEP(r) # value of capital depeciation in r (exogenous) #;
-Read
-    BVDEP from file GTAPBASE header "VDEP";
-
-Coefficient (all,r,REG)
-    NETINV(r) # regional net investment in region r #;
-Formula (all,r,REG)
-    NETINV(r) = sum(k,CGDS_COMM, BVOM(k,r)) - BVDEP(r);
-
-Coefficient (all,r,REG)
-    ISBAL(r) # I-S balance, NETINV(r) - SAVE(r) #;
-Formula (all,r,REG)
-    ISBAL(r) = NETINV(r) - BSAVE(r);
-
-Coefficient (all,r,REG)
-    pcgds(r) # price of investment goods = ps("cgds",r) #;
-Read
-    pcgds from file GTAPSOL header "pcgd";
-
-Coefficient (all,r,REG)
-    psave(r) # price of savings in region r #;
-Read
-    psave from file GTAPSOL header "psav";
-
-Coefficient (all,r,REG)(all,j,COLM)
-    CGDSCOMP(r,j) # components of cgds effect #;
-Formula (all,r,REG)
-    CGDSCOMP(r,"ISbal") = ISBAL(r);
-Formula (all,r,REG)
-    CGDSCOMP(r,"p_cgds") = pcgds(r);
-Formula (all,r,REG)
-    CGDSCOMP(r,"p_save") = psave(r);
-Write
-    CGDSCOMP to file WELVIEW header "F1"
-    longname "I-S Effect: Explanatory Factors";
 
 !<
     -----------------

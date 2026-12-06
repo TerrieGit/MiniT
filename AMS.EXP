@@ -10,9 +10,10 @@ exogenous
           pcgdswld
           ams 
           tms
-          qo(ENDW_COMM,REG) ;
+          qo(ENDW,REG)
+          cgdslack  ;
 Rest Endogenous ;
- Shock ams(TRAD_COMM,REG,REG) = uniform 5;
+ Shock ams(TRAD,REG,REG) = uniform 5;
 
 !@ contents of CMFStart when this EXP file was last saved
 !@ below is a record only....not read by RunGTAP

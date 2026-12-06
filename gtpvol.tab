@@ -76,7 +76,7 @@ FILE        GSLTOHAR # The file containing results.       # ;
 !               base revenues and expenditures at market prices               !
 !-----------------------------------------------------------------------------!
 
-COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            VIWS(i,r,s)
+COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            VWLD(i,r,s)
             ! exports of commodity i from region r to
             destination s valued at market prices
             (tradeables only)  ! ;
@@ -99,8 +99,8 @@ COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       VIPM(i,r)
 
 ! Now read in the base data.                                             !
 
-READ (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)                  VIWS(i,r,s)
-                 FROM FILE GTAPDATA HEADER "VIWS" ;
+READ (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)                  VWLD(i,r,s)
+                 FROM FILE GTAPDATA HEADER "VWLD" ;
 
 READ (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)            EVFM(i,j,r)
             FROM FILE GTAPDATA HEADER "EVFM" ;
@@ -135,7 +135,7 @@ COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                         VXM(i,r)
               at domestic market prices ! ;
 
 FORMULA (all,i,TRAD_COMM)(all,r,REG)
-         VXM(i,r) = sum(s,REG, VIWS(i,r,s)) ;
+         VXM(i,r) = sum(s,REG, VWLD(i,r,s)) ;
 
 COEFFICIENT (all,i,NSAV_COMM)(all,r,REG)                         VOM(i,r)
             ! value of commodity i output in region r. ! ;
@@ -160,7 +160,7 @@ COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            qxs(i,r,s)
             ! percentage change in exports of commodity i from region r to
             destination s ! ;
 
-COEFFICIENT (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)      qfe(i,j,r)
+COEFFICIENT (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)      qfe(i,j,r)
             ! percentage change in endowment demand i by industry j,
               in region r ! ;
 
@@ -169,9 +169,6 @@ COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfd(i,j,r)
 
 COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       qpd(i,r)
             ! p.c. in private household demand for imports of i in r ! ;
-
-COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       qds(i,r)
-         # total domestic sales of commodity i in r # ;
 
 COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfm(i,j,r)
             ! p.c. in imports of i for use in j in region r ! ;
@@ -190,10 +187,7 @@ READ     (all,i,NSAV_COMM)(all,r,REG)                       qo(i,r)
          (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            qxs(i,r,s)
          from file gsltohar header "qxs "  ;
 
-         (all,i,TRAD_COMM)(all,r,REG)                       qds(i,r)
-         from file gsltohar header "qds "  ;
-
-         (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)      qfe(i,j,r)
+         (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)      qfe(i,j,r)
          from file gsltohar header "qfe "  ;
 
          (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)      qfm(i,j,r)
@@ -214,18 +208,12 @@ COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)            DQXS(i,r,s)
             ! change in volume of exports of commodity i from region r to
             destination s, evaluated at initial market prices ! ;
 FORMULA     (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-         DQXS(i,r,s) = [qxs(i,r,s)/100] * VIWS(i,r,s) ;
+         DQXS(i,r,s) = [qxs(i,r,s)/100] * VWLD(i,r,s) ;
 
-COEFFICIENT (all,i,TRAD_COMM)(all,r,REG)                       DQDS(i,r)
-            ! change in volume of domestic sales of commodity i
-             in region r evaluated at initial market prices ! ;
-FORMULA     (all,i,TRAD_COMM)(all,r,REG)
-         DQDS(i,r) = [qds(i,r)/100] * VDM(i,r) ;
-
-COEFFICIENT (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)       DQFE(i,j,r)
+COEFFICIENT (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)       DQFE(i,j,r)
             ! change in volume of endowment commodity i in j of region r
             evaluated at initial market prices ! ;
-FORMULA     (all,i,ENDW_COMM)(all,j,PROD_COMM)(all,r,REG)
+FORMULA     (all,i,ENDW_COMM)(all,j,TRAD_COMM)(all,r,REG)
          DQFE(i,j,r) = [qfe(i,j,r)/100] * EVFM(i,j,r) ;
 
 COEFFICIENT (all,i,TRAD_COMM)(all,j,PROD_COMM)(all,r,REG)       DQFM(i,j,r)
@@ -280,8 +268,6 @@ FILE (New) OUTFILE # HAR file of volume changes # ;
 Write
 DQXS to file OUTFILE header "DQXS"
  longname "DVol, exports of i from r to s, I.M.P.";
-DQDS to file OUTFILE header "DQDS"
- longname "DVol, domestic sales of i in r, I.M.P.";
 DQFE to file OUTFILE header "DQFE"
  longname "DVol, endowment commodity i in ind j of r, I.M.P.";
 DQFM to file OUTFILE header "DQFM"

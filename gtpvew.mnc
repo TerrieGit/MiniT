@@ -16,9 +16,9 @@ TAXRATES              Out    n  HAR
 #TABFILE
 gtpvew.tab
 #TMDATE
-at 09:08:16 on 08-AUG-2025
+at 14:01:25 on 02-DEC-2026
 #STIFILE
-%none
+TABmate.sif
 #SETS
    46
     1 REG                 -1  u Regions in the model
@@ -181,7 +181,7 @@ INT
     2    1
     8 VIMS            3 r y n  Imports of i from r to s valued at domestic mkt prices
     2    1    1
-    9 VIWS            3 r y n  Imports of i from r to s valued cif (tradeables only)
+    9 VWLD            3 r y n  Imports of i from r to s valued cif (tradeables only)
     2    1    1
    10 VPM             2 r n n  Private household expenditure on i in r at agent's prices
     2    1
@@ -300,7 +300,7 @@ INT
      2     1
     8     8 VIMS              1 GTAPDATA             VIMS a h     3
      2     1     1
-    9     9 VIWS              1 GTAPDATA             VIWS a h     3
+    9     9 VWLD              1 GTAPDATA             VWLD a h     3
      2     1     1
 #READ(EXTRA)
     4
@@ -363,8 +363,8 @@ INT
      156   1 rd VDPM                 a                         157  42    0 n
      159   1 cs VIMS                                           160  75    0 n
      161   1 rd VIMS                 a                         162  42    0 n
-     164   1 cs VIWS                                           165  74    0 n
-     166   1 rd VIWS                 a                         167  42    0 n
+     164   1 cs VWLD                                           165  74    0 n
+     166   1 rd VWLD                 a                         167  42    0 n
      183   1 cs VPM                                            184  75    0 n
      185   1 fm                                                186  37    0 n
      187   1 cs PRIVEXP                                        188  63    0 n
