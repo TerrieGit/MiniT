@@ -1,4 +1,4 @@
-Mini Trade Model
+Mini Trade (MiniT) Model
 
 This application is for a miniature trade model based on GTAP. 
 
@@ -28,6 +28,7 @@ Exogenous variables include:
           ams - iceberg cost
           tms - bilateral tariff
           qo(ENDW_COMM,REG) - supply of endowments/factors of production
+          cgdslack globrorslack
 
 Database:
 The model is run using a special version of the GTAP database with taxes and transport margins removed.  

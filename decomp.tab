@@ -1,53 +1,13 @@
 !<
-    ==========
-    DECOMP.TAB for GTAPmini
-    ==========
+    ==========================
+    DECOMP.TAB for MiniT model
+    ==========================
 
-    Authors: Tom Hertel and Wusheng Yu
+    Original Authors: Tom Hertel and Wusheng Yu
+    Updated for MiniT: Terrie Walmsley
 
     TAB file for displaying interesting welfare decomposition results via
     viewhar
-
-
-    -------------------
-    History of the File
-    -------------------
-
-    October 2019: revised for min version (Terrie L. Walmsley)
-    September 2003: revised by Robert McDougall
-        - extended CNTalldemd from TRAD_COMM to DEMD_COMM
-        - new longnames
-        - module structure cleanups
-        - format cleanups
-    May 2000: revised by Ken Itakura
-        - added MARG_COMM and NMRG_COMM as in the version 5 of GTAP
-        - added Module structure
-        - added decomposition feature for I-S components
-    January 2000: revised by Tom Hertel
-        - changed trade volume definition to correspond to GTAP TAB file
-          (VXMD)
-        - removed endowment commodities from A2
-        - added full decomposition of endowment commodity tax effects (A3)
-        - added depreciation contribution to decomposition
-        - added contribution import-augmenting technical change
-        - removed non-homotheticity effect which is now subsumed in scale
-          factor
-        - fixed transport and terms of trade effects to correspond to the new
-          TAB file
-        - changed denominator for output and export taxes so that correspond
-          to same rates used elsewhere in GTAP
-        - added term for impact of change in preferences on EV
-    September 1998:
-        - added missing terms to the header for decomposition by tax type and
-          eliminated unnecessary sets.
-    June 1998:
-        - revised sets to fit with the GTAP.TAB file.
-        - added further resolution for the non-trade taxes.
-    December 1997: revised for the South Africa short course
-        - fixed a problem in the way trade volumes were computed
-    Summer 1997: revised for the 1997 GTAP short course
-    Early 1997: Inception
-    
 
     ------------------------------------
     Overview of the DECOMP.TAB Structure
@@ -86,30 +46,16 @@ File (new)
 
 Set
     REG # regions in the model #
-    maximum size 10 read elements from file GTAPSETS header "H1";
+    read elements from file GTAPSETS header "H1";
 Set
-    TRAD_COMM # traded commodities #
-    maximum size 10 read elements from file GTAPSETS header "H2";
+    TRAD # traded commodities #
+    read elements from file GTAPSETS header "H2";
 Set
-    CGDS_COMM # capital goods commodities #
-    maximum size 1 read elements from file GTAPSETS header "H9";
+    CGDS # capital goods commodities #
+    read elements from file GTAPSETS header "H9";
 Set
-    ENDW_COMM # endowment commodities #
-    maximum size 5 read elements from file GTAPSETS header "H6";
-Set
-    ENDWC_COMM # capital endowment commodity # (capital);
-Set
-    PROD_COMM # produced commodities # = TRAD_COMM UNION CGDS_COMM;
-Set
-    DEMD_COMM # demanded commodities # = ENDW_COMM UNION TRAD_COMM;
-Set
-    NSAV_COMM # non-savings commodities # = DEMD_COMM UNION CGDS_COMM;
-Subset
-    PROD_COMM is subset of NSAV_COMM;
-Subset
-    ENDWC_COMM is subset of NSAV_COMM;
-
-
+    ENDW # endowment commodities #
+    read elements from file GTAPSETS header "H6";
 !<
     The followings are new sets for DECOMP.TAB.  Supplementary sets for
     "toggles" in VIEWHAR.
@@ -122,19 +68,9 @@ Set
 Set
     TYPE(mtax);
 Set
-    PRICES(pworld,pexport,pimport);
-Set
-    DIR(imported,domestic);
-Set
-    ACTIVITY(firm, private);
-Set
     COL(welcnt, dvol, taxrateb, taxrateu);
 Set
     DIREC(import);
-Set
-    FORM(percent,value);
-Set
-    COLM(ISbal,p_cgds,p_save);
 
 !<
     -----------------------------
@@ -144,23 +80,23 @@ Set
     Note: A common coefficient is the one used across several modules.
 >!
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     BVWLD(i,r,s)
     # exports of i from r to s at market prices (tradeables only) #;
 Read
     BVWLD from file GTAPBASE header "VWLD";
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     UVWLD(i,r,s)
     # exports of i from r to s at market prices (tradeables only) #;
 Read
     UVWLD from file GTAPUPDATE header "VWLD";
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     BVIMS(i,r,s) # imports of i from r to s at domestic market prices #;
 Read
     BVIMS from file GTAPBASE header "VIMS";
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     UVIMS(i,r,s) # imports of i from r to s at domestic market prices #;
 Read
     UVIMS from file GTAPUPDATE header "VIMS";
@@ -171,18 +107,10 @@ Read
     =======
 
     A:  EV Decomposition: Summary
-    A1: Allocative Efficiency Effect: Commodity Summary
-    A2: Allocative Efficiency Effect: Tax Type Summary
-    AX: Decomposition of Allocative Effect, by Tax Type and Commodity
+    A1: Decomposition of Allocative Effect, by Tax Type and Commodity
     B1: Endowment Effect, Gross of Depreciation
-    B2: Endowment Effect: Depreciation
     C1: Technical Change Effect
-    D1: Population Effect
-    E1: Terms of Trade Effect
-    F1: I-S Effect: Explanatory Factors
 >!
-
-
 !<
     -----------------------------
     A:  EV Decomposition: Summary
@@ -197,7 +125,7 @@ Read
 
 Coefficient (all,r,REG)
     CNTendwr(r)
-    # contribution to regional EV of changes in all ENDW_COMM #;
+    # contribution to regional EV of changes in all ENDW #;
 Read
     CNTendwr from file GTAPSOL header "ENDR";
 
@@ -252,41 +180,41 @@ Write
     ...........................................
 >!
 
-Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
     CNTqimisr(i,s,r)
     # contrib. to WEV of changes in imports of i from srce s to dest r #;
 Read
     CNTqimisr from file GTAPSOL header "QIMS";
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,k,TYPE)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)(all,k,TYPE)
     TTAX(i,r,s,k);
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,k,TYPE)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)(all,k,TYPE)
     TTAX(i,r,s,k) = CNTqimisr(i,r,s);
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     BIMTAX(i,r,s);
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
     BIMTAX(i,r,s) = [BVIMS(i,r,s) - BVWLD(i,r,s)] / BVWLD(i,r,s) * 100;
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     UIMTAX(i,r,s);
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
     UIMTAX(i,r,s) = [UVIMS(i,r,s) - UVWLD(i,r,s)] / UVWLD(i,r,s) * 100;
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     qxs(i,r,s) # export sales of commodity i from r to region s #;
 Read
     qxs from file GTAPSOL header "qxs";
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)(all,c,COL)(all,d,DIREC)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)(all,c,COL)(all,d,DIREC)
     TRADE(i,r,s,c,d);
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"welcnt","import") = TTAX(i,r,s,"mtax");
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"dvol","import") = BVWLD(i,r,s) * qxs(i,r,s) / 100;
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"taxrateb","import") = BIMTAX(i,r,s);
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"taxrateu","import") = UIMTAX(i,r,s);
 
 Write
@@ -300,14 +228,14 @@ Write
     -------------------------------------------
 >!
 
-Coefficient (all,i,ENDW_COMM)(all,r,REG)
-    CNTendwir(i,r) # contribution to regional EV of changes in ENDW_COMM i #;
+Coefficient (all,i,ENDW)(all,r,REG)
+    CNTendwir(i,r) # contribution to regional EV of changes in ENDW i #;
 Read
     CNTendwir from file GTAPSOL header "ENDI";
 
-Coefficient (all,r,REG)(all,i,ENDW_COMM)
-    CNTendw(r,i) # contribution to welfare by ENDW_COMM i in region r #;
-Formula (all,r,REG)(all,i,ENDW_COMM)
+Coefficient (all,r,REG)(all,i,ENDW)
+    CNTendw(r,i) # contribution to welfare by ENDW i in region r #;
+Formula (all,r,REG)(all,i,ENDW)
     CNTendw(r,i) = CNTendwir(i,r);
 Write
     CNTendw to file WELVIEW header "B1"
@@ -323,7 +251,7 @@ Write
     C1X: Technical Change Effect: Further Decomposition
 >!
 
-Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
+Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
     Ctech_amsirs(i,r,s);
 Read
     Ctech_amsirs from file GTAPSOL header "AMIR";

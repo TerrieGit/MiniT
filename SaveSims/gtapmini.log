@@ -1,6 +1,6 @@
  
- This GEMPACK log file was created at 15:12:08 on 02-DEC-2026 by the program
-  <gtapmini.for 02-DEC-2026 (a TABLO-generated program)>
+ This GEMPACK log file was created at 14:16:20 on 07-DEC-2026 by the program
+  <gtapmini.for 07-DEC-2026 (a TABLO-generated program)>
  which accesses some of the routines in the GEMPACK software release
   <GEMPACK Release 12.1.004   January 2020>
  
@@ -13,7 +13,7 @@
  Sending output just to a log file
   
  
- <gtapmini.for 02-DEC-2026 (a TABLO-generated program)>
+ <gtapmini.for 07-DEC-2026 (a TABLO-generated program)>
    This program accesses some of the routines in the GEMPACK software release
  <GEMPACK Release 12.1.004   January 2020>
   
@@ -86,7 +86,7 @@
  NDS = yes;  ! no displays
  Extrapolation accuracy file = NO ; ! No XAC file
  !servants=1; ! use 2 processors at once, if possible
- 
+ Assertions = warn;
  !@ end of CMFSTART part
  aux files = C:\runGTAP375\MTM\GTAPMINI;
  file gtapSETS = C:\runGTAP375\MTM\sets.har;
@@ -105,8 +105,8 @@
            ams
            tms
            qo(ENDW,REG)
-           RORmethod
-           globalshift ;
+           cgdslack
+           globrorslack ;
  Rest Endogenous ;
  shock pcgdswld = uniform 10;
  
@@ -120,18 +120,19 @@
   -----------------
  (Opened, as header, existing file 'C:\runGTAP375\MTM\GTAPMINI.axt'.)
  
-  !  This file was created at 15:09:22 on 02-DEC-2026 by the program
+  !  This file was created at 13:54:37 on 07-DEC-2026 by the program
   !    <TABLO  Version 7.0   August 2018>
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 12.1.004   January 2020>
   !  [The program which created this file was compiled with GF64.]
   
- Auxiliary Table File was created by TABLO at 15:09:22 on 02-DEC-2026
+ Auxiliary Table File was created by TABLO at 13:54:37 on 07-DEC-2026
  [TABLO file used here is "gtapmini.tab".]
  [TABLO STI file used here is "C:\runGTAP375\MTM\gtapmini.STI".]
   [Reporting CPU times]
  
   (Doing no displays.)
+ (Will only warn about assertion failures.)
  
   Using Gempack optimized version of LU decompositions
   With this option active several old options are obsolete.
@@ -141,7 +142,7 @@
   Column Filter threshold is set to 5.0000001E-02
   Harwell paramter for reuse is set to -1.000000
  
- [This TG-program was created by TABLO at 15:09:22 on 02-DEC-2026.]
+ [This TG-program was created by TABLO at 13:54:37 on 07-DEC-2026.]
  When TABLO was run, GPDIR="C:\GP"
  
   [Starting to check "extra" statements on the Command file.]
@@ -157,6 +158,7 @@
  
   This run of the TABLO-generated program
       o can create the Equations file (for the condensed system)
+      o can check 5 ASSERTIONs
       o can carry out multi-step simulations
  
  ++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -246,26 +248,26 @@
  Set 'REGBUTONE'
    [Set has size 2.]
  'REGBUTONE' as a subset of 'REG'
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   ------- MODEL REPORT ------
   The un-condensed model contains:
-      82 variables comprising 734 components
-  and 78 equation blocks comprising 657 separate equations.
+      76 variables comprising 686 components
+  and 72 equation blocks comprising 609 separate equations.
  
       12 variables (comprising 258 components) will be backsolved for.
       0 variables (comprising 0 components) were substituted out.
       0 variables (comprising 0 components) were omitted.
  
   So the condensed model contains:
-      70 variables comprising 476 components
-  and 66 equation blocks comprising 399 separate equations.
+      64 variables comprising 428 components
+  and 60 equation blocks comprising 351 separate equations.
   ------- END OF MODEL REPORT ------
   
    (1 character strings, each of length 1 read. Header "SVFM")
  
-  Total memory currently used for all arrays is approximately 0.13 megabytes.
+  Total memory currently used for all arrays is approximately 0.12 megabytes.
   [This does NOT include memory related to MMNZ, MMNZ1 and MMNZ2. The
    associated arrays are not allocated.]
   [Add about 5-10 megabytes for the memory used by the code.]
@@ -281,12 +283,12 @@
   (All components of 'tms' chosen to be exogenous.)
   (The following components of 'qo' have been chosen to be exogenous :
   1-5, 10-14, 19-23
-  (All components of 'RORmethod' chosen to be exogenous.)
-  (All components of 'globalshift' chosen to be exogenous.)
+  (All components of 'cgdslack' chosen to be exogenous.)
+  (All components of 'globrorslack' chosen to be exogenous.)
  (Finished specifying closure.)
  
   [ Current closure is valid, namely,
-    there are 77 exogenous and 399 endogenous.]
+    there are 77 exogenous and 351 endogenous.]
  
  
  (Completed specifying a closure.)
@@ -318,6 +320,19 @@
  (Read real array, size 3x3x3, header "VWLD".)
   Formula for 'VIM'
   Formula for 'VIM_ALT'
+  Assertion at line number 306
+ 
+  %% The assertion at line number 306 does not hold
+   when quantifiers are ("services","USA").
+ 
+  %% The assertion at line number 306 does not hold
+   when quantifiers are ("services","ROW").
+ 
+  Assertion at line number 306 does not hold. TAB file is  "gtapmini.tab".
+ (Written real array, size 3x3, header "0001".)
+ (Written real array, size 3x3, header "0002".)
+  Have written coeff/var values to headers "0001" to "0002"
+   of file "C:\runGTAP375\work\gtapmini-assert-arith-fail.har".
   Formula for 'VIMP'
   Formula for 'VIMPORTS'
   Formula for 'VEXP'
@@ -325,6 +340,7 @@
   Formula for 'VOM'
   Formula for 'VOM'
   Formula for 'VOM_ALT'
+  Assertion at line number 349
  Reading SAVE(REG)
  (Read real array, size 3, header "SAVE".)
   Formula for 'REGINV'
@@ -347,19 +363,48 @@
   Formula for 'INCOME'
   Formula for 'MTAX'
   Formula for 'INCOME_ALT'
+  Assertion at line number 523
+ 
+  %% The assertion at line number 523 does not hold
+   when quantifier is "ROW".
+ 
+  Assertion at line number 523 does not hold. TAB file is  "gtapmini.tab".
+ (Written real array, size 3, header "0003".)
+ (Written real array, size 3, header "0004".)
+  Have written coeff/var values to headers "0003" to "0004"
+   of file "C:\runGTAP375\work\gtapmini-assert-arith-fail.har".
   Formula for 'VVA'
   Formula for 'GLOBINV'
   Formula for 'GLOBINV_ALT'
+  Assertion at line number 823
+ 
+  %% The assertion at line number 823 does not hold
+ 
+  Assertion at line number 823 does not hold. TAB file is  "gtapmini.tab".
+ (Written real array, size 1, header "0005".)
+ (Written real array, size 1, header "0006".)
+  Have written coeff/var values to headers "0005" to "0006"
+   of file "C:\runGTAP375\work\gtapmini-assert-arith-fail.har".
   Formula for 'GDP'
   Formula for 'TBAL'
   Formula for 'TBAL_ALT'
+  Assertion at line number 966
+ 
+  %% The assertion at line number 966 does not hold
+   when quantifier is "China".
+ 
+  %% The assertion at line number 966 does not hold
+   when quantifier is "USA".
+ 
+  %% The assertion at line number 966 does not hold
+   when quantifier is "ROW".
+ 
+  Assertion at line number 966 does not hold. TAB file is  "gtapmini.tab".
+ (Written real array, size 3, header "0007".)
+ (Written real array, size 3, header "0008".)
+  Have written coeff/var values to headers "0007" to "0008"
+   of file "C:\runGTAP375\work\gtapmini-assert-arith-fail.har".
   Formula for 'INCOMEEV'
-  Formula for 'SX_IRS'
-  Formula for 'SM_IRS'
-  Formula for 'SW_IR'
-  Formula for 'SW_I'
-  Formula for 'SX_IR'
-  Formula for 'SM_IR'
   Formula for 'GRNETRATIO'
  Reading RORFLEX(REG)
  (Read real array, size 3, header "RFLX".)
@@ -372,6 +417,12 @@
   (Checking that values of 'VIMS' are in the required range.)
   (Checking that values of 'VWLD' are in the required range.)
   (Checking that values of 'VDEP' are in the required range.)
+  Formula for 'C00040'
+  Formula for 'C00041'
+  Formula for 'C00042'
+  Formula for 'C00043'
+  Formula for 'C00044'
+  Formula for 'C00045'
   Formula for 'C00046'
   Formula for 'C00047'
   Formula for 'C00048'
@@ -379,19 +430,12 @@
   Formula for 'C00050'
   Formula for 'C00051'
   Formula for 'C00052'
-  Formula for 'C00053'
-  Formula for 'C00054'
-  Formula for 'C00055'
-  Formula for 'C00056'
-  Formula for 'C00057'
-  Formula for 'C00058'
-  Formula for 'C00059'
- [CPU for reads, formulas etc is 0.00 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Writing the Solution Coefficients (SLC) file.)
  
-  Total memory currently used for all arrays is approximately 0.70 megabytes.
+  Total memory currently used for all arrays is approximately 0.69 megabytes.
   [This includes memory relating to current values:    MMNZ=50000, MMNZ1=50000 and MMNZ2=50000.]
   [Add about 5-10 megabytes for the memory used by the code.]
   [Total memory currently allocated for Coefficients and Updated
@@ -555,16 +599,6 @@
      Submatrix for variable 'qo'
      (Number of nonzeros is 0.)
  
-  Equation 'E_qcgds'
-     Submatrix for variable 'pcgds'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'qcgds'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'y'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'BASmethod'
-     (Number of nonzeros is 3, all on the LHS.)
- 
   Equation 'E_psave'
      Submatrix for variable 'psave'
      (Number of nonzeros is 3, all on the LHS.)
@@ -591,6 +625,16 @@
      Submatrix for variable 'kb'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'globalcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_globcgdslack'
+     Submatrix for variable 'qcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'kb'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'globalcgds'
+     (Number of nonzeros is 1, all on the LHS.)
+     Submatrix for variable 'globcgdslack'
      (Number of nonzeros is 1, all on the LHS.)
  
   Equation 'E_walras_sup'
@@ -677,22 +721,6 @@
      Submatrix for variable 'qxs'
      (Number of nonzeros is 36, all on the LHS.)
      Submatrix for variable 'DTBAL'
-     (Number of nonzeros is 3, all on the LHS.)
- 
-  Equation 'E_expand'
-     Submatrix for variable 'qo'
-     (Number of nonzeros is 0.)
-     Submatrix for variable 'qcgds'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'expand'
-     (Number of nonzeros is 3, all on the LHS.)
- 
-  Equation 'E_DTBALR'
-     Submatrix for variable 'y'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'DTBAL'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'DTBALR'
      (Number of nonzeros is 3, all on the LHS.)
  
   Equation 'E_p'
@@ -805,54 +833,6 @@
      Submatrix for variable 'CNTtech_amsr'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'E_px_ir'
-     Submatrix for variable 'pm'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'px_ir'
-     (Number of nonzeros is 9, all on the LHS.)
- 
-  Equation 'E_pm_ir'
-     Submatrix for variable 'pm'
-     (Number of nonzeros is 27, all on the LHS.)
-     Submatrix for variable 'pm_ir'
-     (Number of nonzeros is 9, all on the LHS.)
- 
-  Equation 'E_px_i'
-     Submatrix for variable 'px_ir'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'px_i'
-     (Number of nonzeros is 3, all on the LHS.)
- 
-  Equation 'E_px_'
-     Submatrix for variable 'px_i'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'px_'
-     (Number of nonzeros is 1, all on the LHS.)
- 
-  Equation 'E_c1_ir'
-     Submatrix for variable 'px_i'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'px_'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'c1_ir'
-     (Number of nonzeros is 9, all on the LHS.)
- 
-  Equation 'E_c2_ir'
-     Submatrix for variable 'px_ir'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'px_i'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'c2_ir'
-     (Number of nonzeros is 9, all on the LHS.)
- 
-  Equation 'E_c3_ir'
-     Submatrix for variable 'pm_ir'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'px_i'
-     (Number of nonzeros is 9, all on the LHS.)
-     Submatrix for variable 'c3_ir'
-     (Number of nonzeros is 9, all on the LHS.)
- 
   Equation 'E_rental'
      Submatrix for variable 'pm'
      (Number of nonzeros is 3, all on the LHS.)
@@ -867,16 +847,6 @@
      Submatrix for variable 'rorc'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'E_rore'
-     Submatrix for variable 'kb'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'rorc'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'rore'
-     (Number of nonzeros is 3, all on the LHS.)
-     Submatrix for variable 'ke'
-     (Number of nonzeros is 3, all on the LHS.)
- 
   Equation 'E_ke'
      Submatrix for variable 'qcgds'
      (Number of nonzeros is 3, all on the LHS.)
@@ -885,14 +855,48 @@
      Submatrix for variable 'ke'
      (Number of nonzeros is 3, all on the LHS.)
  
-  Equation 'E_qcgds_alt'
+  Equation 'E_rorslack'
+     Submatrix for variable 'kb'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rorc'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'ke'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rore'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_rore'
      Submatrix for variable 'rore'
      (Number of nonzeros is 3, all on the LHS.)
      Submatrix for variable 'rorg'
      (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rorslack'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_rorg'
+     Submatrix for variable 'rore'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'rorg'
+     (Number of nonzeros is 1, all on the LHS.)
+ 
+  Equation 'E_expand'
+     Submatrix for variable 'qo'
+     (Number of nonzeros is 0.)
+     Submatrix for variable 'qcgds'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'expand'
+     (Number of nonzeros is 3, all on the LHS.)
+ 
+  Equation 'E_DTBALR'
+     Submatrix for variable 'y'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'DTBAL'
+     (Number of nonzeros is 3, all on the LHS.)
+     Submatrix for variable 'DTBALR'
+     (Number of nonzeros is 3, all on the LHS.)
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
  
   CUMULATIVELY-RETAINED ENDOGENOUS
@@ -900,7 +904,7 @@
   
  
    Total number (of components) chosen to
-    be cumulatively-retained endogenous is 657.
+    be cumulatively-retained endogenous is 609.
   
  
   VERBAL DESCRIPTION IS AS FOLLOWS:
@@ -912,25 +916,25 @@
  
   (Beginning a simulation.)
  
-   (Total number of endogenous variables is 399.)
+   (Total number of endogenous variables is 351.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 1725.)
+    in the left hand side matrix is 1579.)
   [KSTEPA=1, NPASSA=1]
  
   (Calculating the LU decomposition.)
-  Karp-Sipser Initialization matched 396 rows corresponding to 99.25%
+  Karp-Sipser Initialization matched 348 rows corresponding to 99.15%
    [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 3754.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 3513.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  Elapsed time to do up to first solve (this subinterval) is
    less than one second.
@@ -973,10 +977,10 @@
   Elapsed time for step 1 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 1-pass calculation is: less than one second.
- [CPU for all of this 1-step calculation is 0.03 seconds.]
+ [CPU for all of this 1-step calculation is 0.02 seconds.]
  Elapsed time for all this 1-step calculation is: less than one second.
  
-  Total memory currently used for all arrays is approximately 0.70 megabytes.
+  Total memory currently used for all arrays is approximately 0.69 megabytes.
   [This includes memory relating to current values:    MMNZ=50000, MMNZ1=50000 and MMNZ2=50000.]
   [Add about 5-10 megabytes for the memory used by the code.]
   [Total memory currently allocated for Coefficients and Updated
@@ -984,7 +988,7 @@
   [This is probably the most memory that will be used in this run.]
   
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
-   Real matrix with 657 rows and 1 columns written. Header 'CUMS'
+   Real matrix with 609 rows and 1 columns written. Header 'CUMS'
  
   (Final cumulative solution written to Solution file.)
  (Read real array, size 3x3, header "0001".)
@@ -999,12 +1003,12 @@
  (Read real array, size 3, header "0021".)
  (Read real array, size 3, header "0022".)
  (Read real array, size 3, header "0037".)
-  [Total CPU is 0.08 seconds.]
+  [Total CPU is 0.05 seconds.]
  
   (Minimum values for successful completion seem to be:
-    MMNZ=3754, MMNZ1=3754, MMNZ2=3754.)
+    MMNZ=3513, MMNZ1=3513, MMNZ2=3513.)
  
-  Total memory currently used for all arrays is approximately 0.13 megabytes.
+  Total memory currently used for all arrays is approximately 0.12 megabytes.
   [This does NOT include memory related to MMNZ, MMNZ1 and MMNZ2. The
    associated arrays are not allocated.]
   [Add about 5-10 megabytes for the memory used by the code.]
@@ -1014,7 +1018,13 @@
     been reported earlier - search for "most memory".]
   
  
-  Maximum residual ratio across whole simulation is 7.0094003E-08
+  %%WARNING. There have been 4 warnings that an assertion failed.
+   [Search for "%% Assertion " or "%% This assertion"
+  in your log file to see the first few of these warnings.]
+  The values of the Coefficients and Variables involved in  these assertion failures are in Header Array file
+   "C:\runGTAP375\work\gtapmini-assert-arith-fail.har".
+ 
+  Maximum residual ratio across whole simulation is 2.7010969E-07
   
  (Solution file is 'C:\runGTAP375\work\gtapmini.sl4'.)
  (SLC file is 'C:\runGTAP375\work\gtapmini.slc'.)
@@ -1022,8 +1032,8 @@
   (Inputs have been taken from the Command file "C:\runGTAP375\work\gtapmini.cmf")
  
   (The program has completed without error.)
-  (The program has completed without warnings.)
-  
+  (There were 4 failed assertion warnings.)
+  (If you have a LOG file, search for '%%W' to see them.)
   Total elapsed time is: less than one second.
 
- This run ended at 15:12:08 on 02-DEC-2026
+ This run ended at 14:16:20 on 07-DEC-2026

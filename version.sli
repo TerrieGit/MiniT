@@ -1,5 +1,5 @@
 #TMDATE
-at 10:50:31 on 07-DEC-2026              
+at 14:16:39 on 07-DEC-2026              
 #AVAIL
 y n y     0
 #LEV4
@@ -7,9 +7,9 @@ y n y     0
     1    0    0    3
 #VBDSC
     3
-Free trade with cgds determined by fixed DTBALR                                
-[Solution method is gragg. Steps = 2,4,6.]                                     
-[CMF file: tbal.cmf]                                                           
+Numeraire with cgds determined by ror                                          
+[Solution method is euler. Steps = 1.]                                         
+[CMF file: macroNUM.cmf]                                                       
 #SETS
    10
     1 REG              3  k regions in the model
@@ -75,15 +75,15 @@ USA
     2    5    1
     7 qfm                     36     3 N demand for i by industry j in region r
     2    5    1
-    8 tms                     27     3 X source-spec. power of tariff on imports of i from r into s
+    8 tms                     27     3 X source-spec. power of tariff on imports of i from s into r
     2    1    1
-    9 ams                     27     3 X import i from region r augmenting tech change in region s
+    9 ams                     27     3 X import i from region s augmenting tech change in region r
     2    1    1
-   10 pms                     27     3 N dom. price for good i from r to region s (incl imp duties)
+   10 pms                     27     3 N dom. price for good i from s to region r (incl imp duties)
     2    1    1
-   11 qxs                     27     3 N export sales of commodity i from r to region s
+   11 qxs                     27     3 N export sales of commodity i from r to region r
     2    1    1
-   12 pcif                    27     3 N FOB and CIF world price of commodity i supplied from r to s
+   12 pcif                    27     3 N FOB and CIF world price of commodity i supplied from s to r
     2    1    1
    13 qo                      27     2 x ind. output (TRAD) and factor (ENDW) i in region r
     7    1
@@ -126,7 +126,7 @@ USA
     2    1
    30 qva                      9     2 N value added in industry j of region r
     2    1
-   31 qim                      9     2 N aggregate imports of i in region s, market price weights
+   31 qim                      9     2 N aggregate imports of i in region r, market price weights
     2    1
    32 cgdslack                 3     1 N Endogenous if want ROR method
     1
@@ -150,7 +150,7 @@ USA
     2    1
    45 qxwreg                   3     1 N volume of merchandise exports, by region
     1
-   46 qiw                      9     2 N aggregate imports of i into region s, CIF weights
+   46 qiw                      9     2 N aggregate imports of i into region r, CIF weights
     2    1
    47 qiwreg                   3     1 N volume of merchandise imports, by region
     1
@@ -200,16 +200,13 @@ USA
    71 rore                     3     1 N expected net rate of return on capital stock in r
     1
    72 rorg                     1     0 N global net rate of return on capital stock
-   73 rorslack                 3     1 N Exogenous if want ROR method
+   73 rorslack                 3     1 X Exogenous if want ROR method
     1
-   74 globrorslack             1     0 Xslack variable on rorg - must be endogenous if want ROR method
+   74 globrorslack             1     0 Nslack variable on rorg - must be endogenous if want ROR method
    75 expand                   3     2 N change in investment levels relative to endowment stock
     8    1
-   76 DTBALR                   3     1 x change in ratio of trade balance to regional income
+   76 DTBALR                   3     1 N change in ratio of trade balance to regional income
     1
-        2
-        1        2
-        0        0
 #VCSTAT
 cccbcbbccbcbccccccccccccccbbbbcccccccccc
 ccccccccccccccccbcccbcccccbccccccccc
@@ -233,5 +230,5 @@ pppppppcpppccccccccpcccccccppppppppc
     13     9     1
     14    10     1
 #TMDATEAXT
-at 09:58:59 on 07-DEC-2026              
+at 13:54:37 on 07-DEC-2026              
 #NCVARIABLES

@@ -25,5 +25,5 @@ Rest Endogenous ;
 !@ NDS = yes;  ! no displays
 !@ Extrapolation accuracy file = NO ; ! No XAC file
 !@ !servants=1; ! use 2 processors at once, if possible
-!@ 
+!@ Assertions = warn;
 !@ end of CMFSTART part
