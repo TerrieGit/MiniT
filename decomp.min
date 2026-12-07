@@ -16,7 +16,7 @@ WELVIEW               Out    n  HAR
 #TABFILE
 decomp.tab
 #TMDATE
-at 16:10:47 on 05-DEC-2026
+at 10:21:07 on 07-DEC-2026
 #STIFILE
 TABmate.sif
 #SETS
@@ -30,12 +30,13 @@ capital
     6 PROD_COMM           -1  u produced commodities
     7 DEMD_COMM           -1  u demanded commodities
     8 NSAV_COMM           -1  u non-savings commodities
-    9 COLUMN               5  k
+    9 COLUMN               6  k
 alloc_A1    
 endw_B1     
 tech_C1     
 pop_D1      
 tot_E1      
+cgds_F1     
    10 TECHTYPE             1  k
 import      
    11 TYPE                 1  k
@@ -79,7 +80,7 @@ p_save
      9     6     8
     10     5     8
 #COEFFICIENTS
-   22
+   20
     1 BVWLD           3 r y n  exports of i from r to s at market prices (tradeables only)
     2    1    1
     2 UVWLD           3 r y n  exports of i from r to s at market prices (tradeables only)
@@ -118,16 +119,12 @@ p_save
     4    1
    19 CNTendw         2 r n n  contribution to welfare by ENDW_COMM i in region r
     1    4
-   20 CNTtech_amsr    1 r y n  contribution to regional EV of import-augmenting technical change
-    1
-   21 CNTtech         2 r n n  contribution to welfare change by tech
-    1   10
-   22 Ctech_amsirs    3 r y n
+   20 Ctech_amsirs    3 r y n
     2    1    1
 #EQUATIONS
     0
 #READS
-   15
+   14
     1     1 BVWLD             3 GTAPBASE             VWLD a h     3
      2     1     1
     2     2 UVWLD             4 GTAPUPDATE           VWLD a h     3
@@ -154,9 +151,7 @@ p_save
      2     1     1
    13    18 CNTendwir         2 GTAPSOL              ENDI a h     2
      4     1
-   14    20 CNTtech_amsr      2 GTAPSOL              AMSR a h     1
-     1
-   15    22 Ctech_amsirs      2 GTAPSOL              AMIR a h     3
+   14    20 Ctech_amsirs      2 GTAPSOL              AMIR a h     3
      2     1     1
 #READ(EXTRA)
     4
@@ -194,7 +189,7 @@ p_save
      105   1 ss                                                106  70    0 n
      107   1 ss                                                108  37    0 n
      109   1 ss                                                110  38    0 n
-     118   1 st COLUMN                                         119  51    0 n
+     118   1 st COLUMN                                         119  59    0 n
      120   1 st TECHTYPE                                       121  21    0 n
      122   1 st TYPE                                           123  15    0 n
      124   1 st PRICES                                         125  35    0 n
@@ -229,42 +224,38 @@ p_save
      232   1 fm                                                233  39    0 n
      234   1 fm                                                235  39    0 n
      236   1 fm                                                237  37    0 n
-     238   1 fm                                                239  51    0 n
-     241   1 wr WELFARE              a                         243  41    0 n
-     262   1 cs CNTqimisr                                      264  73    0 n
-     265   1 rd CNTqimisr            a                         266  46    0 n
-     268   1 cs TTAX                                           269  18    0 n
-     270   1 fm                                                271  37    0 n
-     273   1 cs BIMTAX                                         274  18    0 n
-     275   1 fm                                                276  71    0 n
-     278   1 cs UIMTAX                                         279  18    0 n
-     280   1 fm                                                281  71    0 n
-     283   1 cs qxs                                            284  66    0 n
-     285   1 rd qxs                  a                         286  39    0 n
-     288   1 cs TRADE                                          289  21    0 n
-     290   1 fm                                                291  56    0 n
-     292   1 fm                                                293  67    0 n
-     294   1 fm                                                295  53    0 n
-     296   1 fm                                                297  53    0 n
-     299   1 wr TRADE                a                         301  53    0 n
-     310   1 cs CNTendwir                                      311  77    0 n
-     312   1 rd CNTendwir            a                         313  46    0 n
-     315   1 cs CNTendw                                        316  72    0 n
-     317   1 fm                                                318  34    0 n
-     319   1 wr CNTendw              a                         321  55    0 n
-     334   1 cs CNTtech_amsr                                   336  74    0 n
-     337   1 rd CNTtech_amsr         a                         338  49    0 n
-     340   1 cs CNTtech                                        341  60    0 n
-     342   1 fm                                                343  35    0 n
-     345   1 wr CNTtech              a                         347  48    0 n
-     355   1 cs Ctech_amsirs                                   356  24    0 n
-     357   1 rd Ctech_amsirs         a                         358  49    0 n
-     359   1 wr Ctech_amsirs         a                         361  64    0 n
-     359   1 en Ctech_amsirs         a                         361  64    0 n
+     238   1 fm                                                239  38    0 n
+     240   1 fm                                                241  39    0 n
+     243   1 wr WELFARE              a                         245  41    0 n
+     255   1 cs CNTqimisr                                      257  73    0 n
+     258   1 rd CNTqimisr            a                         259  46    0 n
+     261   1 cs TTAX                                           262  18    0 n
+     263   1 fm                                                264  37    0 n
+     266   1 cs BIMTAX                                         267  18    0 n
+     268   1 fm                                                269  71    0 n
+     271   1 cs UIMTAX                                         272  18    0 n
+     273   1 fm                                                274  71    0 n
+     276   1 cs qxs                                            277  66    0 n
+     278   1 rd qxs                  a                         279  39    0 n
+     281   1 cs TRADE                                          282  21    0 n
+     283   1 fm                                                284  56    0 n
+     285   1 fm                                                286  67    0 n
+     287   1 fm                                                288  53    0 n
+     289   1 fm                                                290  53    0 n
+     292   1 wr TRADE                a                         294  53    0 n
+     303   1 cs CNTendwir                                      304  77    0 n
+     305   1 rd CNTendwir            a                         306  46    0 n
+     308   1 cs CNTendw                                        309  72    0 n
+     310   1 fm                                                311  34    0 n
+     312   1 wr CNTendw              a                         314  55    0 n
+     326   1 cs Ctech_amsirs                                   327  24    0 n
+     328   1 rd Ctech_amsirs         a                         329  49    0 n
+     330   1 wr Ctech_amsirs         a                         332  64    0 n
+     330   1 en Ctech_amsirs         a                         332  64    0 n
 #GPVER
   121004
 #PRVER
     7000
 #FINAL_LEVEL
 #CSPSIM
-nnnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnn

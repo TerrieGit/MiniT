@@ -10,8 +10,8 @@ exogenous
           ams 
           tms
           qo(ENDW,REG)
-          DTBALR(REGBUTONE)  
-          rorg;
+          cgdslack  
+          globrorslack ;
 Rest Endogenous ;
 
 

@@ -116,7 +116,7 @@ Subset
 >!
 
 Set
-    COLUMN(alloc_A1,endw_B1,tech_C1,pop_D1,tot_E1);
+    COLUMN(alloc_A1,endw_B1,tech_C1,pop_D1,tot_E1,cgds_F1);
 Set
     TECHTYPE(import);
 Set
@@ -236,20 +236,13 @@ Formula (all,r,REG)
 Formula (all,r,REG)
     WELFARE(r,"pop_D1") = CNTpopr(r);
 Formula (all,r,REG)
-    WELFARE(r,"tot_E1") = CNTtotr(r) + CNTcgdsr(r);
+    WELFARE(r,"tot_E1") = CNTtotr(r) ;
+Formula (all,r,REG)
+    WELFARE(r,"cgds_F1") = CNTcgdsr(r);
 
 Write
     WELFARE to file WELVIEW header "A"
     longname "EV Decomposition: Summary";
-
-
-!<
-    -----------------------------------------------------------------
-    AX: Decomposition of Allocative Effect, by Tax Type and Commodity
-    -----------------------------------------------------------------
-
-    A23:  Trade Tax Effect
->!
 
 !<
     A23:  Trade Tax Effect
@@ -297,7 +290,7 @@ Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     TRADE(i,r,s,"taxrateu","import") = UIMTAX(i,r,s);
 
 Write
-    TRADE to file WELVIEW header "A231"
+    TRADE to file WELVIEW header "A1"
     longname "Trade Tax Effect: Explanatory Factors";
 
 
@@ -330,34 +323,12 @@ Write
     C1X: Technical Change Effect: Further Decomposition
 >!
 
-
-Coefficient (all,r,REG)
-    CNTtech_amsr(r)
-    # contribution to regional EV of import-augmenting technical change #;
-Read
-    CNTtech_amsr from file GTAPSOL header "AMSR";
-
-Coefficient (all,r,REG)(all,i,TECHTYPE)
-    CNTtech(r,i) # contribution to welfare change by tech #;
-Formula (all,r,REG)(all,i,TECHTYPE)
-    CNTtech(r,i) = CNTtech_amsr(r);
-
-Write
-    CNTtech to file WELVIEW header "C1"
-    longname "Technical Change Effect: Summary";
-
-
-!<
-    C1X: Technical Change Effect: Further Decomposition
-    ---------------------------------------------------
->!
-
 Coefficient (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
     Ctech_amsirs(i,r,s);
 Read
     Ctech_amsirs from file GTAPSOL header "AMIR";
 Write
-    Ctech_amsirs to file WELVIEW header "C16"
+    Ctech_amsirs to file WELVIEW header "C1"
     longname "(ams) Bilateral Import Augm. Tech. Change Effect";
 
 !<

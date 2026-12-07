@@ -23,7 +23,7 @@
     +++  INFORMATION ABOUT THIS PRINT FILE  +++
    
 
- ! This file was created at 16:05:43 on 05-DEC-2026 by the program
+ ! This file was created at 09:58:58 on 07-DEC-2026 by the program
  !  <TABLO  Version 7.0   August 2018>
  ! which accesses some of the routines in the GEMPACK software release
  !  <GEMPACK Release 12.1.004   January 2020>
@@ -183,1147 +183,1172 @@
     109   Subset
     110       PRODN is subset of NSAV;
     111   Set
-    112       ENDWC # capital endowment commodity # (capital);
-    113   Subset
-    114       ENDWC is subset of ENDW;
-    115    
-    116   !<
-    117       ----------------------------
-    118       READ Statements of Base Data
-    119       ----------------------------
-    120    
-    121       We read in here almost all the base data, and define variables and
-    122       coefficients associated with them.
-    123    
-    124       The READ statements are divided into seven sections:
-    125    
-    126       Consumption
-    127       Saving
-    128       Firms
-    129       International Trade
-    130       Production and Supply of Factor endowments
-    131       Investment
-    132       Population
-    133    
-    134       Since these are invariant for each solution of the model, they are termed
-    135       coefficients.  Coefficients are assigned upper case to distinguish them
-    136       from variables.  (This is purely cosmetic, as GEMPACK is not
-    137       case-sensitive.) Variables in GEMPACK are assigned lower case labels to
-    138       denote the fact that they are percentage changes.  In some cases, original
-    139       levels values for selected variables are defined to permit the user to
-    140       compare post-simulation levels values across several simulations.
-    141    
-    142       The updating command indicates how the new level of the coefficient will
-    143       be computed based on the previous solution of the linearized equations.
-    144       Note that the notation used in the update commands is a shorthand for
-    145       total differentials of these coefficient values.  Thus, w * v indicates
-    146       that we want to take the total differential of W * V, plug in the
-    147       calculated values of w and v, and add this to the base level in order to
-    148       obtain a revised value for this product.
-    149    
-    150   I-O table of basic MTM model (values)
-    151   --------------------------------------------------------------------
-    152                           Commodities   Final consumption   Investment
-    153                                                              ("CGDS")
-    154   --------------------------------------------------------------------
-    155   Domestic Commodities        VDFM            VDPM          VDFM("CGDS")
-    156   Imported commodities        VIFM            VIPM          VIFM("CGDS")
-    157   Value added                 VFM              -              -
-    158   --------------------------------------------------------------------
-    159    
-    160   I-O table of basic MTM model (prices and quantities)
-    161   --------------------------------------------------------------------
-    162                           Commodities   Final consumption   Investment
-    163                                                              ("CGDS")
-    164   --------------------------------------------------------------------
-    165   Domestic Commodities        PM*QFD          PM*QPD        PM*QFD("CGDS")
-    166   Imported commodities        PIM*QFM         PIM*QPM       PIM*QFM("CGDS")
-    167   Value added                 PM*QFE             -              -
-    168   --------------------------------------------------------------------
-    169    
-    170   Included are 4 coefficients (search _ALT) that allow you to check that the data
-    171   do add up appropriately (to 6 or 7 digits accuracy).
-    172       - income (INCOME(r) = INCOME_ALT(r)
-    173       - imports by source (supply) and by agent (demand) VIM(i,r) = VIM_ALT(i,r)
-    174       - domestic sales (demand) and production (supply) VOM(i,r) = VOM_ALT(i,r)
-    175       - global savings and global investment GLOBINV(i,r) = GLOBINV_ALT(i,r)
-    176    
-    177   >!
-    178    
-    179   !<
-    180       Consumption
-    181       -----------
-    182   >!
-    183    
-    184   ! Final consumption - domestic !
-    185   Variable (orig_level=1.0)(all,i,NSAV)(all,r,REG)
-    186       pm(i,r) # market price of commodity i in region r #;
-    187   Variable (orig_level=VDPM)(all,i,TRAD)(all,r,REG)
-    188       qpd(i,r) # hhld demand for domestic i in region s #;
-    189    
-    190   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)
-    191       VDPM(i,r) # consumption expenditure on domestic i in r #;
-    192   Update (all,i,TRAD)(all,r,REG)
-    193       VDPM(i,r) = pm(i,r) * qpd(i,r);
-    194   Read
-    195       VDPM from file GTAPDATA header "VDPM";
-    196    
-    197   ! Final consumption - imports!
-    198   Variable (orig_level=1.0)(all,i,TRAD)(all,r,REG)
-    199       pim(i,r) # market price of composite import i in region r #;
-    200   Variable (orig_level=VIPM)(all,i,TRAD)(all,r,REG)
-    201       qpm(i,r) # hhld demand for imports of i in region s #;
-    202    
-    203   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)
-    204       VIPM(i,r) # consumption expenditure on i in r #;
-    205   Update (all,i,TRAD)(all,r,REG)
-    206       VIPM(i,r)= pim(i,r) * qpm(i,r);
-    207   Read
-    208       VIPM from file GTAPDATA header "VIPM";
-    209    
-    210   !<
-    211       Firms
-    212       -----
-    213   >!
-    214    
-    215   ! Firms use of Factors in production !
-    216   Variable (all,e,ENDW)(all,j,TRAD)(all,r,REG)
-    217       qfe(e,j,r)  # demand for endowment e for use in ind. j in region r #;
-    218    
-    219   Coefficient (ge 0)(all,e,ENDW)(all,j,PRODN)(all,r,REG)
-    220       EVFM(e,j,r) # producer expenditure on e by j in r valued at mkt prices #;
-    221   Update (all,e,ENDW)(all,j,TRAD)(all,r,REG)
-    222       EVFM(e,j,r) = pm(e,r) * qfe(e,j,r);
-    223   Read
-    224       EVFM from file GTAPDATA header "EVFM";
-    225   ! EVFM is later replaced by VFM !
-    226    
-    227   ! Firms use of Intermediates - domestic, in producton !
-    228   Variable (orig_level=VDFM)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    229       qfd(i,j,r)  # domestic good i demanded by industry j in region r #;
-    230    
-    231   Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    232       VDFM(i,j,r) # purchases of domestic i for use by j in region r #;
-    233   Update (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    234       VDFM(i,j,r) = pm(i,r) * qfd(i,j,r);
-    235   Read
-    236       VDFM from file GTAPDATA header "VDFM";
-    237    
-    238   ! Firms use of Intermediates - imported, in producton !
-    239   Variable (orig_level=VIFM)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    240       qfm(i,j,r) # demand for i by industry j in region r #;
-    241    
-    242   Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    243       VIFM(i,j,r) # purchases of imports i for use by j in region r #;
-    244   Update (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    245       VIFM(i,j,r) = pim(i,r) * qfm(i,j,r);
-    246   Read
-    247       VIFM from file GTAPDATA header "VIFM";
-    248    
-    249   Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    250       VFM(i,j,r) # producer expenditure on e by j in r valued at mkt prices #;
-    251   Formula (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    252       VFM(i,j,r) = VDFM(i,j,r) + VIFM(i,j,r);
-    253    
-    254   !<
-    255       International Trade
-    256       --------------------
-    257   >!
-    258    
-    259   ! Policy variables - usually set exogenously !
-    260   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
-    261       tms(i,r,s) # source-spec. power of tariff on imports of i from r into s #;
-    262   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
-    263       ams(i,r,s) # import i from region r augmenting tech change in region s #;
-    264    
-    265   ! Trade !
-    266   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
-    267       pms(i,r,s) # dom. price for good i from r to region s (incl imp duties) #;
-    268   Variable (orig_level=VWLD)(all,i,TRAD)(all,r,REG)(all,s,REG)
-    269       qxs(i,r,s) # export sales of commodity i from r to region s #;
-    270    
-    271   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)(all,s,REG)
-    272       VIMS(i,r,s) # imports of i from r to s valued at domestic mkt prices #;
-    273   Update (all,i,TRAD)(all,r,REG)(all,s,REG)
-    274       VIMS(i,r,s) = pms(i,r,s) * qxs(i,r,s);
-    275   Read
-    276       VIMS from file GTAPDATA header "VIMS";
-    277    
-    278   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
-    279       pcif(i,r,s) # FOB and CIF world price of commodity i supplied from r to s #;
-    280   ! market price in exporting country, CIF and FOB prices are all the same in this
-    281   model since there are no export taxes of transportation margins. !
-    282    
-    283   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)(all,s,REG)
-    284       VWLD(i,r,s) # imports of i from r to s valued CIF (tradeables only) #;
-    285   ! Since there are no transport margins - imports are also exports values at fob
-    286   prices (VXWD in GTAP).!
-    287   Update (all,i,TRAD)(all,r,REG)(all,s,REG)
-    288       VWLD(i,r,s) = pcif(i,r,s) * qxs(i,r,s);
-    289   Read
-    290       VWLD from file GTAPDATA header "VWLD";
-    291    
-    292   Coefficient (all,i,TRAD)(all,s,REG)
-    293       VIM(i,s) # Imports of commodity i into region s (aggregated by source (exporting) country) #;
-    294   Formula (all,i,TRAD)(all,s,REG)
-    295       VIM(i,s) = sum(rr,REG, VIMS(i,rr,s));
-    296    
-    297   ! Demand for imports aggregated by source (VIM) should also equal demand for
-    298   imports aggregated by agents (VIM_ALT). Note that we do not know demand for
-    299   imports by source and agent (supply chain data). The two are aggregated into a
-    300   common form and then equated.  !
-    301   Coefficient (all,i,TRAD)(all,s,REG)
-    302       VIM_ALT(i,s) # imports into region s (aggregated by agent) #;
-    303   Formula (all,i,TRAD)(all,s,REG)
-    304       VIM_ALT(i,s) = sum(j,PRODN, VIFM(i,j,s)) + VIPM(i,s);
-    305    
-    306   Coefficient (all,i,TRAD)(all,s,REG)
-    307       VIMP(i,s) # Imports of commodity i into region s at world prices#;
-    308   Formula (all,i,TRAD)(all,s,REG)
-    309       VIMP(i,s) = sum(rr,REG, VWLD(i,rr,s));
-    310    
-    311   Coefficient (all,s,REG)
-    312       VIMPORTS(s) # Imports into region s at world prices #;
-    313   Formula (all,s,REG)
-    314       VIMPORTS(s) = sum(i, TRAD, VIMP(i,s));
-    315    
-    316   Coefficient (all,i,TRAD)(all,s,REG)
-    317       VEXP(i,s) # Exports of commodity i by region r (aggregated by destination (importing) country) #;
-    318   Formula (all,i,TRAD)(all,s,REG)
-    319       VEXP(i,s) = sum(rr, REG, VWLD(i,s,rr));
-    320    
-    321   Coefficient (all,s,REG)
-    322       VEXPORTS(s) # Exports by region r (aggregated by destination (importing) country) #;
-    323   Formula (all,s,REG)
-    324       VEXPORTS(s) = sum(i, TRAD, VEXP(i,s));
-    325    
-    326   !<
-    327       Production and Supply of Factor endowments
-    328       ------------------------------------------
-    329   >!
-    330    
-    331   Variable (orig_level=VOM)(all,i,NSAV)(all,r,REG)
-    332       qo(i,r) # ind. output (TRAD) and factor (ENDW) i in region r #;
-    333    
-    334   Coefficient (all,i,NSAV)(all,r,REG)
-    335       VOM(i,r) # value of commodity or endow. i in region r at market prices #;
-    336   Formula (all,e,ENDW)(all,r,REG)
-    337       VOM(e,r) = sum(j,PRODN, EVFM(e,j,r));
-    338   Formula (all,j,PRODN)(all,r,REG)
-    339       VOM(j,r) = sum(e,ENDW, EVFM(e,j,r)) + sum(i,TRAD, VDFM(i,j,r)) + sum(i,TRAD, VIFM(i,j,r));
-    340    
-    341   ! supply of domestic production should equal demand !
-    342   Coefficient (all,i,TRAD)(all,r,REG)
-    343       VOM_ALT(i,r) # value of commodity or endow. i in region r at market prices #;
-    344   Formula (all,i,TRAD)(all,r,REG)
-    345       VOM_ALT(i,r) = VDPM(i,r) + sum(j,PRODN, VDFM(i,j,r)) + VEXP(i,r);
-    346    
-    347   !<
-    348       Saving
-    349       ------
-    350   >!
-    351    
-    352   Variable (all,r,REG)
-    353       psave(r) # price of savings in region r #;
-    354   Variable (all,r,REG)
-    355       qsave(r) # regional demand for NET savings #;
-    356    
-    357   Coefficient (all,r,REG)
-    358       SAVE(r) # expenditure on NET savings in region r valued at agent's prices #;
-    359   Update (all,r,REG)
-    360       SAVE(r) = psave(r) * qsave(r);
-    361   Read
-    362       SAVE from file GTAPDATA header "SAVE";
-    363    
-    364   !<
-    365       Investment
-    366       ----------
-    367   >!
-    368    
-    369   ! Gross Investment !
-    370   Variable (all,r,REG)
-    371       pcgds(r) # price of investment goods = ps("cgds",r) #;
-    372   Variable (all,r,REG)
-    373       qcgds(r) # output of capital goods sector = qo("cgds",r) #;
-    374    
-    375   Coefficient (all,r,REG)
-    376       REGINV(r) # regional GROSS investment in r (value of "cgds" output) #;
-    377   Formula (all,r,REG)
-    378       REGINV(r) = sum(c,CGDS, VOM(c,r));
-    379    
-    380   Equation E_qoCGDS
-    381   # eq'n defines a variable for gross investment (HT 54) #
-    382   (all,r,REG)
-    383       qcgds(r)
-    384           = sum(c,CGDS, [VOM(c,r) / REGINV(r)] * qo(c,r));
-    385    
-    386   Equation E_pcgds
-    387   # eq'n defines the price of cgds (HT 55) #
-    388   (all,r,REG)
-    389       pcgds(r) = sum(c,CGDS, [VOM(c,r) / REGINV(r)] * pm(c,r));
-    390    
-    391   ! Capital stocks, depreciation and net investment !
-    392   Variable (all,r,REG)
-    393       kb(r) # beginning-of-period capital stock in r #;
-    394    
-    395   Coefficient (ge 0)(all,r,REG)
-    396       VDEP(r) # value of capital depreciation in r (exogenous) #;
-    397   Update (all,r,REG)
-    398       VDEP(r) = kb(r) * pcgds(r);
-    399   Read
-    400       VDEP from file GTAPDATA header "VDEP";
-    401    
-    402   Coefficient (all,r,REG)
-    403       NETINV(r) # regional NET investment in region r #;
-    404   Formula (all,r,REG)
-    405       NETINV(r) = sum(c,CGDS, VOM(c,r)) - VDEP(r);
-    406    
-    407   Coefficient (all,r,REG)
-    408       VKB(r) ;
-    409   Read VKB from file GTAPDATA header "VKB";
-    410   Update (all,r,REG)
-    411       VKB(r) = pcgds(r) * kb(r) ;
-    412    
-    413   Equation E_kb
-    414   # eq'n defines a variable for capital services (HT 52) #
-    415   (all,r,REG)
-    416       kb(r) = sum(k,ENDWC, [VOM(k,r) / sum(kk,ENDWC, VOM(kk,r))] * qo(k,r));
-    417    
-    418   !<
-    419       Population
-    420       ----------
-    421   >!
-    422    
-    423   Variable (all,r,REG)
-    424       pop(r) # regional population - exogenous #;
-    425    
-    426   Coefficient (all,r,REG)
-    427       POPN(r) #population for region r# ;
-    428   Read POPN from file GTAPDATA header "POP";
-    429   Update (all,r,REG)  POPN(r) = pop(r) ;
-    430    
-    431   !<
-    432       Elasticities
-    433       ------------
-    434   >!
-    435    
-    436   ! Armington elasticities !
-    437   Coefficient (parameter)(all,i,TRAD)
-    438       ESUBD(i)
-    439       # region-generic el. of sub. domestic/imported for all agents #;
-    440   Read
-    441       ESUBD from file GTAPPARM header "ESBD";
-    442    
-    443   Coefficient (parameter)(all,i,TRAD)
-    444       ESUBM(i)
-    445       # region-generic el. of sub. among imports of i in Armington structure #;
-    446   Read
-    447       ESUBM from file GTAPPARM header "ESBM";
-    448    
-    449   ! Elasticities used from Firms demand for value added and intermediates !
-    450   Coefficient (parameter)(all,j,PRODN)
-    451       ESUBVA(j)
-    452       # elst. of sub. capital/labor/land, in production of value added in j #;
-    453   Read
-    454       ESUBVA from file GTAPPARM header "ESBV";
-    455    
-    456   !<
-    457       =======
-    458       Modules
-    459       =======
-    460    
-    461       1. Income
-    462       2. Consumption
-    463       3. Firms
-    464       4. International Trade
-    465       5. Equilibrium Conditions
-    466       6. Investment
-    467   >!
-    468    
-    469   !<
-    470       ----------
-    471       1. Income
-    472       ----------
-    473    
-    474       This is done more simply here than in the GTAP model.
-    475    
-    476       Income = Primary factor income
-    477              - depreciation
-    478              + tax revenue (import taxes)
-    479    
-    480       And since Income = Expenditure
-    481    
-    482       Income = consumption + savings
-    483    
-    484   >!
-    485    
-    486   Variable (all,r,REG)
-    487       y(r) # regional household income in region r #;
-    488    
-    489   ! income from expenditure side !
-    490   Coefficient (all,i,TRAD)(all,r,REG)
-    491       VPM(i,r) # hhld expenditure on i in r valued at agent's prices #;
-    492   Formula (all,i,TRAD)(all,r,REG)
-    493       VPM(i,r) = VDPM(i,r) + VIPM(i,r);
-    494    
-    495   Coefficient (all,r,REG)
-    496       PRIVEXP(r) # consumption expenditure in region r #;
-    497   Formula (all,r,REG)
-    498       PRIVEXP(r) = sum(i,TRAD, VPM(i,r));
-    499    
-    500   Coefficient (all,r,REG)
-    501       INCOME(r) # level of expenditure, which equals NET income in region r #;
-    502   Formula (all,r,REG)
-    503       INCOME(r) = PRIVEXP(r) + SAVE(r);
-    504    
-    505   ! income from income side = income from expenditure side !
-    506   Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
-    507       MTAX(i,r,s) # tax on imports of good i from source r in destination s #;
-    508   Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
-    509       MTAX(i,r,s) = VIMS(i,r,s) - VWLD(i,r,s);
-    510    
-    511   ! check income from expenditure side (INCOME) equals income from income side
-    512   (INCOME_ALT)!
-    513   Coefficient (all,s,REG)
-    514       INCOME_ALT(s) # Income measured via income side #;
-    515   Formula (all,s,REG)
-    516       INCOME_ALT(s) = sum(e,ENDW, VOM(e,s)) - VDEP(s)
-    517                     + sum(i,TRAD, sum(r,REG, MTAX(i,r,s))) ;
-    518    
-    519   Equation E_y
-    520   # regional income = sum of primary factor income and indirect tax receipts #
-    521   (all,s,REG)
-    522       INCOME(s) * y(s)
-    523           = sum(e,ENDW, VOM(e,s) * [pm(e,s) + qo(e,s)])
-    524           - VDEP(s)  * [pcgds(s) + kb(s)]
-    525           + sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * [tms(i,r,s)]
-    526           + MTAX(i,r,s) * [pcif(i,r,s) + qxs(i,r,s)]));
-    527    
-    528   ! Allocation across consumption and saving!
-    529    
-    530   ! Regional Income is then allocated to final consumption and savings using
-    531   Cobb Douglas function !
-    532    
-    533   Variable (all,r,REG)
-    534       yp(r) # regional consumption expenditure in region r #;
-    535    
-    536   Equation E_yp
-    537   # consumption expenditure #
-    538   (all,r,REG)
-    539       yp(r) = y(r) ;
-    540    
-    541   Equation E_qsave
-    542   # saving #
-    543   (all,r,REG)
-    544       psave(r) + qsave(r) = y(r) ;
-    545    
-    546   !<
-    547       ----------------------
-    548       2. Consumption Module
-    549       ----------------------
-    550   >!
-    551    
-    552   Variable (all,r,REG)
-    553       qpriv(r) # real consumption index for consumption expenditure in region r #;
-    554   Variable (all,r,REG)
-    555       ppriv(r) # price index for consumption expenditure in region r #;
-    556   Variable (all,i,TRAD)(all,r,REG)
-    557       pp(i,r) # consumption price for commodity i in region r #;
-    558   Variable (all,r,REG)
-    559       up(r) # per capita utility from expend. in region r #;
-    560   Variable (all,i,TRAD)(all,r,REG)
-    561       qp(i,r) # hhld demand for commodity i in region r #;
-    562    
-    563   Equation E_pp
-    564   # consumption price for composite commodities #
-    565   (all,i,TRAD)(all,r,REG)
-    566       VPM(i,r) * pp(i,r) = VIPM(i,r) * pim(i,r) + VDPM(i,r) * pm(i,r);
-    567    
-    568   Equation E_ppriv
-    569   # price index for consumption expenditure #
-    570   (all,r,REG)
-    571       PRIVEXP(r) * ppriv(r) = sum(i,TRAD, VPM(i,r) * pp(i,r));
-    572   Equation E_qpriv
-    573   # consumption expenditure in r #
-    574   (all,r,REG)
-    575       yp(r) = ppriv(r) + qpriv(r);
-    576    
-    577   Equation E_up
-    578   # per capita utility from consumption in r #
-    579   (all,r,REG)
-    580       up(r) = qpriv(r) - pop(r) ;
-    581    
-    582   Equation E_qp
-    583   # government consumption demands for composite commodities (HT 41) #
-    584   (all,i,TRAD)(all,r,REG)
-    585       qp(i,r) = qpriv(r) - [pp(i,r) - ppriv(r)];
-    586    
-    587   ! Domestic v imported demand Nest !
-    588   Equation E_qpd
-    589   # consumption demand for domestic goods (HT 48) #
-    590   (all,i,TRAD)(all,r,REG)
-    591       qpd(i,r) = qp(i,r) + ESUBD(i) * [pp(i,r) - pm(i,r)];
-    592    
-    593   Equation E_qpm
-    594   # consumption demand for aggregate imports (HT 49) #
-    595   (all,i,TRAD)(all,r,REG)
-    596       qpm(i,r) = qp(i,r) + ESUBD(i) * [pp(i,r) - pim(i,r)];
-    597    
-    598   !<
-    599       ---------
-    600       3. Firms
-    601       ---------
-    602    
-    603       Production structure
-    604       --------------------
-    605    
-    606                                qo(j,r)
-    607                                /\
-    608                               /  \  <----- Leontieff
-    609                              /    \
-    610                             /      \
-    611                            /        \
-    612                    qva(j,r)          qf(i,j,r)
-    613                     /|\                    /\
-    614    CES ----->      / | \                  /  \  <------ CES
-    615                   /  |  \                /    \
-    616                  /   |   \              /      \
-    617                 /    |    \            /        \
-    618             Land   Labor  Capital  Domestic     Foreign
-    619                  qfe(i,j,r)         qfd(i,j,r)  qfm(i,j,r)
-    620                [afe(i,j,r)]
-    621    
-    622   N.B., investment goods are also "produced" by the cgds sector.
-    623    
-    624   >!
-    625    
-    626   ! Top level: intermediate demand and Value added !
-    627    
-    628   ! Intermediate goods !
-    629   Variable (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    630       pf(i,j,r) # firms' price for commodity i for use by j in r #;
-    631   Variable (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    632       qf(i,j,r) # demand for commodity i for use by j in region r #;
-    633    
-    634   Equation E_pf
-    635   # industry price for composite commodities (HT 30) #
-    636   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    637       VFM(i,j,r) * pf(i,j,r) = VIFM(i,j,r) * pim(i,r) + VDFM(i,j,r) * pm(i,r);
-    638    
-    639   Equation E_qf
-    640   # industry demands for intermediate inputs, including cgds #
-    641   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    642       qf(i,j,r)
-    643           = qo(j,r) ;
-    644    
-    645   ! Domestic v imported demand Nest !
-    646   Equation E_qfd
-    647   # industry j demands for domestic good i (HT 32) #
-    648   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    649       qfd(i,j,r) = qf(i,j,r) - ESUBD(i) * [pm(i,r) - pf(i,j,r)];
-    650    
-    651   Equation E_qfm
-    652   # industry j demands for composite import i (HT 31) #
-    653   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    654       qfm(i,j,r) = qf(i,j,r) - ESUBD(i) * [pim(i,r) - pf(i,j,r)];
-    655    
-    656   ! Value added !
-    657   Variable (all,j,TRAD)(all,r,REG)
-    658       pva(j,r) # firms' price of value added in industry j of region r #;
-    659   Variable (all,j,TRAD)(all,r,REG)
-    660       qva(j,r) # value added in industry j of region r #;
-    661    
-    662   Coefficient (all,j,TRAD)(all,r,REG)
-    663       VVA(j,r) # value added in activity j in region r #;
-    664   Formula (all,j,TRAD)(all,r,REG)
-    665       VVA(j,r) = sum(e,ENDW, EVFM(e,j,r));
-    666    
-    667   Equation E_pva
-    668   # effective price of primary factor composite in each sector/region (HT 33) #
-    669   (all,j,TRAD)(all,r,REG)
-    670       VVA(j,r) * pva(j,r) = sum(e,ENDW, EVFM(e,j,r) * [pm(e,r)]);
-    671    
-    672   Equation E_qva
-    673   # sector demands for primary factor composite #
-    674   (all,j,TRAD)(all,r,REG)
-    675       qva(j,r) = qo(j,r);
-    676    
-    677   ! Demand for factors !
-    678   Equation E_qfe
-    679   # demands for endowment commodities #
-    680   (all,e,ENDW)(all,j,TRAD)(all,r,REG)
-    681       qfe(e,j,r) = qva(j,r)
-    682           - ESUBVA(j) * [pm(e,r) - pva(j,r)];
-    683    
-    684   ! Zero Profits Equations: Price (market) of good depends on cost of producing
-    685   the good. !
-    686   Equation E_pm
-    687   # industry zero pure profits condition #
-    688   (all,j,PRODN)(all,r,REG)
-    689       VOM(j,r) * pm(j,r)
-    690           = sum(e,ENDW, EVFM(e,j,r) * [pm(e,r)])
-    691           + sum(i,TRAD, VDFM(i,j,r) * [pm(i,r)])
-    692           + sum(i,TRAD, VIFM(i,j,r) * [pim(i,r)]);
-    693    
-    694   !<
-    695       ----------------------
-    696       4. International Trade
-    697       ----------------------
-    698   >!
-    699    
-    700   ! Price linkages !
-    701   Equation E_pcif
-    702   # eq'n links agent's and world prices #
-    703   (all,i,TRAD)(all,r,REG)(all,s,REG)
-    704       pcif(i,r,s) = pm(i,r) ;
-    705   ! No export taxes or transporation margins, so CIF price is the market price of
-    706   the good !
-    707    
-    708   Equation E_pms
-    709   # eq'n links price of imports to world price via tariff #
-    710   (all,i,TRAD)(all,r,REG)(all,s,REG)
-    711       pms(i,r,s) = tms(i,r,s) + pcif(i,r,s);
-    712    
-    713   ! Demand for imports !
-    714   Variable (all,i,TRAD)(all,s,REG)
-    715       qim(i,s) # aggregate imports of i in region s, market price weights #;
-    716    
-    717   Equation E_pim
-    718   # price for aggregate imports (HT 28) #
-    719   (all,i,TRAD)(all,s,REG)
-    720       VIM(i,s) * pim(i,s) = sum(r,REG, VIMS(i,r,s) * [pms(i,r,s) - ams(i,r,s)]);
-    721    
-    722   ! Demand for imports equal demand for imports for final consumption and by firms
-    723   (and investment) for intermediate inputs !
-    724   Equation E_qim
-    725   # eq'n assures mkt clearing for imported goods entering each region (HT 2) #
-    726   (all,i,TRAD)(all,r,REG)
-    727       VIM(i,r) * qim(i,r)
-    728           = sum(j,PRODN, VIFM(i,j,r) * qfm(i,j,r))
-    729           + VIPM(i,r) * qpm(i,r);
-    730    
-    731   ! Demand for imports by source country - armington level 2!
-    732   Equation E_qxs
-    733   # regional demand for disaggregated imported commodities by source (HT 29)  #
-    734   (all,i,TRAD)(all,r,REG)(all,s,REG)
-    735       qxs(i,r,s)
-    736           = -ams(i,r,s) + qim(i,s)
-    737           - ESUBM(i) * [pms(i,r,s) - ams(i,r,s) - pim(i,s)];
-    738    
-    739   !<
-    740       -------------------------
-    741       5. Equilibrium Conditions
-    742       -------------------------
-    743   >!
-    744    
-    745   ! Market Clearing Conditions !
-    746   Equation E_qoTRAD
-    747   # eq'n assures market clearing for commodities #
-    748   (all,i,TRAD)(all,r,REG)
-    749       VOM(i,r) * qo(i,r)
-    750           = sum(j,PRODN, VDFM(i,j,r) * qfd(i,j,r))
-    751           + VDPM(i,r) * qpd(i,r)
-    752           + sum(s,REG, VWLD(i,r,s) * qxs(i,r,s));
-    753    
-    754   ! Demand for Endowments/factors by firms must equal supply of endowments (qo) !
-    755   Equation E_qoENDW
-    756   # eq'n assures mkt clearing for mobile endowments in each r #
-    757   (all,e,ENDW)(all,r,REG)
-    758       VOM(e,r) * qo(e,r) = sum(j,TRAD, EVFM(e,j,r) * qfe(e,j,r)) ;
-    759    
-    760   !<
-    761       ----------------------------
-    762       6. Investment and Walras Law
-    763       ----------------------------
-    764    
-    765       In the MiniT model the trade balance relative to income of REGBUTONE regions
-    766       is fixed. This determines investment.
-    767    
-    768       Why REGBUTONE?
-    769       Because if all regions except one have a fixed trade balance relative to
-    770       income, the last regions trade balance is known.  It must be whatever ensures
-    771               global exports = global imports.
-    772    
-    773   >!
-    774    
-    775   ! Special set for fixing trade balance !
-    776   Set ONE # Last region # = (all,r,REG: $POS(r) = maxs(rr, REG, $POS(rr)));
-    777   Set REGBUTONE # all regions except Last region # = REG - ONE ;
-    778    
-    779   ! Global savings and global investment is used to check walras law and pcgdswld
-    780    is defined as the numeraire. !
+    112       ENDWC # capital endowment commodity #
+    113       read elements from file GTAPSETS header "ENDC";
+    114   Subset
+    115       ENDWC is subset of ENDW;
+    116    
+    117   !<
+    118       ----------------------------
+    119       READ Statements of Base Data
+    120       ----------------------------
+    121    
+    122       We read in here almost all the base data, and define variables and
+    123       coefficients associated with them.
+    124    
+    125       The READ statements are divided into seven sections:
+    126    
+    127       Consumption
+    128       Saving
+    129       Firms
+    130       International Trade
+    131       Production and Supply of Factor endowments
+    132       Investment
+    133       Population
+    134    
+    135       Since these are invariant for each solution of the model, they are termed
+    136       coefficients.  Coefficients are assigned upper case to distinguish them
+    137       from variables.  (This is purely cosmetic, as GEMPACK is not
+    138       case-sensitive.) Variables in GEMPACK are assigned lower case labels to
+    139       denote the fact that they are percentage changes.  In some cases, original
+    140       levels values for selected variables are defined to permit the user to
+    141       compare post-simulation levels values across several simulations.
+    142    
+    143       The updating command indicates how the new level of the coefficient will
+    144       be computed based on the previous solution of the linearized equations.
+    145       Note that the notation used in the update commands is a shorthand for
+    146       total differentials of these coefficient values.  Thus, w * v indicates
+    147       that we want to take the total differential of W * V, plug in the
+    148       calculated values of w and v, and add this to the base level in order to
+    149       obtain a revised value for this product.
+    150    
+    151   I-O table of basic MTM model (values)
+    152   --------------------------------------------------------------------
+    153                           Commodities   Final consumption   Investment
+    154                                                              ("CGDS")
+    155   --------------------------------------------------------------------
+    156   Domestic Commodities        VDFM            VDPM          VDFM("CGDS")
+    157   Imported commodities        VIFM            VIPM          VIFM("CGDS")
+    158   Value added                 VFM              -              -
+    159   --------------------------------------------------------------------
+    160    
+    161   I-O table of basic MTM model (prices and quantities)
+    162   --------------------------------------------------------------------
+    163                           Commodities   Final consumption   Investment
+    164                                                              ("CGDS")
+    165   --------------------------------------------------------------------
+    166   Domestic Commodities        PM*QFD          PM*QPD        PM*QFD("CGDS")
+    167   Imported commodities        PIM*QFM         PIM*QPM       PIM*QFM("CGDS")
+    168   Value added                 PM*QFE             -              -
+    169   --------------------------------------------------------------------
+    170    
+    171   Included are 4 coefficients (search _ALT) that allow you to check that the data
+    172   do add up appropriately (to 6 or 7 digits accuracy).
+    173       - income (INCOME(r) = INCOME_ALT(r)
+    174       - imports by source (supply) and by agent (demand) VIM(i,r) = VIM_ALT(i,r)
+    175       - domestic sales (demand) and production (supply) VOM(i,r) = VOM_ALT(i,r)
+    176       - global savings and global investment GLOBINV(i,r) = GLOBINV_ALT(i,r)
+    177    
+    178   >!
+    179    
+    180   !<
+    181       Consumption
+    182       -----------
+    183   >!
+    184    
+    185   ! Final consumption - domestic !
+    186   Variable (orig_level=1.0)(all,i,NSAV)(all,r,REG)
+    187       pm(i,r) # market price of commodity i in region r #;
+    188   Variable (orig_level=VDPM)(all,i,TRAD)(all,r,REG)
+    189       qpd(i,r) # hhld demand for domestic i in region s #;
+    190    
+    191   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)
+    192       VDPM(i,r) # consumption expenditure on domestic i in r #;
+    193   Update (all,i,TRAD)(all,r,REG)
+    194       VDPM(i,r) = pm(i,r) * qpd(i,r);
+    195   Read
+    196       VDPM from file GTAPDATA header "VDPM";
+    197    
+    198   ! Final consumption - imports!
+    199   Variable (orig_level=1.0)(all,i,TRAD)(all,r,REG)
+    200       pim(i,r) # market price of composite import i in region r #;
+    201   Variable (orig_level=VIPM)(all,i,TRAD)(all,r,REG)
+    202       qpm(i,r) # hhld demand for imports of i in region s #;
+    203    
+    204   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)
+    205       VIPM(i,r) # consumption expenditure on i in r #;
+    206   Update (all,i,TRAD)(all,r,REG)
+    207       VIPM(i,r)= pim(i,r) * qpm(i,r);
+    208   Read
+    209       VIPM from file GTAPDATA header "VIPM";
+    210    
+    211   !<
+    212       Firms
+    213       -----
+    214   >!
+    215    
+    216   ! Firms use of Factors in production !
+    217   Variable (all,e,ENDW)(all,j,TRAD)(all,r,REG)
+    218       qfe(e,j,r)  # demand for endowment e for use in ind. j in region r #;
+    219    
+    220   Coefficient (ge 0)(all,e,ENDW)(all,j,PRODN)(all,r,REG)
+    221       EVFM(e,j,r) # producer expenditure on e by j in r valued at mkt prices #;
+    222   Update (all,e,ENDW)(all,j,TRAD)(all,r,REG)
+    223       EVFM(e,j,r) = pm(e,r) * qfe(e,j,r);
+    224   Read
+    225       EVFM from file GTAPDATA header "EVFM";
+    226   ! EVFM is later replaced by VFM !
+    227    
+    228   ! Firms use of Intermediates - domestic, in producton !
+    229   Variable (orig_level=VDFM)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    230       qfd(i,j,r)  # domestic good i demanded by industry j in region r #;
+    231    
+    232   Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    233       VDFM(i,j,r) # purchases of domestic i for use by j in region r #;
+    234   Update (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    235       VDFM(i,j,r) = pm(i,r) * qfd(i,j,r);
+    236   Read
+    237       VDFM from file GTAPDATA header "VDFM";
+    238    
+    239   ! Firms use of Intermediates - imported, in producton !
+    240   Variable (orig_level=VIFM)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    241       qfm(i,j,r) # demand for i by industry j in region r #;
+    242    
+    243   Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    244       VIFM(i,j,r) # purchases of imports i for use by j in region r #;
+    245   Update (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    246       VIFM(i,j,r) = pim(i,r) * qfm(i,j,r);
+    247   Read
+    248       VIFM from file GTAPDATA header "VIFM";
+    249    
+    250   Coefficient (ge 0)(all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    251       VFM(i,j,r) # producer expenditure on e by j in r valued at mkt prices #;
+    252   Formula (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    253       VFM(i,j,r) = VDFM(i,j,r) + VIFM(i,j,r);
+    254    
+    255   !<
+    256       International Trade
+    257       --------------------
+    258   >!
+    259    
+    260   ! Policy variables - usually set exogenously !
+    261   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
+    262       tms(i,r,s) # source-spec. power of tariff on imports of i from r into s #;
+    263   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
+    264       ams(i,r,s) # import i from region r augmenting tech change in region s #;
+    265    
+    266   ! Trade !
+    267   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
+    268       pms(i,r,s) # dom. price for good i from r to region s (incl imp duties) #;
+    269   Variable (orig_level=VWLD)(all,i,TRAD)(all,r,REG)(all,s,REG)
+    270       qxs(i,r,s) # export sales of commodity i from r to region s #;
+    271    
+    272   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)(all,s,REG)
+    273       VIMS(i,r,s) # imports of i from r to s valued at domestic mkt prices #;
+    274   Update (all,i,TRAD)(all,r,REG)(all,s,REG)
+    275       VIMS(i,r,s) = pms(i,r,s) * qxs(i,r,s);
+    276   Read
+    277       VIMS from file GTAPDATA header "VIMS";
+    278    
+    279   Variable (all,i,TRAD)(all,r,REG)(all,s,REG)
+    280       pcif(i,r,s) # FOB and CIF world price of commodity i supplied from r to s #;
+    281   ! market price in exporting country, CIF and FOB prices are all the same in this
+    282   model since there are no export taxes of transportation margins. !
+    283    
+    284   Coefficient (ge 0)(all,i,TRAD)(all,r,REG)(all,s,REG)
+    285       VWLD(i,r,s) # imports of i from r to s valued CIF (tradeables only) #;
+    286   ! Since there are no transport margins - imports are also exports values at fob
+    287   prices (VXWD in GTAP).!
+    288   Update (all,i,TRAD)(all,r,REG)(all,s,REG)
+    289       VWLD(i,r,s) = pcif(i,r,s) * qxs(i,r,s);
+    290   Read
+    291       VWLD from file GTAPDATA header "VWLD";
+    292    
+    293   Coefficient (all,i,TRAD)(all,s,REG)
+    294       VIM(i,s) # Imports of commodity i into region s (aggregated by source (exporting) country) #;
+    295   Formula (all,i,TRAD)(all,s,REG)
+    296       VIM(i,s) = sum(rr,REG, VIMS(i,rr,s));
+    297    
+    298   ! Demand for imports aggregated by source (VIM) should also equal demand for
+    299   imports aggregated by agents (VIM_ALT). Note that we do not know demand for
+    300   imports by source and agent (supply chain data). The two are aggregated into a
+    301   common form and then equated.  !
+    302   Coefficient (all,i,TRAD)(all,s,REG)
+    303       VIM_ALT(i,s) # imports into region s (aggregated by agent) #;
+    304   Formula (all,i,TRAD)(all,s,REG)
+    305       VIM_ALT(i,s) = sum(j,PRODN, VIFM(i,j,s)) + VIPM(i,s);
+    306    
+    307   Coefficient (all,i,TRAD)(all,s,REG)
+    308       VIMP(i,s) # Imports of commodity i into region s at world prices#;
+    309   Formula (all,i,TRAD)(all,s,REG)
+    310       VIMP(i,s) = sum(rr,REG, VWLD(i,rr,s));
+    311    
+    312   Coefficient (all,s,REG)
+    313       VIMPORTS(s) # Imports into region s at world prices #;
+    314   Formula (all,s,REG)
+    315       VIMPORTS(s) = sum(i, TRAD, VIMP(i,s));
+    316    
+    317   Coefficient (all,i,TRAD)(all,s,REG)
+    318       VEXP(i,s) # Exports of commodity i by region r (aggregated by destination (importing) country) #;
+    319   Formula (all,i,TRAD)(all,s,REG)
+    320       VEXP(i,s) = sum(rr, REG, VWLD(i,s,rr));
+    321    
+    322   Coefficient (all,s,REG)
+    323       VEXPORTS(s) # Exports by region r (aggregated by destination (importing) country) #;
+    324   Formula (all,s,REG)
+    325       VEXPORTS(s) = sum(i, TRAD, VEXP(i,s));
+    326    
+    327   !<
+    328       Production and Supply of Factor endowments
+    329       ------------------------------------------
+    330   >!
+    331    
+    332   Variable (orig_level=VOM)(all,i,NSAV)(all,r,REG)
+    333       qo(i,r) # ind. output (TRAD) and factor (ENDW) i in region r #;
+    334    
+    335   Coefficient (all,i,NSAV)(all,r,REG)
+    336       VOM(i,r) # value of commodity or endow. i in region r at market prices #;
+    337   Formula (all,e,ENDW)(all,r,REG)
+    338       VOM(e,r) = sum(j,PRODN, EVFM(e,j,r));
+    339   Formula (all,j,PRODN)(all,r,REG)
+    340       VOM(j,r) = sum(e,ENDW, EVFM(e,j,r)) + sum(i,TRAD, VDFM(i,j,r)) + sum(i,TRAD, VIFM(i,j,r));
+    341    
+    342   ! supply of domestic production should equal demand !
+    343   Coefficient (all,i,TRAD)(all,r,REG)
+    344       VOM_ALT(i,r) # value of commodity or endow. i in region r at market prices #;
+    345   Formula (all,i,TRAD)(all,r,REG)
+    346       VOM_ALT(i,r) = VDPM(i,r) + sum(j,PRODN, VDFM(i,j,r)) + VEXP(i,r);
+    347    
+    348   !<
+    349       Saving
+    350       ------
+    351   >!
+    352    
+    353   Variable (all,r,REG)
+    354       psave(r) # price of savings in region r #;
+    355   Variable (all,r,REG)
+    356       qsave(r) # regional demand for NET savings #;
+    357    
+    358   Coefficient (all,r,REG)
+    359       SAVE(r) # expenditure on NET savings in region r valued at agent's prices #;
+    360   Update (all,r,REG)
+    361       SAVE(r) = psave(r) * qsave(r);
+    362   Read
+    363       SAVE from file GTAPDATA header "SAVE";
+    364    
+    365   !<
+    366       Investment
+    367       ----------
+    368   >!
+    369    
+    370   ! Gross Investment !
+    371   Variable (all,r,REG)
+    372       pcgds(r) # price of investment goods = ps("cgds",r) #;
+    373   Variable (all,r,REG)
+    374       qcgds(r) # output of capital goods sector = qo("cgds",r) #;
+    375    
+    376   Coefficient (all,r,REG)
+    377       REGINV(r) # regional GROSS investment in r (value of "cgds" output) #;
+    378   Formula (all,r,REG)
+    379       REGINV(r) = sum(c,CGDS, VOM(c,r));
+    380    
+    381   Equation E_qoCGDS
+    382   # eq'n defines a variable for gross investment (HT 54) #
+    383   (all,r,REG)
+    384       qcgds(r)
+    385           = sum(c,CGDS, [VOM(c,r) / REGINV(r)] * qo(c,r));
+    386    
+    387   Equation E_pcgds
+    388   # eq'n defines the price of cgds (HT 55) #
+    389   (all,r,REG)
+    390       pcgds(r) = sum(c,CGDS, [VOM(c,r) / REGINV(r)] * pm(c,r));
+    391    
+    392   ! Capital stocks, depreciation and net investment !
+    393   Variable (all,r,REG)
+    394       kb(r) # beginning-of-period capital stock in r #;
+    395    
+    396   Coefficient (ge 0)(all,r,REG)
+    397       VDEP(r) # value of capital depreciation in r (exogenous) #;
+    398   Update (all,r,REG)
+    399       VDEP(r) = kb(r) * pcgds(r);
+    400   Read
+    401       VDEP from file GTAPDATA header "VDEP";
+    402    
+    403   Coefficient (all,r,REG)
+    404       NETINV(r) # regional NET investment in region r #;
+    405   Formula (all,r,REG)
+    406       NETINV(r) = sum(c,CGDS, VOM(c,r)) - VDEP(r);
+    407    
+    408   Coefficient (all,r,REG)
+    409       VKB(r) ;
+    410   Read VKB from file GTAPDATA header "VKB";
+    411   Update (all,r,REG)
+    412       VKB(r) = pcgds(r) * kb(r) ;
+    413    
+    414   Equation E_kb
+    415   # eq'n defines a variable for capital services (HT 52) #
+    416   (all,r,REG)
+    417       kb(r) = sum(k,ENDWC, [VOM(k,r) / sum(kk,ENDWC, VOM(kk,r))] * qo(k,r));
+    418    
+    419   !<
+    420       Population
+    421       ----------
+    422   >!
+    423    
+    424   Variable (all,r,REG)
+    425       pop(r) # regional population - exogenous #;
+    426    
+    427   Coefficient (all,r,REG)
+    428       POPN(r) #population for region r# ;
+    429   Read POPN from file GTAPDATA header "POP";
+    430   Update (all,r,REG)  POPN(r) = pop(r) ;
+    431    
+    432   !<
+    433       Elasticities
+    434       ------------
+    435   >!
+    436    
+    437   ! Armington elasticities !
+    438   Coefficient (parameter)(all,i,TRAD)
+    439       ESUBD(i)
+    440       # region-generic el. of sub. domestic/imported for all agents #;
+    441   Read
+    442       ESUBD from file GTAPPARM header "ESBD";
+    443    
+    444   Coefficient (parameter)(all,i,TRAD)
+    445       ESUBM(i)
+    446       # region-generic el. of sub. among imports of i in Armington structure #;
+    447   Read
+    448       ESUBM from file GTAPPARM header "ESBM";
+    449    
+    450   ! Elasticities used from Firms demand for value added and intermediates !
+    451   Coefficient (parameter)(all,j,PRODN)
+    452       ESUBVA(j)
+    453       # elst. of sub. capital/labor/land, in production of value added in j #;
+    454   Read
+    455       ESUBVA from file GTAPPARM header "ESBV";
+    456    
+    457   !<
+    458       =======
+    459       Modules
+    460       =======
+    461    
+    462       1. Income
+    463       2. Consumption
+    464       3. Firms
+    465       4. International Trade
+    466       5. Equilibrium Conditions
+    467       6. Investment
+    468   >!
+    469    
+    470   !<
+    471       ----------
+    472       1. Income
+    473       ----------
+    474    
+    475       This is done more simply here than in the GTAP model.
+    476    
+    477       Income = Primary factor income
+    478              - depreciation
+    479              + tax revenue (import taxes)
+    480    
+    481       And since Income = Expenditure
+    482    
+    483       Income = consumption + savings
+    484    
+    485   >!
+    486    
+    487   Variable (all,r,REG)
+    488       y(r) # regional household income in region r #;
+    489    
+    490   ! income from expenditure side !
+    491   Coefficient (all,i,TRAD)(all,r,REG)
+    492       VPM(i,r) # hhld expenditure on i in r valued at agent's prices #;
+    493   Formula (all,i,TRAD)(all,r,REG)
+    494       VPM(i,r) = VDPM(i,r) + VIPM(i,r);
+    495    
+    496   Coefficient (all,r,REG)
+    497       PRIVEXP(r) # consumption expenditure in region r #;
+    498   Formula (all,r,REG)
+    499       PRIVEXP(r) = sum(i,TRAD, VPM(i,r));
+    500    
+    501   Coefficient (all,r,REG)
+    502       INCOME(r) # level of expenditure, which equals NET income in region r #;
+    503   Formula (all,r,REG)
+    504       INCOME(r) = PRIVEXP(r) + SAVE(r);
+    505    
+    506   ! income from income side = income from expenditure side !
+    507   Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
+    508       MTAX(i,r,s) # tax on imports of good i from source r in destination s #;
+    509   Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
+    510       MTAX(i,r,s) = VIMS(i,r,s) - VWLD(i,r,s);
+    511    
+    512   ! check income from expenditure side (INCOME) equals income from income side
+    513   (INCOME_ALT)!
+    514   Coefficient (all,s,REG)
+    515       INCOME_ALT(s) # Income measured via income side #;
+    516   Formula (all,s,REG)
+    517       INCOME_ALT(s) = sum(e,ENDW, VOM(e,s)) - VDEP(s)
+    518                     + sum(i,TRAD, sum(r,REG, MTAX(i,r,s))) ;
+    519    
+    520   Equation E_y
+    521   # regional income = sum of primary factor income and indirect tax receipts #
+    522   (all,s,REG)
+    523       INCOME(s) * y(s)
+    524           = sum(e,ENDW, VOM(e,s) * [pm(e,s) + qo(e,s)])
+    525           - VDEP(s)  * [pcgds(s) + kb(s)]
+    526           + sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * [tms(i,r,s)]
+    527           + MTAX(i,r,s) * [pcif(i,r,s) + qxs(i,r,s)]));
+    528    
+    529   ! Allocation across consumption and saving!
+    530    
+    531   ! Regional Income is then allocated to final consumption and savings using
+    532   Cobb Douglas function !
+    533    
+    534   Variable (all,r,REG)
+    535       yp(r) # regional consumption expenditure in region r #;
+    536    
+    537   Equation E_yp
+    538   # consumption expenditure #
+    539   (all,r,REG)
+    540       yp(r) = y(r) ;
+    541    
+    542   Equation E_qsave
+    543   # saving #
+    544   (all,r,REG)
+    545       psave(r) + qsave(r) = y(r) ;
+    546    
+    547   !<
+    548       ----------------------
+    549       2. Consumption Module
+    550       ----------------------
+    551   >!
+    552    
+    553   Variable (all,r,REG)
+    554       qpriv(r) # real consumption index for consumption expenditure in region r #;
+    555   Variable (all,r,REG)
+    556       ppriv(r) # price index for consumption expenditure in region r #;
+    557   Variable (all,i,TRAD)(all,r,REG)
+    558       pp(i,r) # consumption price for commodity i in region r #;
+    559   Variable (all,r,REG)
+    560       up(r) # per capita utility from expend. in region r #;
+    561   Variable (all,i,TRAD)(all,r,REG)
+    562       qp(i,r) # hhld demand for commodity i in region r #;
+    563    
+    564   Equation E_pp
+    565   # consumption price for composite commodities #
+    566   (all,i,TRAD)(all,r,REG)
+    567       VPM(i,r) * pp(i,r) = VIPM(i,r) * pim(i,r) + VDPM(i,r) * pm(i,r);
+    568    
+    569   Equation E_ppriv
+    570   # price index for consumption expenditure #
+    571   (all,r,REG)
+    572       PRIVEXP(r) * ppriv(r) = sum(i,TRAD, VPM(i,r) * pp(i,r));
+    573   Equation E_qpriv
+    574   # consumption expenditure in r #
+    575   (all,r,REG)
+    576       yp(r) = ppriv(r) + qpriv(r);
+    577    
+    578   Equation E_up
+    579   # per capita utility from consumption in r #
+    580   (all,r,REG)
+    581       up(r) = qpriv(r) - pop(r) ;
+    582    
+    583   Equation E_qp
+    584   # government consumption demands for composite commodities (HT 41) #
+    585   (all,i,TRAD)(all,r,REG)
+    586       qp(i,r) = qpriv(r) - [pp(i,r) - ppriv(r)];
+    587    
+    588   ! Domestic v imported demand Nest !
+    589   Equation E_qpd
+    590   # consumption demand for domestic goods (HT 48) #
+    591   (all,i,TRAD)(all,r,REG)
+    592       qpd(i,r) = qp(i,r) + ESUBD(i) * [pp(i,r) - pm(i,r)];
+    593    
+    594   Equation E_qpm
+    595   # consumption demand for aggregate imports (HT 49) #
+    596   (all,i,TRAD)(all,r,REG)
+    597       qpm(i,r) = qp(i,r) + ESUBD(i) * [pp(i,r) - pim(i,r)];
+    598    
+    599   !<
+    600       ---------
+    601       3. Firms
+    602       ---------
+    603    
+    604       Production structure
+    605       --------------------
+    606    
+    607                                qo(j,r)
+    608                                /\
+    609                               /  \  <----- Leontieff
+    610                              /    \
+    611                             /      \
+    612                            /        \
+    613                    qva(j,r)          qf(i,j,r)
+    614                     /|\                    /\
+    615    CES ----->      / | \                  /  \  <------ CES
+    616                   /  |  \                /    \
+    617                  /   |   \              /      \
+    618                 /    |    \            /        \
+    619             Land   Labor  Capital  Domestic     Foreign
+    620                  qfe(i,j,r)         qfd(i,j,r)  qfm(i,j,r)
+    621                [afe(i,j,r)]
+    622    
+    623   N.B., investment goods are also "produced" by the cgds sector.
+    624    
+    625   >!
+    626    
+    627   ! Top level: intermediate demand and Value added !
+    628    
+    629   ! Intermediate goods !
+    630   Variable (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    631       pf(i,j,r) # firms' price for commodity i for use by j in r #;
+    632   Variable (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    633       qf(i,j,r) # demand for commodity i for use by j in region r #;
+    634    
+    635   Equation E_pf
+    636   # industry price for composite commodities (HT 30) #
+    637   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    638       VFM(i,j,r) * pf(i,j,r) = VIFM(i,j,r) * pim(i,r) + VDFM(i,j,r) * pm(i,r);
+    639    
+    640   Equation E_qf
+    641   # industry demands for intermediate inputs, including cgds #
+    642   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    643       qf(i,j,r)
+    644           = qo(j,r) ;
+    645    
+    646   ! Domestic v imported demand Nest !
+    647   Equation E_qfd
+    648   # industry j demands for domestic good i (HT 32) #
+    649   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    650       qfd(i,j,r) = qf(i,j,r) - ESUBD(i) * [pm(i,r) - pf(i,j,r)];
+    651    
+    652   Equation E_qfm
+    653   # industry j demands for composite import i (HT 31) #
+    654   (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    655       qfm(i,j,r) = qf(i,j,r) - ESUBD(i) * [pim(i,r) - pf(i,j,r)];
+    656    
+    657   ! Value added !
+    658   Variable (all,j,TRAD)(all,r,REG)
+    659       pva(j,r) # firms' price of value added in industry j of region r #;
+    660   Variable (all,j,TRAD)(all,r,REG)
+    661       qva(j,r) # value added in industry j of region r #;
+    662    
+    663   Coefficient (all,j,TRAD)(all,r,REG)
+    664       VVA(j,r) # value added in activity j in region r #;
+    665   Formula (all,j,TRAD)(all,r,REG)
+    666       VVA(j,r) = sum(e,ENDW, EVFM(e,j,r));
+    667    
+    668   Equation E_pva
+    669   # effective price of primary factor composite in each sector/region (HT 33) #
+    670   (all,j,TRAD)(all,r,REG)
+    671       VVA(j,r) * pva(j,r) = sum(e,ENDW, EVFM(e,j,r) * [pm(e,r)]);
+    672    
+    673   Equation E_qva
+    674   # sector demands for primary factor composite #
+    675   (all,j,TRAD)(all,r,REG)
+    676       qva(j,r) = qo(j,r);
+    677    
+    678   ! Demand for factors !
+    679   Equation E_qfe
+    680   # demands for endowment commodities #
+    681   (all,e,ENDW)(all,j,TRAD)(all,r,REG)
+    682       qfe(e,j,r) = qva(j,r)
+    683           - ESUBVA(j) * [pm(e,r) - pva(j,r)];
+    684    
+    685   ! Zero Profits Equations: Price (market) of good depends on cost of producing
+    686   the good. !
+    687   Equation E_pm
+    688   # industry zero pure profits condition #
+    689   (all,j,PRODN)(all,r,REG)
+    690       VOM(j,r) * pm(j,r)
+    691           = sum(e,ENDW, EVFM(e,j,r) * [pm(e,r)])
+    692           + sum(i,TRAD, VDFM(i,j,r) * [pm(i,r)])
+    693           + sum(i,TRAD, VIFM(i,j,r) * [pim(i,r)]);
+    694    
+    695   !<
+    696       ----------------------
+    697       4. International Trade
+    698       ----------------------
+    699   >!
+    700    
+    701   ! Price linkages !
+    702   Equation E_pcif
+    703   # eq'n links agent's and world prices #
+    704   (all,i,TRAD)(all,r,REG)(all,s,REG)
+    705       pcif(i,r,s) = pm(i,r) ;
+    706   ! No export taxes or transporation margins, so CIF price is the market price of
+    707   the good !
+    708    
+    709   Equation E_pms
+    710   # eq'n links price of imports to world price via tariff #
+    711   (all,i,TRAD)(all,r,REG)(all,s,REG)
+    712       pms(i,r,s) = tms(i,r,s) + pcif(i,r,s);
+    713    
+    714   ! Demand for imports !
+    715   Variable (all,i,TRAD)(all,s,REG)
+    716       qim(i,s) # aggregate imports of i in region s, market price weights #;
+    717    
+    718   Equation E_pim
+    719   # price for aggregate imports (HT 28) #
+    720   (all,i,TRAD)(all,s,REG)
+    721       VIM(i,s) * pim(i,s) = sum(r,REG, VIMS(i,r,s) * [pms(i,r,s) - ams(i,r,s)]);
+    722    
+    723   ! Demand for imports equal demand for imports for final consumption and by firms
+    724   (and investment) for intermediate inputs !
+    725   Equation E_qim
+    726   # eq'n assures mkt clearing for imported goods entering each region (HT 2) #
+    727   (all,i,TRAD)(all,r,REG)
+    728       VIM(i,r) * qim(i,r)
+    729           = sum(j,PRODN, VIFM(i,j,r) * qfm(i,j,r))
+    730           + VIPM(i,r) * qpm(i,r);
+    731    
+    732   ! Demand for imports by source country - armington level 2!
+    733   Equation E_qxs
+    734   # regional demand for disaggregated imported commodities by source (HT 29)  #
+    735   (all,i,TRAD)(all,r,REG)(all,s,REG)
+    736       qxs(i,r,s)
+    737           = -ams(i,r,s) + qim(i,s)
+    738           - ESUBM(i) * [pms(i,r,s) - ams(i,r,s) - pim(i,s)];
+    739    
+    740   !<
+    741       -------------------------
+    742       5. Equilibrium Conditions
+    743       -------------------------
+    744   >!
+    745    
+    746   ! Market Clearing Conditions !
+    747   Equation E_qoTRAD
+    748   # eq'n assures market clearing for commodities #
+    749   (all,i,TRAD)(all,r,REG)
+    750       VOM(i,r) * qo(i,r)
+    751           = sum(j,PRODN, VDFM(i,j,r) * qfd(i,j,r))
+    752           + VDPM(i,r) * qpd(i,r)
+    753           + sum(s,REG, VWLD(i,r,s) * qxs(i,r,s));
+    754    
+    755   ! Demand for Endowments/factors by firms must equal supply of endowments (qo) !
+    756   Equation E_qoENDW
+    757   # eq'n assures mkt clearing for mobile endowments in each r #
+    758   (all,e,ENDW)(all,r,REG)
+    759       VOM(e,r) * qo(e,r) = sum(j,TRAD, EVFM(e,j,r) * qfe(e,j,r)) ;
+    760    
+    761   !<
+    762       ----------------------------
+    763       6. Investment and Walras Law
+    764       ----------------------------
+    765    
+    766       In the MiniT model the trade balance relative to income of REGBUTONE regions
+    767       is fixed. This determines investment.
+    768    
+    769       Why REGBUTONE?
+    770       Because if all regions except one have a fixed trade balance relative to
+    771       income, the last regions trade balance is known.  It must be whatever ensures
+    772               global exports = global imports.
+    773    
+    774   >!
+    775    
+    776    
+    777   ! Global savings and global investment is used to check walras law and pcgdswld
+    778    is defined as the numeraire. !
+    779   Variable (all,r,REG)
+    780       cgdslack(r) # Endogenous if want ROR method #;
     781   Variable
     782       pcgdswld # world average price of capital goods (net investment weights) #;
     783   Variable
     784       globalcgds # global supply of capital goods for NET investment #;
     785   Variable
-    786       walras_dem # demand in the omitted market--global demand for savings #;
+    786       globcgdslack # global supply of capital goods for NET investment slack #;
     787   Variable
-    788       walras_sup # supply in omitted market--global supply of cgds composite #;
+    788       walras_dem # demand in the omitted market--global demand for savings #;
     789   Variable
-    790       walraslack # slack variable in the omitted market #;
-    791    
-    792   ! Global savings !
-    793   Coefficient
-    794       GLOBINV # global expenditures on net investment #;
-    795   Formula
-    796       GLOBINV = sum(r,REG, NETINV(r));
-    797    
-    798   ! price of savings !
-    799   Equation E_psave
-    800   # savings price is set equal to global price #
-    801   (all,r,REG)
-    802       psave(r) = pcgdswld ;
-    803    
-    804   ! global price of savings!
-    805   Equation E_pcgdswld
-    806   # eq'n generates a price index for the aggregate global cgds composite #
-    807       pcgdswld = sum(r,REG, [NETINV(r) / GLOBINV] * pcgds(r));
-    808    
-    809   ! Total global (net) investment (GLOBINV) should equal total global savings
-    810   (GLOBINV_ALT) !
-    811   Coefficient
-    812       GLOBINV_ALT # global expenditures on net investment #;
-    813   Formula
-    814       GLOBINV_ALT = sum(r,REG, SAVE(r));
-    815    
-    816   Equation E_walras_dem
-    817   # Extra eq'n computes change in demand in the omitted market. #
-    818       GLOBINV * walras_dem = sum(r,REG, SAVE(r) * [psave(r) + qsave(r)]);
-    819    
-    820   Equation E_globalcgds
-    821   # either expected global rate of return or global net investment (HT 11) #
-    822       globalcgds = sum(r,REG, [REGINV(r) / GLOBINV] * qcgds(r) - [VDEP(r) / GLOBINV] * kb(r));
-    823    
-    824   ! check on walras law!
-    825   Equation E_walras_sup
-    826   # Extra eq'n computes change in supply in the omitted market. #
-    827       walras_sup = pcgdswld + globalcgds;
-    828    
-    829   Equation E_walraslack
-    830   # Check Walras' Law.  Value of "walraslack" should be zero, endogenously. #
-    831       walras_sup = walras_dem + walraslack;
+    790       walras_sup # supply in omitted market--global supply of cgds composite #;
+    791   Variable
+    792       walraslack # slack variable in the omitted market #;
+    793    
+    794   ! Global savings !
+    795   Coefficient
+    796       GLOBINV # global expenditures on net investment #;
+    797   Formula
+    798       GLOBINV = sum(r,REG, NETINV(r));
+    799    
+    800   ! price of savings !
+    801   Equation E_psave
+    802   # savings price is set equal to global price #
+    803   (all,r,REG)
+    804       psave(r) = pcgdswld ;
+    805    
+    806   ! global price of savings!
+    807   Equation E_pcgdswld
+    808   # eq'n generates a price index for the aggregate global cgds composite #
+    809       pcgdswld = sum(r,REG, [NETINV(r) / GLOBINV] * pcgds(r));
+    810    
+    811   ! Total global (net) investment (GLOBINV) should equal total global savings
+    812   (GLOBINV_ALT) !
+    813   Coefficient
+    814       GLOBINV_ALT # global expenditures on net investment #;
+    815   Formula
+    816       GLOBINV_ALT = sum(r,REG, SAVE(r));
+    817    
+    818   Equation E_walras_dem
+    819   # Extra eq'n computes change in demand in the omitted market. #
+    820       GLOBINV * walras_dem = sum(r,REG, SAVE(r) * [psave(r) + qsave(r)]);
+    821    
+    822   Equation E_globalcgds
+    823   # either gross investment or expected rate of return in region r (HT 59) #
+    824   (all,r,REG)
+    825       [[REGINV(r) / NETINV(r)] * qcgds(r) - [VDEP(r) / NETINV(r)] * kb(r)]
+    826           = globalcgds + cgdslack(r)  ;
+    827    
+    828   Equation E_globcgdslack
+    829   # either expected global rate of return or global net investment (HT 11) #
+    830       globalcgds = sum(r,REG, [REGINV(r) / GLOBINV] * qcgds(r) - [VDEP(r) / GLOBINV] * kb(r))
+    831       + globcgdslack ;
     832    
-    833   !<
-    834       ==========
-    835       Appendices
-    836       ==========
+    833   ! check on walras law!
+    834   Equation E_walras_sup
+    835   # Extra eq'n computes change in supply in the omitted market. #
+    836       walras_sup = pcgdswld + globalcgds;
     837    
-    838           A.  Summary Indices
-    839           B.  Equivalent Variation
-    840           C.  Welfare Decomposition
-    841           D.  Alternative investment method and long run closure
-    842    
-    843   >!
-    844    
-    845   !<
-    846       ------------------
-    847       A. Summary Indices
-    848       ------------------
-    849    
-    850       The following equations calculate many useful summary statistics.  They do
-    851       not generally affect the equilibrium structure of the model
+    838   Equation E_walraslack
+    839   # Check Walras' Law.  Value of "walraslack" should be zero, endogenously. #
+    840       walras_sup = walras_dem + walraslack;
+    841    
+    842   !<
+    843       ==========
+    844       Appendices
+    845       ==========
+    846    
+    847           A.  Summary Indices
+    848           B.  Equivalent Variation
+    849           C.  Welfare Decomposition
+    850           D.  Alternative investment method and long run closure
+    851    
     852   >!
     853    
-    854   ! Real factor prices !
-    855   Variable (orig_level=1.0)(all,e,ENDW)(all,r,REG)
-    856       pfactreal(e,r) # ratio of return to primary factor i to CPI in r #;
-    857   Equation E_pfactreal
-    858   # eq'n defines the real rate of return to primary factor i in region r #
-    859   (all,e,ENDW)(all,r,REG)
-    860       pfactreal(e,r) = pm(e,r) - ppriv(r);
-    861    
-    862   ! Terms of trade !
-    863   Variable (orig_level=1.0)(all,r,REG)
-    864       psw(r) # index of prices received for tradeables produced in r #;
-    865   Equation E_psw
-    866   # estimate change in index of prices received for tradeables i produced in r #
-    867   (all,r,REG)
-    868       VEXPORTS(r) * psw(r)
-    869           = sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s)));
+    854   !<
+    855       ------------------
+    856       A. Summary Indices
+    857       ------------------
+    858    
+    859       The following equations calculate many useful summary statistics.  They do
+    860       not generally affect the equilibrium structure of the model
+    861   >!
+    862    
+    863   ! Real factor prices !
+    864   Variable (orig_level=1.0)(all,e,ENDW)(all,r,REG)
+    865       pfactreal(e,r) # ratio of return to primary factor i to CPI in r #;
+    866   Equation E_pfactreal
+    867   # eq'n defines the real rate of return to primary factor i in region r #
+    868   (all,e,ENDW)(all,r,REG)
+    869       pfactreal(e,r) = pm(e,r) - ppriv(r);
     870    
-    871   Variable (orig_level=1.0)(all,s,REG)
-    872       pdw(s) # index of prices paid for tradeables used in region r #;
-    873   Equation E_pdw
-    874   # estimate change in index of prices paid for tradeable products used in r #
-    875   (all,s,REG)
-    876       VIMPORTS(s) * pdw(s)
-    877           = sum(i,TRAD, sum(r,REG, VWLD(i,r,s) * pcif(i,r,s)));
-    878    
-    879   Variable (orig_level=1.0)(all,r,REG)
-    880       tot(r) # terms of trade for region r: tot(r) = psw(r) - pdw(r) #;
-    881   Equation E_tot
-    882   # terms of trade equation computed as difference in psw and pdw (HT 66) #
-    883   (all,r,REG)
-    884       tot(r) = psw(r) - pdw(r);
-    885    
-    886   ! GDP !
-    887   Coefficient (all,r,REG)
-    888       GDP(r) # Gross Domestic Product in region r #;
-    889   Formula (all,r,REG)
-    890       GDP(r)
-    891           = sum(i,TRAD, VPM(i,r))
-    892           + sum(c,CGDS, VOM(c,r))
-    893           + sum(i,TRAD, sum(s,REG, VWLD(i,r,s)))
-    894           - sum(i,TRAD, sum(s,REG, VWLD(i,s,r)));
-    895    
-    896   Variable (orig_level=GDP)(all,r,REG)
-    897       qgdp(r) # GDP quantity index #;
-    898   Equation E_qgdp
-    899   # GDP quantity index #
-    900   (all,r,REG)
-    901       GDP(r) * qgdp(r)
-    902           = sum(i,TRAD, VPM(i,r) * qp(i,r))
-    903           + REGINV(r) * qcgds(r)
-    904           + sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * qxs(i,r,s)))
-    905           - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * qxs(i,s,r)));
-    906    
-    907   ! exports !
-    908   Variable (all,i,TRAD)(all,r,REG)
-    909       qxw(i,r) # aggregate exports of i from region r, FOB weights #;
-    910   Equation E_qxw
-    911   # change in volume of exports of margin commodity m from r #
-    912   (all,i,TRAD)(all,r,REG)
-    913       VEXP(i,r) * qxw(i,r)
-    914           = sum(s, REG, VWLD(i,r,s) * qxs(i,r,s)) ;
+    871   ! Terms of trade !
+    872   Variable (orig_level=1.0)(all,r,REG)
+    873       psw(r) # index of prices received for tradeables produced in r #;
+    874   Equation E_psw
+    875   # estimate change in index of prices received for tradeables i produced in r #
+    876   (all,r,REG)
+    877       VEXPORTS(r) * psw(r)
+    878           = sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s)));
+    879    
+    880   Variable (orig_level=1.0)(all,s,REG)
+    881       pdw(s) # index of prices paid for tradeables used in region r #;
+    882   Equation E_pdw
+    883   # estimate change in index of prices paid for tradeable products used in r #
+    884   (all,s,REG)
+    885       VIMPORTS(s) * pdw(s)
+    886           = sum(i,TRAD, sum(r,REG, VWLD(i,r,s) * pcif(i,r,s)));
+    887    
+    888   Variable (orig_level=1.0)(all,r,REG)
+    889       tot(r) # terms of trade for region r: tot(r) = psw(r) - pdw(r) #;
+    890   Equation E_tot
+    891   # terms of trade equation computed as difference in psw and pdw (HT 66) #
+    892   (all,r,REG)
+    893       tot(r) = psw(r) - pdw(r);
+    894    
+    895   ! GDP !
+    896   Coefficient (all,r,REG)
+    897       GDP(r) # Gross Domestic Product in region r #;
+    898   Formula (all,r,REG)
+    899       GDP(r)
+    900           = sum(i,TRAD, VPM(i,r))
+    901           + sum(c,CGDS, VOM(c,r))
+    902           + sum(i,TRAD, sum(s,REG, VWLD(i,r,s)))
+    903           - sum(i,TRAD, sum(s,REG, VWLD(i,s,r)));
+    904    
+    905   Variable (orig_level=GDP)(all,r,REG)
+    906       qgdp(r) # GDP quantity index #;
+    907   Equation E_qgdp
+    908   # GDP quantity index #
+    909   (all,r,REG)
+    910       GDP(r) * qgdp(r)
+    911           = sum(i,TRAD, VPM(i,r) * qp(i,r))
+    912           + REGINV(r) * qcgds(r)
+    913           + sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * qxs(i,r,s)))
+    914           - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * qxs(i,s,r)));
     915    
-    916   Variable (all,r,REG)
-    917       qxwreg(r) # volume of merchandise exports, by region #;
-    918   Equation E_qxwreg
-    919   # computes % change in quantity index of exports, by region #
-    920   (all,r,REG)
-    921       VEXPORTS(r) * qxwreg(r)
-    922            = sum(i,TRAD, sum(s,REG, VWLD(i,r,s)) * qxw(i,r));
-    923    
-    924   ! imports !
-    925   Variable (all,i,TRAD)(all,s,REG)
-    926       qiw(i,s) # aggregate imports of i into region s, CIF weights #;
-    927   Equation E_qiw
-    928   # change in volume of imports of commodity i into s #
-    929   (all,i,TRAD)(all,s,REG)
-    930       VIMP(i,s) * qiw(i,s) = sum(r,REG, VWLD(i,r,s) * qxs(i,r,s));
-    931    
-    932   Variable (all,r,REG)
-    933       qiwreg(r) # volume of merchandise imports, by region #;
-    934   Equation E_qiwreg
-    935   # computes % change in quantity index of imports, by region #
-    936   (all,s,REG)
-    937       VIMPORTS(s) * qiwreg(s)
-    938         = sum(i,TRAD, sum(r,REG, VWLD(i,r,s)) * qiw(i,s));
-    939    
-    940   ! Trade balance !
-    941   Coefficient (all,r,REG)
-    942       TBAL(r) # trade balance for region r #;
-    943   Formula (all,r,REG)
-    944       TBAL(r) = VEXPORTS(r) - VIMPORTS(r);
-    945    
-    946   Coefficient (all,r,REG)
-    947       TBAL_ALT(r) # trade balance for region r #;
-    948   Formula (all,r,REG)
-    949       TBAL_ALT(r) = SAVE(r) + VDEP(r) - REGINV(r)  ;
-    950    
-    951   Variable (change)(all,r,REG)
-    952       DTBAL(r) # change in trade balance X - M, $ US million #;
-    953   Equation E_DTBAL
-    954   # computes change in trade balance (X - M), by region (HT 98) #
-    955   (all,r,REG)
-    956       DTBAL(r)
-    957           = (sum(s,REG, sum(i,TRAD, VWLD(i,r,s) /100
-    958                      * (qxs(i,r,s) + pcif(i,r,s))))
-    959           - sum(s,REG, sum(i,TRAD, VWLD(i,s,r) /100
-    960                      * (qxs(i,s,r) + pcif(i,s,r))))) ;
-    961    
-    962   Variable (change)(all,r,REG)
-    963       DTBALR(r) # change in ratio of trade balance to regional income #;
-    964   Equation E_DTBALR
-    965   # change in ratio of trade balance to regional income #
-    966   (all,r,REG)
-    967       100 * INCOME(r) * DTBALR(r) = 100 * DTBAL(r) - TBAL(r) * y(r);
-    968    
-    969   !<
-    970       -----------------------
-    971       B. Equivalent Variation
+    916   ! exports !
+    917   Variable (all,i,TRAD)(all,r,REG)
+    918       qxw(i,r) # aggregate exports of i from region r, FOB weights #;
+    919   Equation E_qxw
+    920   # change in volume of exports of margin commodity m from r #
+    921   (all,i,TRAD)(all,r,REG)
+    922       VEXP(i,r) * qxw(i,r)
+    923           = sum(s, REG, VWLD(i,r,s) * qxs(i,r,s)) ;
+    924    
+    925   Variable (all,r,REG)
+    926       qxwreg(r) # volume of merchandise exports, by region #;
+    927   Equation E_qxwreg
+    928   # computes % change in quantity index of exports, by region #
+    929   (all,r,REG)
+    930       VEXPORTS(r) * qxwreg(r)
+    931            = sum(i,TRAD, sum(s,REG, VWLD(i,r,s)) * qxw(i,r));
+    932    
+    933   ! imports !
+    934   Variable (all,i,TRAD)(all,s,REG)
+    935       qiw(i,s) # aggregate imports of i into region s, CIF weights #;
+    936   Equation E_qiw
+    937   # change in volume of imports of commodity i into s #
+    938   (all,i,TRAD)(all,s,REG)
+    939       VIMP(i,s) * qiw(i,s) = sum(r,REG, VWLD(i,r,s) * qxs(i,r,s));
+    940    
+    941   Variable (all,r,REG)
+    942       qiwreg(r) # volume of merchandise imports, by region #;
+    943   Equation E_qiwreg
+    944   # computes % change in quantity index of imports, by region #
+    945   (all,s,REG)
+    946       VIMPORTS(s) * qiwreg(s)
+    947         = sum(i,TRAD, sum(r,REG, VWLD(i,r,s)) * qiw(i,s));
+    948    
+    949   ! Trade balance !
+    950   Coefficient (all,r,REG)
+    951       TBAL(r) # trade balance for region r #;
+    952   Formula (all,r,REG)
+    953       TBAL(r) = VEXPORTS(r) - VIMPORTS(r);
+    954    
+    955   Coefficient (all,r,REG)
+    956       TBAL_ALT(r) # trade balance for region r #;
+    957   Formula (all,r,REG)
+    958       TBAL_ALT(r) = SAVE(r) + VDEP(r) - REGINV(r)  ;
+    959    
+    960   Variable (change)(all,r,REG)
+    961       DTBAL(r) # change in trade balance X - M, $ US million #;
+    962   Equation E_DTBAL
+    963   # computes change in trade balance (X - M), by region (HT 98) #
+    964   (all,r,REG)
+    965       DTBAL(r)
+    966           = (sum(s,REG, sum(i,TRAD, VWLD(i,r,s) /100
+    967                      * (qxs(i,r,s) + pcif(i,r,s))))
+    968           - sum(s,REG, sum(i,TRAD, VWLD(i,s,r) /100
+    969                      * (qxs(i,s,r) + pcif(i,s,r))))) ;
+    970    
+    971   !<
     972       -----------------------
-    973    
-    974   >!
+    973       B. Equivalent Variation
+    974       -----------------------
     975    
-    976   ! aggregate utility !
+    976   >!
     977    
-    978   Variable (all,r,REG)
-    979       p(r) # price index for disposition of income by regional household #;
+    978   ! aggregate utility !
+    979    
     980   Variable (all,r,REG)
-    981       u(r) # per capita utility from aggregate hhld expend. in region r #;
-    982    
-    983   Equation E_p
-    984       # price index for disposition of income by regional household #
-    985       (all,r,REG)
-    986       INCOME(r) * p(r)
-    987           = PRIVEXP(r) * ppriv(r)
-    988           + SAVE(r) * psave(r);
-    989    
-    990   Equation E_u
-    991   # regional household utility #
-    992   (all,r,REG)
-    993       u(r) = [y(r) - pop(r) - p(r)] ;
-    994    
-    995   Variable (all,r,REG)
-    996       yev(r) # regional household income in region r, for EV calc. #;
-    997   Equation E_yev
-    998   # equivalent income #
-    999   (all,r,REG)
-   1000       u(r) = [yev(r) - pop(r)];
-   1001    
-   1002   Coefficient (all,r,REG)
-   1003       INCOMEEV(r) # regional income, for EV calc. #;
-   1004   Formula (initial) (all,r,REG)
-   1005       INCOMEEV(r) = INCOME(r);
-   1006   Update (all,r,REG)
-   1007       INCOMEEV(r) = yev(r);
-   1008    
-   1009   Variable (change)(all,r,REG)
-   1010       EV(r) # equivalent variation, $ US million #;
-   1011   Equation E_EV
-   1012   # regional EV (HT 67) #
-   1013   (all,r,REG)
-   1014       EV(r) = [INCOMEEV(r) / 100] * yev(r);
-   1015    
-   1016   Variable (change)
-   1017       WEV # equivalent variation for the world #;
-   1018   Equation E_WEV
-   1019   # EV for the world (HT 68) #
-   1020       WEV = sum(r,REG, EV(r));
-   1021    
-   1022   !<
-   1023       ------------------------
-   1024       C. Welfare Decomposition
+    981       p(r) # price index for disposition of income by regional household #;
+    982   Variable (all,r,REG)
+    983       u(r) # per capita utility from aggregate hhld expend. in region r #;
+    984    
+    985   Equation E_p
+    986       # price index for disposition of income by regional household #
+    987       (all,r,REG)
+    988       INCOME(r) * p(r)
+    989           = PRIVEXP(r) * ppriv(r)
+    990           + SAVE(r) * psave(r);
+    991    
+    992   Equation E_u
+    993   # regional household utility #
+    994   (all,r,REG)
+    995       u(r) = [y(r) - pop(r) - p(r)] ;
+    996    
+    997   Variable (all,r,REG)
+    998       yev(r) # regional household income in region r, for EV calc. #;
+    999   Equation E_yev
+   1000   # equivalent income #
+   1001   (all,r,REG)
+   1002       u(r) = [yev(r) - pop(r)];
+   1003    
+   1004   Coefficient (all,r,REG)
+   1005       INCOMEEV(r) # regional income, for EV calc. #;
+   1006   Formula (initial) (all,r,REG)
+   1007       INCOMEEV(r) = INCOME(r);
+   1008   Update (all,r,REG)
+   1009       INCOMEEV(r) = yev(r);
+   1010    
+   1011   Variable (change)(all,r,REG)
+   1012       EV(r) # equivalent variation, $ US million #;
+   1013   Equation E_EV
+   1014   # regional EV (HT 67) #
+   1015   (all,r,REG)
+   1016       EV(r) = [INCOMEEV(r) / 100] * yev(r);
+   1017    
+   1018   Variable (change)
+   1019       WEV # equivalent variation for the world #;
+   1020   Equation E_WEV
+   1021   # EV for the world (HT 68) #
+   1022       WEV = sum(r,REG, EV(r));
+   1023    
+   1024   !<
    1025       ------------------------
-   1026       See GTAP Technical Paper No. 5 for derivation and interpretation.
-   1027   >!
-   1028    
-   1029   Variable (linear,change)(all,r,REG)
-   1030       EV_ALT(r) # regional EV computed in alternative way #;
-   1031   Equation E_EV_ALT
-   1032   # decomposition of Equivalent Variation #
-   1033   (all,r,REG)
-   1034       EV_ALT(r)
-   1035           = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1036               * [sum(i,TRAD, sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))
-   1037               + sum(e,ENDW, VOM(e,r) * [qo(e,r) - pop(r)])
-   1038               - VDEP(r) * [kb(r) - pop(r)]
-   1039               + sum(i,TRAD, sum(s,REG, VIMS(i,s,r) * ams(i,s,r)))
-   1040               + sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s)))
-   1041               + NETINV(r) * pcgds(r)
-   1042               - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * pcif(i,s,r)))
-   1043               - SAVE(r) * psave(r)]
-   1044           + 0.01 * INCOMEEV(r) * pop(r);
-   1045    
-   1046   Variable (linear,change)
-   1047       WEV_ALT # expression for WEV computed in alternative way #;
-   1048   Equation E_WEV_ALT
-   1049   # Equivalent Variation for the world #
-   1050       WEV_ALT = sum(r,REG, EV_ALT(r));
-   1051    
-   1052   Variable (linear,change) (all,r,REG)
-   1053       CNTpopr(r) # contribution to EV in region r of change in population #;
-   1054   Equation E_CNTpopr
-   1055   (all,r,REG)
-   1056       CNTpopr(r) = 0.01 * INCOMEEV(r) * pop(r);
-   1057    
-   1058   Variable (linear,change) (all,r,REG)
-   1059       CNTalleffr(r) # total contribution to regional EV of allocative effects #;
-   1060   Equation E_CNTalleffr
-   1061   (all,r,REG)
-   1062       CNTalleffr(r)
-   1063           = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1064           * [sum(i,TRAD, sum(s,REG,
-   1065                   MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))];
-   1066    
-   1067   Variable (linear,change) (all,i,TRAD)(all,r,REG)
-   1068       CNTalleffir(i,r)
-   1069       # total contribution to regional EV of allocative effects #;
-   1070   Equation E_CNTalleffir_T
-   1071   (all,i,TRAD)(all,r,REG)
-   1072       CNTalleffir(i,r)
-   1073           = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1074           * [sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)])];
-   1075    
-   1076   Variable (linear,change) (all,i,TRAD)(all,r,REG)(all,s,REG)
-   1077       CNTqimisr(i,r,s)
-   1078       # cont. to EV of changes in imports of i from SRCE s to DEST r #;
-   1079   Equation E_CNTqimisr
-   1080   (all,i,TRAD)(all,r,REG)(all,s,REG)
-   1081       CNTqimisr(i,r,s)
-   1082           = [0.01 * INCOMEEV(s) / INCOME(s)] * MTAX(i,r,s) * [qxs(i,r,s) - pop(s)];
-   1083    
-   1084   Variable (orig_level=1.0)
-   1085       pxwwld # price index of world trade #;
-   1086   Equation E_pxwwld
-   1087   # computes % change in price index of global exports (HT 87) #
-   1088       sum(r, REG, VEXPORTS(r)) * pxwwld
-   1089       = sum(i,TRAD, sum(r,REG, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s))));
-   1090    
-   1091   Variable (linear,change) (all,r,REG)
-   1092       CNTtotr(r)
-   1093       # contribution to regional EV of changes in its terms of trade #;
-   1094   Equation E_CNTtotr
-   1095   (all,r,REG)
-   1096       CNTtotr(r)
-   1097           = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1098           * [sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * [pcif(i,r,s) - pxwwld]))
-   1099           - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * [pcif(i,s,r) - pxwwld]))];
-   1100    
-   1101   Variable (linear,change) (all,r,REG)
-   1102       CNTcgdsr(r) # contribution to regional EV of changes in the price of cgds #;
-   1103   Equation E_CNTcgdsr
-   1104   (all,r,REG)
-   1105       CNTcgdsr(r)
-   1106           = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1107           * [NETINV(r) * [pcgds(r) - pxwwld] - SAVE(r) * [psave(r) - pxwwld]];
-   1108    
-   1109   Variable (linear,change) (all,r,REG)
-   1110       CNTendwr(r) # contribution to regional EV of changes in all ENDW #;
-   1111   Equation E_CNTendwr
-   1112   (all,r,REG)
-   1113       CNTendwr(r)
-   1114           = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1115           * [sum(e,ENDW, VOM(e,r) * [qo(e,r) - pop(r)])
-   1116               - VDEP(r) * [kb(r) - pop(r)]];
-   1117    
-   1118   Variable (linear,change) (all,e,ENDW)(all,r,REG)
-   1119       CNTendwir(e,r) # contribution to regional EV of changes in ENDW i #;
-   1120   Equation E_CNTendwir
-   1121   (all,e,ENDW)(all,r,REG)
-   1122       CNTendwir(e,r) = [0.01 * INCOMEEV(r) / INCOME(r)]
-   1123                      * [VOM(e,r) * [qo(e,r) - pop(r)]];
-   1124    
-   1125   Variable (linear,change) (all,s,REG)
-   1126       CNTtechr(s) # contribution to regional EV of all technical change #;
-   1127   Equation E_CNTtechr
-   1128   (all,s,REG)
-   1129       CNTtechr(s)
-   1130           = [0.01 * INCOMEEV(s) / INCOME(s)]
-   1131           * [sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)))];
-   1132    
-   1133   Variable (linear,change)(all,s,REG)
-   1134       CNTtech_amsr(s) # cont. to EV of bilateral import-augmenting tech change #;
-   1135   Equation E_CNTtech_amsr
-   1136   (all,s,REG)
-   1137       CNTtech_amsr(s)
-   1138           = [0.01 * INCOMEEV(s) / INCOME(s)]
-   1139           * sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)));
-   1140    
-   1141   Variable (linear,change) (all,i,TRAD)(all,r,REG)(all,s,REG)
-   1142       CNTtech_amsirs(i,r,s)
-   1143    # cont. to EV of bilateral import augmenting tech change for TRAD i #;
-   1144   Equation E_CNTtech_amsirs
-   1145   (all,i,TRAD)(all,r,REG)(all,s,REG)
-   1146       CNTtech_amsirs(i,r,s) = [0.01 * INCOMEEV(s) / INCOME(s)]
-   1147                             * VIMS(i,r,s) * ams(i,r,s);
-   1148    
-   1149   !<
-   1150       ====================
-   1151       END OF MTM.TAB FILE
+   1026       C. Welfare Decomposition
+   1027       ------------------------
+   1028       See GTAP Technical Paper No. 5 for derivation and interpretation.
+   1029   >!
+   1030    
+   1031   Variable (linear,change)(all,r,REG)
+   1032       EV_ALT(r) # regional EV computed in alternative way #;
+   1033   Equation E_EV_ALT
+   1034   # decomposition of Equivalent Variation #
+   1035   (all,r,REG)
+   1036       EV_ALT(r)
+   1037           = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1038               * [sum(i,TRAD, sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))
+   1039               + sum(e,ENDW, VOM(e,r) * [qo(e,r) - pop(r)])
+   1040               - VDEP(r) * [kb(r) - pop(r)]
+   1041               + sum(i,TRAD, sum(s,REG, VIMS(i,s,r) * ams(i,s,r)))
+   1042               + sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s)))
+   1043               + NETINV(r) * pcgds(r)
+   1044               - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * pcif(i,s,r)))
+   1045               - SAVE(r) * psave(r)]
+   1046           + 0.01 * INCOMEEV(r) * pop(r);
+   1047    
+   1048   Variable (linear,change)
+   1049       WEV_ALT # expression for WEV computed in alternative way #;
+   1050   Equation E_WEV_ALT
+   1051   # Equivalent Variation for the world #
+   1052       WEV_ALT = sum(r,REG, EV_ALT(r));
+   1053    
+   1054   Variable (linear,change) (all,r,REG)
+   1055       CNTpopr(r) # contribution to EV in region r of change in population #;
+   1056   Equation E_CNTpopr
+   1057   (all,r,REG)
+   1058       CNTpopr(r) = 0.01 * INCOMEEV(r) * pop(r);
+   1059    
+   1060   Variable (linear,change) (all,r,REG)
+   1061       CNTalleffr(r) # total contribution to regional EV of allocative effects #;
+   1062   Equation E_CNTalleffr
+   1063   (all,r,REG)
+   1064       CNTalleffr(r)
+   1065           = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1066           * [sum(i,TRAD, sum(s,REG,
+   1067                   MTAX(i,s,r) * [qxs(i,s,r) - pop(r)]))];
+   1068    
+   1069   Variable (linear,change) (all,i,TRAD)(all,r,REG)
+   1070       CNTalleffir(i,r)
+   1071       # total contribution to regional EV of allocative effects #;
+   1072   Equation E_CNTalleffir_T
+   1073   (all,i,TRAD)(all,r,REG)
+   1074       CNTalleffir(i,r)
+   1075           = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1076           * [sum(s,REG, MTAX(i,s,r) * [qxs(i,s,r) - pop(r)])];
+   1077    
+   1078   Variable (linear,change) (all,i,TRAD)(all,r,REG)(all,s,REG)
+   1079       CNTqimisr(i,r,s)
+   1080       # cont. to EV of changes in imports of i from SRCE s to DEST r #;
+   1081   Equation E_CNTqimisr
+   1082   (all,i,TRAD)(all,r,REG)(all,s,REG)
+   1083       CNTqimisr(i,r,s)
+   1084           = [0.01 * INCOMEEV(s) / INCOME(s)] * MTAX(i,r,s) * [qxs(i,r,s) - pop(s)];
+   1085    
+   1086   Variable (orig_level=1.0)
+   1087       pxwwld # price index of world trade #;
+   1088   Equation E_pxwwld
+   1089   # computes % change in price index of global exports (HT 87) #
+   1090       sum(r, REG, VEXPORTS(r)) * pxwwld
+   1091       = sum(i,TRAD, sum(r,REG, sum(s,REG, VWLD(i,r,s) * pcif(i,r,s))));
+   1092    
+   1093   Variable (linear,change) (all,r,REG)
+   1094       CNTtotr(r)
+   1095       # contribution to regional EV of changes in its terms of trade #;
+   1096   Equation E_CNTtotr
+   1097   (all,r,REG)
+   1098       CNTtotr(r)
+   1099           = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1100           * [sum(i,TRAD, sum(s,REG, VWLD(i,r,s) * [pcif(i,r,s) - pxwwld]))
+   1101           - sum(i,TRAD, sum(s,REG, VWLD(i,s,r) * [pcif(i,s,r) - pxwwld]))];
+   1102    
+   1103   Variable (linear,change) (all,r,REG)
+   1104       CNTcgdsr(r) # contribution to regional EV of changes in the price of cgds #;
+   1105   Equation E_CNTcgdsr
+   1106   (all,r,REG)
+   1107       CNTcgdsr(r)
+   1108           = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1109           * [NETINV(r) * [pcgds(r) - pxwwld] - SAVE(r) * [psave(r) - pxwwld]];
+   1110    
+   1111   Variable (linear,change) (all,r,REG)
+   1112       CNTendwr(r) # contribution to regional EV of changes in all ENDW #;
+   1113   Equation E_CNTendwr
+   1114   (all,r,REG)
+   1115       CNTendwr(r)
+   1116           = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1117           * [sum(e,ENDW, VOM(e,r) * [qo(e,r) - pop(r)])
+   1118               - VDEP(r) * [kb(r) - pop(r)]];
+   1119    
+   1120   Variable (linear,change) (all,e,ENDW)(all,r,REG)
+   1121       CNTendwir(e,r) # contribution to regional EV of changes in ENDW i #;
+   1122   Equation E_CNTendwir
+   1123   (all,e,ENDW)(all,r,REG)
+   1124       CNTendwir(e,r) = [0.01 * INCOMEEV(r) / INCOME(r)]
+   1125                      * [VOM(e,r) * [qo(e,r) - pop(r)]];
+   1126    
+   1127   Variable (linear,change) (all,s,REG)
+   1128       CNTtechr(s) # contribution to regional EV of all technical change #;
+   1129   Equation E_CNTtechr
+   1130   (all,s,REG)
+   1131       CNTtechr(s)
+   1132           = [0.01 * INCOMEEV(s) / INCOME(s)]
+   1133           * [sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)))];
+   1134    
+   1135   Variable (linear,change)(all,s,REG)
+   1136       CNTtech_amsr(s) # cont. to EV of bilateral import-augmenting tech change #;
+   1137   Equation E_CNTtech_amsr
+   1138   (all,s,REG)
+   1139       CNTtech_amsr(s)
+   1140           = [0.01 * INCOMEEV(s) / INCOME(s)]
+   1141           * sum(i,TRAD, sum(r,REG, VIMS(i,r,s) * ams(i,r,s)));
+   1142    
+   1143   Variable (linear,change) (all,i,TRAD)(all,r,REG)(all,s,REG)
+   1144       CNTtech_amsirs(i,r,s)
+   1145    # cont. to EV of bilateral import augmenting tech change for TRAD i #;
+   1146   Equation E_CNTtech_amsirs
+   1147   (all,i,TRAD)(all,r,REG)(all,s,REG)
+   1148       CNTtech_amsirs(i,r,s) = [0.01 * INCOMEEV(s) / INCOME(s)]
+   1149                             * VIMS(i,r,s) * ams(i,r,s);
+   1150    
+   1151   !<
    1152       ====================
-   1153   >!
-   1154    
-   1155   !<
-   1156       Add-on modules:
-   1157           A.  Alternative investment method
-   1158           B.  Long run closure
-   1159   >!
-   1160   !<
-   1161       ---------------------------------
-   1162       A.  Alternative investment method
-   1163       ---------------------------------
-   1164    
-   1165       Investment responds to current rates of return, causing future expected
-   1166       rates of return to equalize across regions.
+   1153       END OF MTM.TAB FILE
+   1154       ====================
+   1155   >!
+   1156    
+   1157   !<
+   1158       Add-on modules:
+   1159           A.  Alternative investment method
+   1160           B.  Trade balance closure
+   1161           C.  Long run closure
+   1162   >!
+   1163   !<
+   1164       ---------------------------------
+   1165       A.  Alternative investment method
+   1166       ---------------------------------
    1167    
-   1168   >!
-   1169    
-   1170   ! Current rate of return depends on rental and price of capital goods!
-   1171   Variable (all,r,REG)
-   1172       rental(r) # rental rate on capital = pm("capital",r) #;
-   1173   Variable (all,r,REG)
-   1174       rorc(r) # current net rate of return on capital stock in r #;
-   1175    
-   1176   Equation E_rental
-   1177   # eq'n defines a variable for capital rental rate #
-   1178   (all,r,REG)
-   1179       rental(r) = sum(k,ENDWC, [VOM(k,r) / sum(kk,ENDWC, VOM(kk,r))] * pm(k,r));
-   1180    
-   1181   Coefficient (all,r,REG)
-   1182       GRNETRATIO(r) # ratio of GROSS/NET rates of return on capital in r #;
-   1183   Formula (all,r,REG)
-   1184       GRNETRATIO(r)
-   1185           = sum(k,ENDWC, VOM(k,r))
-   1186           / [sum(k,ENDWC, VOM(k,r)) - VDEP(r)];
-   1187    
-   1188   Equation RORCURRENT
-   1189   # current rate of return on capital in region r (HT 57) #
-   1190   (all,r,REG)
-   1191       rorc(r) = GRNETRATIO(r) * [rental(r) - pcgds(r)];
-   1192    
-   1193   ! Equations that determine investment and how it responds to rates of return. !
-   1194   Variable (all,r,REG)
-   1195       ke(r) # end-of-period capital stock in r #;
-   1196   Equation E_ke
-   1197   # End cap. stock equals begin. cap. stock plus net invest. (gross less deprec.) #
-   1198   (all,r,REG)
-   1199       [VKB(r) + NETINV(r)] * ke(r) = REGINV(r) * qcgds(r)
-   1200                                    + [VKB(r) - VDEP(r)] * kb(r) ;
-   1201    
-   1202   Variable (all,r,REG)
-   1203       rore(r) # expected net rate of return on capital stock in r #;
-   1204   Variable
-   1205       rorg # global net rate of return on capital stock #;
-   1206   Variable (all,r,REG)
-   1207       cgdslack(r) # Exogenous if want ROR method #;
-   1208    
-   1209   Coefficient (parameter)(all,r,REG)
-   1210       RORFLEX(r)
-   1211       # flexibility of expected net ROR on capital stock in r wrt investment #;
-   1212   Read
-   1213       RORFLEX from file GTAPPARM header "RFLX";
-   1214   !<
-   1215       RORFLEX is the flexibility of the expected net rate of return on the
-   1216       capital stock, in region r, with respect to investment.  If a region's
-   1217       capital stock increases by 1%, then it is expected that the net rate of
-   1218       return on capital will decline by RORFLEX %.  A larger absolute value for
-   1219       this parameter will reduce the tendency of international investment flows
-   1220       to respond to changes in expected rates of return.
-   1221   >!
-   1222    
-   1223   Equation E_rore
-   1224   # expected rate of return depends on the current return and investment (HT 58) #
-   1225   (all,r,REG)
-   1226       rore(r) = rorc(r) - RORFLEX(r) * [ke(r) - kb(r)];
-   1227    
-   1228   Equation E_qcgds_alt
-   1229   # expected rates equalize (in % changes)  #
-   1230   (all,r,REG)
-   1231       rore(r) = rorg + cgdslack(r) ;
-   1232    
-   1233   !<
-   1234       ---------------------------------
-   1235       B.  Long run closure
-   1236       ---------------------------------
-   1237   >!
-   1238    
-   1239   Variable (all,k,ENDWC)(all,r,REG)
-   1240       expand(k,r) # change in investment levels relative to endowment stock #;
-   1241   ! Used to implement a long run closure !
-   1242   Equation E_expand
-   1243   # change in investment levels relative to endowment stock #
-   1244   (all,k,ENDWC)(all,r,REG)
-   1245       expand(k,r) = qcgds(r) - qo(k,r);
+   1168       Investment responds to current rates of return, causing future expected
+   1169       rates of return to equalize across regions.
+   1170    
+   1171   >!
+   1172    
+   1173   ! Current rate of return depends on rental and price of capital goods!
+   1174   Variable (all,r,REG)
+   1175       rental(r) # rental rate on capital = pm("capital",r) #;
+   1176   Variable (all,r,REG)
+   1177       rorc(r) # current net rate of return on capital stock in r #;
+   1178    
+   1179   Equation E_rental
+   1180   # eq'n defines a variable for capital rental rate #
+   1181   (all,r,REG)
+   1182       rental(r) = sum(k,ENDWC, [VOM(k,r) / sum(kk,ENDWC, VOM(kk,r))] * pm(k,r));
+   1183    
+   1184   Coefficient (all,r,REG)
+   1185       GRNETRATIO(r) # ratio of GROSS/NET rates of return on capital in r #;
+   1186   Formula (all,r,REG)
+   1187       GRNETRATIO(r) = sum(k,ENDWC, VOM(k,r))
+   1188           / [sum(k,ENDWC, VOM(k,r)) - VDEP(r)];
+   1189    
+   1190   Equation RORCURRENT
+   1191   # current rate of return on capital in region r (HT 57) #
+   1192   (all,r,REG)
+   1193       rorc(r) = GRNETRATIO(r) * [rental(r) - pcgds(r)];
+   1194    
+   1195   ! Equations that determine investment and how it responds to rates of return. !
+   1196   Variable (all,r,REG)
+   1197       ke(r) # end-of-period capital stock in r #;
+   1198   Equation E_ke
+   1199   # End cap. stock equals begin. cap. stock plus net invest. (gross less deprec.) #
+   1200   (all,r,REG)
+   1201       [VKB(r) + NETINV(r)] * ke(r) = REGINV(r) * qcgds(r)
+   1202                                    + [VKB(r) - VDEP(r)] * kb(r) ;
+   1203    
+   1204   Variable (all,r,REG)
+   1205       rore(r) # expected net rate of return on capital stock in r #;
+   1206   Variable
+   1207       rorg # global net rate of return on capital stock #;
+   1208   Variable (all,r,REG)
+   1209       rorslack(r) # Exogenous if want ROR method #;
+   1210   Variable
+   1211       globrorslack #slack variable on rorg - must be endogenous if want ROR method #;
+   1212    
+   1213   Coefficient (parameter)(all,r,REG)
+   1214       RORFLEX(r)
+   1215       # flexibility of expected net ROR on capital stock in r wrt investment #;
+   1216   Read
+   1217       RORFLEX from file GTAPPARM header "RFLX";
+   1218   !<
+   1219       RORFLEX is the flexibility of the expected net rate of return on the
+   1220       capital stock, in region r, with respect to investment.  If a region's
+   1221       capital stock increases by 1%, then it is expected that the net rate of
+   1222       return on capital will decline by RORFLEX %.  A larger absolute value for
+   1223       this parameter will reduce the tendency of international investment flows
+   1224       to respond to changes in expected rates of return.
+   1225   >!
+   1226    
+   1227   Equation E_rorslack
+   1228   # expected rate of return depends on the current return and investment (HT 58) #
+   1229   (all,r,REG)
+   1230       rore(r) = rorc(r) - RORFLEX(r) * [ke(r) - kb(r)]  ;
+   1231    
+   1232   Equation E_rore
+   1233   # expected rate of return depends on the current return and investment (HT 58) #
+   1234   (all,r,REG)
+   1235       rore(r) = rorg + rorslack(r) ;
+   1236    
+   1237   Equation E_rorg
+   1238   # expected rates equalize (in % changes)  #
+   1239       rorg = sum(r,REG, [NETINV(r) / GLOBINV] * rore(r)) + globrorslack ;
+   1240    
+   1241   !<
+   1242       ---------------------------------
+   1243       B.  Long run closure
+   1244       ---------------------------------
+   1245   >!
    1246    
+   1247   Variable (all,k,ENDWC)(all,r,REG)
+   1248       expand(k,r) # change in investment levels relative to endowment stock #;
+   1249   ! Used to implement a long run closure !
+   1250   Equation E_expand
+   1251   # change in investment levels relative to endowment stock #
+   1252   (all,k,ENDWC)(all,r,REG)
+   1253       expand(k,r) = qcgds(r) - qo(k,r);
+   1254    
+   1255   !<
+   1256       --------------------------
+   1257       C.  Trade Balance closure
+   1258       --------------------------
+   1259   >!
+   1260    
+   1261   ! Special set for fixing trade balance !
+   1262   Set ONE # Last region # = (all,r,REG: $POS(r) = maxs(rr, REG, $POS(rr)));
+   1263   Set REGBUTONE # all regions except Last region # = REG - ONE ;
+   1264    
+   1265   Variable (change)(all,r,REG)
+   1266       DTBALR(r) # change in ratio of trade balance to regional income #;
+   1267   Equation E_DTBALR
+   1268   # change in ratio of trade balance to regional income #
+   1269   (all,r,REG)
+   1270       100 * INCOME(r) * DTBALR(r) = 100 * DTBAL(r) - TBAL(r) * y(r);
+   1271    
 
 
 MESSAGE(S) ABOUT APPARENTLY REDUNDANT STATEMENTS
 ------------------------------------------------
 
- FORMULA for 'VIM_ALT' starting at line 303.
+ FORMULA for 'VIM_ALT' starting at line 304.
 
  %%WARNING.  This formula appears to be redundant because
     the coefficient 'VIM_ALT' affected by it occurs in no equation
@@ -1331,7 +1356,7 @@ MESSAGE(S) ABOUT APPARENTLY REDUNDANT STATEMENTS
     subsequent formula, nor in any subsequent DISPLAY,
     ZERODIVIDE, WRITE or SET statement.
 
- FORMULA for 'VOM_ALT' starting at line 344.
+ FORMULA for 'VOM_ALT' starting at line 345.
 
  %%WARNING.  This formula appears to be redundant because
     the coefficient 'VOM_ALT' affected by it occurs in no equation
@@ -1339,7 +1364,7 @@ MESSAGE(S) ABOUT APPARENTLY REDUNDANT STATEMENTS
     subsequent formula, nor in any subsequent DISPLAY,
     ZERODIVIDE, WRITE or SET statement.
 
- FORMULA for 'INCOME_ALT' starting at line 515.
+ FORMULA for 'INCOME_ALT' starting at line 516.
 
  %%WARNING.  This formula appears to be redundant because
     the coefficient 'INCOME_ALT' affected by it occurs in no equation
@@ -1347,7 +1372,7 @@ MESSAGE(S) ABOUT APPARENTLY REDUNDANT STATEMENTS
     subsequent formula, nor in any subsequent DISPLAY,
     ZERODIVIDE, WRITE or SET statement.
 
- FORMULA for 'GLOBINV_ALT' starting at line 813.
+ FORMULA for 'GLOBINV_ALT' starting at line 815.
 
  %%WARNING.  This formula appears to be redundant because
     the coefficient 'GLOBINV_ALT' affected by it occurs in no equation
@@ -1355,7 +1380,7 @@ MESSAGE(S) ABOUT APPARENTLY REDUNDANT STATEMENTS
     subsequent formula, nor in any subsequent DISPLAY,
     ZERODIVIDE, WRITE or SET statement.
 
- FORMULA for 'TBAL_ALT' starting at line 948.
+ FORMULA for 'TBAL_ALT' starting at line 957.
 
  %%WARNING.  This formula appears to be redundant because
     the coefficient 'TBAL_ALT' affected by it occurs in no equation
@@ -1398,248 +1423,253 @@ COEFFICIENT INITIALIZATION SUMMARY
     18       107     no       no      SUBSET 8 'ENDW' of 'NSAV'               
     19       109     no       no      SUBSET 9 'PRODN' of 'NSAV'              
     20       111     no       no      SET 'ENDWC'                             
-    21       113     no       no      SUBSET 10 'ENDWC' of 'ENDW'             
-    22       113     no       no      SUBSET 11 'ENDWC' of 'DEMD'             
-    23       113     no       no      SUBSET 12 'ENDWC' of 'NSAV'             
-    24       185     no       no      VARIABLE 'pm'                           
-    25       187     no       no      VARIABLE 'qpd'                          
-    26       190     no       no      COEFFICIENT 'VDPM'                      
-    27       192     no       no      UPDATE of 'VDPM'                        
-    28       194     no       no      READ into 'VDPM'                        
-    29       198     no       no      VARIABLE 'pim'                          
-    30       200     no       no      VARIABLE 'qpm'                          
-    31       203     no       no      COEFFICIENT 'VIPM'                      
-    32       205     no       no      UPDATE of 'VIPM'                        
-    33       207     no       no      READ into 'VIPM'                        
-    34       216     no       no      VARIABLE 'qfe'                          
-    35       219     no       no      COEFFICIENT 'EVFM'                      
-    36       221     no       no      UPDATE of 'EVFM'                        
-    37       223     no       no      READ into 'EVFM'                        
-    38       228     no       no      VARIABLE 'qfd'                          
-    39       231     no       no      COEFFICIENT 'VDFM'                      
-    40       233     no       no      UPDATE of 'VDFM'                        
-    41       235     no       no      READ into 'VDFM'                        
-    42       239     no       no      VARIABLE 'qfm'                          
-    43       242     no       no      COEFFICIENT 'VIFM'                      
-    44       244     no       no      UPDATE of 'VIFM'                        
-    45       246     no       no      READ into 'VIFM'                        
-    46       249     no       no      COEFFICIENT 'VFM'                       
-    47       251     no       no      Formula for 'VFM'                       
-    48       260     no       no      VARIABLE 'tms'                          
-    49       262     no       no      VARIABLE 'ams'                          
-    50       266     no       no      VARIABLE 'pms'                          
-    51       268     no       no      VARIABLE 'qxs'                          
-    52       271     no       no      COEFFICIENT 'VIMS'                      
-    53       273     no       no      UPDATE of 'VIMS'                        
-    54       275     no       no      READ into 'VIMS'                        
-    55       278     no       no      VARIABLE 'pcif'                         
-    56       283     no       no      COEFFICIENT 'VWLD'                      
-    57       287     no       no      UPDATE of 'VWLD'                        
-    58       289     no       no      READ into 'VWLD'                        
-    59       292     no       no      COEFFICIENT 'VIM'                       
-    60       294     no       no      Formula for 'VIM'                       
-    61       301     no       no      COEFFICIENT 'VIM_ALT'                   
-    62       303     no       no      Formula for 'VIM_ALT'                   
-    63       306     no       no      COEFFICIENT 'VIMP'                      
-    64       308     no       no      Formula for 'VIMP'                      
-    65       311     no       no      COEFFICIENT 'VIMPORTS'                  
-    66       313     no       no      Formula for 'VIMPORTS'                  
-    67       316     no       no      COEFFICIENT 'VEXP'                      
-    68       318     no       no      Formula for 'VEXP'                      
-    69       321     no       no      COEFFICIENT 'VEXPORTS'                  
-    70       323     no       no      Formula for 'VEXPORTS'                  
-    71       331     no       no      VARIABLE 'qo'                           
-    72       334     no       no      COEFFICIENT 'VOM'                       
-    73       336     no       no      Formula for 'VOM'                       
-    74       338     no       no      Formula for 'VOM'                       
-    75       342     no       no      COEFFICIENT 'VOM_ALT'                   
-    76       344     no       no      Formula for 'VOM_ALT'                   
-    77       352     no       no      VARIABLE 'psave'                        
-    78       354     no       no      VARIABLE 'qsave'                        
-    79       357     no       no      COEFFICIENT 'SAVE'                      
-    80       359     no       no      UPDATE of 'SAVE'                        
-    81       361     no       no      READ into 'SAVE'                        
-    82       370     no       no      VARIABLE 'pcgds'                        
-    83       372     no       no      VARIABLE 'qcgds'                        
-    84       375     no       no      COEFFICIENT 'REGINV'                    
-    85       377     no       no      Formula for 'REGINV'                    
-    86       380     no       no      EQUATION 'E_qoCGDS'                     
-    87       386     no       no      EQUATION 'E_pcgds'                      
-    88       392     no       no      VARIABLE 'kb'                           
-    89       395     no       no      COEFFICIENT 'VDEP'                      
-    90       397     no       no      UPDATE of 'VDEP'                        
-    91       399     no       no      READ into 'VDEP'                        
-    92       402     no       no      COEFFICIENT 'NETINV'                    
-    93       404     no       no      Formula for 'NETINV'                    
-    94       407     no       no      COEFFICIENT 'VKB'                       
-    95       409     no       no      READ into 'VKB'                         
-    96       410     no       no      UPDATE of 'VKB'                         
-    97       413     no       no      EQUATION 'E_kb'                         
-    98       423     no       no      VARIABLE 'pop'                          
-    99       426     no       no      COEFFICIENT 'POPN'                      
-   100       428     no       no      READ into 'POPN'                        
-   101       429     no       no      UPDATE of 'POPN'                        
-   102       437     no       no      COEFFICIENT 'ESUBD'                     
-   103       440     no       no      READ into 'ESUBD'                       
-   104       443     no       no      COEFFICIENT 'ESUBM'                     
-   105       446     no       no      READ into 'ESUBM'                       
-   106       450     no       no      COEFFICIENT 'ESUBVA'                    
-   107       453     no       no      READ into 'ESUBVA'                      
-   108       486     no       no      VARIABLE 'y'                            
-   109       490     no       no      COEFFICIENT 'VPM'                       
-   110       492     no       no      Formula for 'VPM'                       
-   111       495     no       no      COEFFICIENT 'PRIVEXP'                   
-   112       497     no       no      Formula for 'PRIVEXP'                   
-   113       500     no       no      COEFFICIENT 'INCOME'                    
-   114       502     no       no      Formula for 'INCOME'                    
-   115       506     no       no      COEFFICIENT 'MTAX'                      
-   116       508     no       no      Formula for 'MTAX'                      
-   117       513     no       no      COEFFICIENT 'INCOME_ALT'                
-   118       515     no       no      Formula for 'INCOME_ALT'                
-   119       519     no       no      EQUATION 'E_y'                          
-   120       533     no       no      VARIABLE 'yp'                           
-   121       536     no       no      EQUATION 'E_yp'                         
-   122       541     no       no      EQUATION 'E_qsave'                      
-   123       552     no       no      VARIABLE 'qpriv'                        
-   124       554     no       no      VARIABLE 'ppriv'                        
-   125       556     no       no      VARIABLE 'pp'                           
-   126       558     no       no      VARIABLE 'up'                           
-   127       560     no       no      VARIABLE 'qp'                           
-   128       563     no       no      EQUATION 'E_pp'                         
-   129       568     no       no      EQUATION 'E_ppriv'                      
-   130       572     no       no      EQUATION 'E_qpriv'                      
-   131       577     no       no      EQUATION 'E_up'                         
-   132       582     no       no      EQUATION 'E_qp'                         
-   133       588     no       no      EQUATION 'E_qpd'                        
-   134       593     no       no      EQUATION 'E_qpm'                        
-   135       629     no       no      VARIABLE 'pf'                           
-   136       631     no       no      VARIABLE 'qf'                           
-   137       634     no       no      EQUATION 'E_pf'                         
-   138       639     no       no      EQUATION 'E_qf'                         
-   139       646     no       no      EQUATION 'E_qfd'                        
-   140       651     no       no      EQUATION 'E_qfm'                        
-   141       657     no       no      VARIABLE 'pva'                          
-   142       659     no       no      VARIABLE 'qva'                          
-   143       662     no       no      COEFFICIENT 'VVA'                       
-   144       664     no       no      Formula for 'VVA'                       
-   145       667     no       no      EQUATION 'E_pva'                        
-   146       672     no       no      EQUATION 'E_qva'                        
-   147       678     no       no      EQUATION 'E_qfe'                        
-   148       686     no       no      EQUATION 'E_pm'                         
-   149       701     no       no      EQUATION 'E_pcif'                       
-   150       708     no       no      EQUATION 'E_pms'                        
-   151       714     no       no      VARIABLE 'qim'                          
-   152       717     no       no      EQUATION 'E_pim'                        
-   153       724     no       no      EQUATION 'E_qim'                        
-   154       732     no       no      EQUATION 'E_qxs'                        
-   155       746     no       no      EQUATION 'E_qoTRAD'                     
-   156       755     no       no      EQUATION 'E_qoENDW'                     
-   157       776     no       no      SET 'ONE'                               
-   158       776     no       no      Formula for Set 'ONE'                   
-   159       776     no       no      SUBSET 13 'ONE' of 'REG'                
-   160       777     no       no      SET 'REGBUTONE'                         
-   161       777     no       no      SUBSET 14 'REGBUTONE' of 'REG'          
-   162       781     no       no      VARIABLE 'pcgdswld'                     
-   163       783     no       no      VARIABLE 'globalcgds'                   
-   164       785     no       no      VARIABLE 'walras_dem'                   
-   165       787     no       no      VARIABLE 'walras_sup'                   
-   166       789     no       no      VARIABLE 'walraslack'                   
-   167       793     no       no      COEFFICIENT 'GLOBINV'                   
-   168       795     no       no      Formula for 'GLOBINV'                   
-   169       799     no       no      EQUATION 'E_psave'                      
-   170       805     no       no      EQUATION 'E_pcgdswld'                   
-   171       811     no       no      COEFFICIENT 'GLOBINV_ALT'               
-   172       813     no       no      Formula for 'GLOBINV_ALT'               
-   173       816     no       no      EQUATION 'E_walras_dem'                 
-   174       820     no       no      EQUATION 'E_globalcgds'                 
-   175       825     no       no      EQUATION 'E_walras_sup'                 
-   176       829     no       no      EQUATION 'E_walraslack'                 
-   177       855     no       no      VARIABLE 'pfactreal'                    
-   178       857     no       no      EQUATION 'E_pfactreal'                  
-   179       863     no       no      VARIABLE 'psw'                          
-   180       865     no       no      EQUATION 'E_psw'                        
-   181       871     no       no      VARIABLE 'pdw'                          
-   182       873     no       no      EQUATION 'E_pdw'                        
-   183       879     no       no      VARIABLE 'tot'                          
-   184       881     no       no      EQUATION 'E_tot'                        
-   185       887     no       no      COEFFICIENT 'GDP'                       
-   186       889     no       no      Formula for 'GDP'                       
-   187       896     no       no      VARIABLE 'qgdp'                         
-   188       898     no       no      EQUATION 'E_qgdp'                       
-   189       908     no       no      VARIABLE 'qxw'                          
-   190       910     no       no      EQUATION 'E_qxw'                        
-   191       916     no       no      VARIABLE 'qxwreg'                       
-   192       918     no       no      EQUATION 'E_qxwreg'                     
-   193       925     no       no      VARIABLE 'qiw'                          
-   194       927     no       no      EQUATION 'E_qiw'                        
-   195       932     no       no      VARIABLE 'qiwreg'                       
-   196       934     no       no      EQUATION 'E_qiwreg'                     
-   197       941     no       no      COEFFICIENT 'TBAL'                      
-   198       943     no       no      Formula for 'TBAL'                      
-   199       946     no       no      COEFFICIENT 'TBAL_ALT'                  
-   200       948     no       no      Formula for 'TBAL_ALT'                  
-   201       951     no       no      VARIABLE 'DTBAL'                        
-   202       953     no       no      EQUATION 'E_DTBAL'                      
-   203       962     no       no      VARIABLE 'DTBALR'                       
-   204       964     no       no      EQUATION 'E_DTBALR'                     
-   205       978     no       no      VARIABLE 'p'                            
-   206       980     no       no      VARIABLE 'u'                            
-   207       983     no       no      EQUATION 'E_p'                          
-   208       990     no       no      EQUATION 'E_u'                          
-   209       995     no       no      VARIABLE 'yev'                          
-   210       997     no       no      EQUATION 'E_yev'                        
-   211      1002     no       no      COEFFICIENT 'INCOMEEV'                  
-   212      1004     no       no      Formula for 'INCOMEEV'                  
-   213      1006     no       no      UPDATE of 'INCOMEEV'                    
-   214      1009     no       no      VARIABLE 'EV'                           
-   215      1011     no       no      EQUATION 'E_EV'                         
-   216      1016     no       no      VARIABLE 'WEV'                          
-   217      1018     no       no      EQUATION 'E_WEV'                        
-   218      1029     no       no      VARIABLE 'EV_ALT'                       
-   219      1031     no       no      EQUATION 'E_EV_ALT'                     
-   220      1046     no       no      VARIABLE 'WEV_ALT'                      
-   221      1048     no       no      EQUATION 'E_WEV_ALT'                    
-   222      1052     no       no      VARIABLE 'CNTpopr'                      
-   223      1054     no       no      EQUATION 'E_CNTpopr'                    
-   224      1058     no       no      VARIABLE 'CNTalleffr'                   
-   225      1060     no       no      EQUATION 'E_CNTalleffr'                 
-   226      1067     no       no      VARIABLE 'CNTalleffir'                  
-   227      1070     no       no      EQUATION 'E_CNTalleffir_T'              
-   228      1076     no       no      VARIABLE 'CNTqimisr'                    
-   229      1079     no       no      EQUATION 'E_CNTqimisr'                  
-   230      1084     no       no      VARIABLE 'pxwwld'                       
-   231      1086     no       no      EQUATION 'E_pxwwld'                     
-   232      1091     no       no      VARIABLE 'CNTtotr'                      
-   233      1094     no       no      EQUATION 'E_CNTtotr'                    
-   234      1101     no       no      VARIABLE 'CNTcgdsr'                     
-   235      1103     no       no      EQUATION 'E_CNTcgdsr'                   
-   236      1109     no       no      VARIABLE 'CNTendwr'                     
-   237      1111     no       no      EQUATION 'E_CNTendwr'                   
-   238      1118     no       no      VARIABLE 'CNTendwir'                    
-   239      1120     no       no      EQUATION 'E_CNTendwir'                  
-   240      1125     no       no      VARIABLE 'CNTtechr'                     
-   241      1127     no       no      EQUATION 'E_CNTtechr'                   
-   242      1133     no       no      VARIABLE 'CNTtech_amsr'                 
-   243      1135     no       no      EQUATION 'E_CNTtech_amsr'               
-   244      1141     no       no      VARIABLE 'CNTtech_amsirs'               
-   245      1144     no       no      EQUATION 'E_CNTtech_amsirs'             
-   246      1171     no       no      VARIABLE 'rental'                       
-   247      1173     no       no      VARIABLE 'rorc'                         
-   248      1176     no       no      EQUATION 'E_rental'                     
-   249      1181     no       no      COEFFICIENT 'GRNETRATIO'                
-   250      1183     no       no      Formula for 'GRNETRATIO'                
-   251      1188     no       no      EQUATION 'RORCURRENT'                   
-   252      1194     no       no      VARIABLE 'ke'                           
-   253      1196     no       no      EQUATION 'E_ke'                         
-   254      1202     no       no      VARIABLE 'rore'                         
-   255      1204     no       no      VARIABLE 'rorg'                         
-   256      1206     no       no      VARIABLE 'cgdslack'                     
-   257      1209     no       no      COEFFICIENT 'RORFLEX'                   
-   258      1212     no       no      READ into 'RORFLEX'                     
-   259      1223     no       no      EQUATION 'E_rore'                       
-   260      1228     no       no      EQUATION 'E_qcgds_alt'                  
-   261      1239     no       no      VARIABLE 'expand'                       
-   262      1242     no       no      EQUATION 'E_expand'                     
+    21       114     no       no      SUBSET 10 'ENDWC' of 'ENDW'             
+    22       114     no       no      SUBSET 11 'ENDWC' of 'DEMD'             
+    23       114     no       no      SUBSET 12 'ENDWC' of 'NSAV'             
+    24       186     no       no      VARIABLE 'pm'                           
+    25       188     no       no      VARIABLE 'qpd'                          
+    26       191     no       no      COEFFICIENT 'VDPM'                      
+    27       193     no       no      UPDATE of 'VDPM'                        
+    28       195     no       no      READ into 'VDPM'                        
+    29       199     no       no      VARIABLE 'pim'                          
+    30       201     no       no      VARIABLE 'qpm'                          
+    31       204     no       no      COEFFICIENT 'VIPM'                      
+    32       206     no       no      UPDATE of 'VIPM'                        
+    33       208     no       no      READ into 'VIPM'                        
+    34       217     no       no      VARIABLE 'qfe'                          
+    35       220     no       no      COEFFICIENT 'EVFM'                      
+    36       222     no       no      UPDATE of 'EVFM'                        
+    37       224     no       no      READ into 'EVFM'                        
+    38       229     no       no      VARIABLE 'qfd'                          
+    39       232     no       no      COEFFICIENT 'VDFM'                      
+    40       234     no       no      UPDATE of 'VDFM'                        
+    41       236     no       no      READ into 'VDFM'                        
+    42       240     no       no      VARIABLE 'qfm'                          
+    43       243     no       no      COEFFICIENT 'VIFM'                      
+    44       245     no       no      UPDATE of 'VIFM'                        
+    45       247     no       no      READ into 'VIFM'                        
+    46       250     no       no      COEFFICIENT 'VFM'                       
+    47       252     no       no      Formula for 'VFM'                       
+    48       261     no       no      VARIABLE 'tms'                          
+    49       263     no       no      VARIABLE 'ams'                          
+    50       267     no       no      VARIABLE 'pms'                          
+    51       269     no       no      VARIABLE 'qxs'                          
+    52       272     no       no      COEFFICIENT 'VIMS'                      
+    53       274     no       no      UPDATE of 'VIMS'                        
+    54       276     no       no      READ into 'VIMS'                        
+    55       279     no       no      VARIABLE 'pcif'                         
+    56       284     no       no      COEFFICIENT 'VWLD'                      
+    57       288     no       no      UPDATE of 'VWLD'                        
+    58       290     no       no      READ into 'VWLD'                        
+    59       293     no       no      COEFFICIENT 'VIM'                       
+    60       295     no       no      Formula for 'VIM'                       
+    61       302     no       no      COEFFICIENT 'VIM_ALT'                   
+    62       304     no       no      Formula for 'VIM_ALT'                   
+    63       307     no       no      COEFFICIENT 'VIMP'                      
+    64       309     no       no      Formula for 'VIMP'                      
+    65       312     no       no      COEFFICIENT 'VIMPORTS'                  
+    66       314     no       no      Formula for 'VIMPORTS'                  
+    67       317     no       no      COEFFICIENT 'VEXP'                      
+    68       319     no       no      Formula for 'VEXP'                      
+    69       322     no       no      COEFFICIENT 'VEXPORTS'                  
+    70       324     no       no      Formula for 'VEXPORTS'                  
+    71       332     no       no      VARIABLE 'qo'                           
+    72       335     no       no      COEFFICIENT 'VOM'                       
+    73       337     no       no      Formula for 'VOM'                       
+    74       339     no       no      Formula for 'VOM'                       
+    75       343     no       no      COEFFICIENT 'VOM_ALT'                   
+    76       345     no       no      Formula for 'VOM_ALT'                   
+    77       353     no       no      VARIABLE 'psave'                        
+    78       355     no       no      VARIABLE 'qsave'                        
+    79       358     no       no      COEFFICIENT 'SAVE'                      
+    80       360     no       no      UPDATE of 'SAVE'                        
+    81       362     no       no      READ into 'SAVE'                        
+    82       371     no       no      VARIABLE 'pcgds'                        
+    83       373     no       no      VARIABLE 'qcgds'                        
+    84       376     no       no      COEFFICIENT 'REGINV'                    
+    85       378     no       no      Formula for 'REGINV'                    
+    86       381     no       no      EQUATION 'E_qoCGDS'                     
+    87       387     no       no      EQUATION 'E_pcgds'                      
+    88       393     no       no      VARIABLE 'kb'                           
+    89       396     no       no      COEFFICIENT 'VDEP'                      
+    90       398     no       no      UPDATE of 'VDEP'                        
+    91       400     no       no      READ into 'VDEP'                        
+    92       403     no       no      COEFFICIENT 'NETINV'                    
+    93       405     no       no      Formula for 'NETINV'                    
+    94       408     no       no      COEFFICIENT 'VKB'                       
+    95       410     no       no      READ into 'VKB'                         
+    96       411     no       no      UPDATE of 'VKB'                         
+    97       414     no       no      EQUATION 'E_kb'                         
+    98       424     no       no      VARIABLE 'pop'                          
+    99       427     no       no      COEFFICIENT 'POPN'                      
+   100       429     no       no      READ into 'POPN'                        
+   101       430     no       no      UPDATE of 'POPN'                        
+   102       438     no       no      COEFFICIENT 'ESUBD'                     
+   103       441     no       no      READ into 'ESUBD'                       
+   104       444     no       no      COEFFICIENT 'ESUBM'                     
+   105       447     no       no      READ into 'ESUBM'                       
+   106       451     no       no      COEFFICIENT 'ESUBVA'                    
+   107       454     no       no      READ into 'ESUBVA'                      
+   108       487     no       no      VARIABLE 'y'                            
+   109       491     no       no      COEFFICIENT 'VPM'                       
+   110       493     no       no      Formula for 'VPM'                       
+   111       496     no       no      COEFFICIENT 'PRIVEXP'                   
+   112       498     no       no      Formula for 'PRIVEXP'                   
+   113       501     no       no      COEFFICIENT 'INCOME'                    
+   114       503     no       no      Formula for 'INCOME'                    
+   115       507     no       no      COEFFICIENT 'MTAX'                      
+   116       509     no       no      Formula for 'MTAX'                      
+   117       514     no       no      COEFFICIENT 'INCOME_ALT'                
+   118       516     no       no      Formula for 'INCOME_ALT'                
+   119       520     no       no      EQUATION 'E_y'                          
+   120       534     no       no      VARIABLE 'yp'                           
+   121       537     no       no      EQUATION 'E_yp'                         
+   122       542     no       no      EQUATION 'E_qsave'                      
+   123       553     no       no      VARIABLE 'qpriv'                        
+   124       555     no       no      VARIABLE 'ppriv'                        
+   125       557     no       no      VARIABLE 'pp'                           
+   126       559     no       no      VARIABLE 'up'                           
+   127       561     no       no      VARIABLE 'qp'                           
+   128       564     no       no      EQUATION 'E_pp'                         
+   129       569     no       no      EQUATION 'E_ppriv'                      
+   130       573     no       no      EQUATION 'E_qpriv'                      
+   131       578     no       no      EQUATION 'E_up'                         
+   132       583     no       no      EQUATION 'E_qp'                         
+   133       589     no       no      EQUATION 'E_qpd'                        
+   134       594     no       no      EQUATION 'E_qpm'                        
+   135       630     no       no      VARIABLE 'pf'                           
+   136       632     no       no      VARIABLE 'qf'                           
+   137       635     no       no      EQUATION 'E_pf'                         
+   138       640     no       no      EQUATION 'E_qf'                         
+   139       647     no       no      EQUATION 'E_qfd'                        
+   140       652     no       no      EQUATION 'E_qfm'                        
+   141       658     no       no      VARIABLE 'pva'                          
+   142       660     no       no      VARIABLE 'qva'                          
+   143       663     no       no      COEFFICIENT 'VVA'                       
+   144       665     no       no      Formula for 'VVA'                       
+   145       668     no       no      EQUATION 'E_pva'                        
+   146       673     no       no      EQUATION 'E_qva'                        
+   147       679     no       no      EQUATION 'E_qfe'                        
+   148       687     no       no      EQUATION 'E_pm'                         
+   149       702     no       no      EQUATION 'E_pcif'                       
+   150       709     no       no      EQUATION 'E_pms'                        
+   151       715     no       no      VARIABLE 'qim'                          
+   152       718     no       no      EQUATION 'E_pim'                        
+   153       725     no       no      EQUATION 'E_qim'                        
+   154       733     no       no      EQUATION 'E_qxs'                        
+   155       747     no       no      EQUATION 'E_qoTRAD'                     
+   156       756     no       no      EQUATION 'E_qoENDW'                     
+   157       779     no       no      VARIABLE 'cgdslack'                     
+   158       781     no       no      VARIABLE 'pcgdswld'                     
+   159       783     no       no      VARIABLE 'globalcgds'                   
+   160       785     no       no      VARIABLE 'globcgdslack'                 
+   161       787     no       no      VARIABLE 'walras_dem'                   
+   162       789     no       no      VARIABLE 'walras_sup'                   
+   163       791     no       no      VARIABLE 'walraslack'                   
+   164       795     no       no      COEFFICIENT 'GLOBINV'                   
+   165       797     no       no      Formula for 'GLOBINV'                   
+   166       801     no       no      EQUATION 'E_psave'                      
+   167       807     no       no      EQUATION 'E_pcgdswld'                   
+   168       813     no       no      COEFFICIENT 'GLOBINV_ALT'               
+   169       815     no       no      Formula for 'GLOBINV_ALT'               
+   170       818     no       no      EQUATION 'E_walras_dem'                 
+   171       822     no       no      EQUATION 'E_globalcgds'                 
+   172       828     no       no      EQUATION 'E_globcgdslack'               
+   173       834     no       no      EQUATION 'E_walras_sup'                 
+   174       838     no       no      EQUATION 'E_walraslack'                 
+   175       864     no       no      VARIABLE 'pfactreal'                    
+   176       866     no       no      EQUATION 'E_pfactreal'                  
+   177       872     no       no      VARIABLE 'psw'                          
+   178       874     no       no      EQUATION 'E_psw'                        
+   179       880     no       no      VARIABLE 'pdw'                          
+   180       882     no       no      EQUATION 'E_pdw'                        
+   181       888     no       no      VARIABLE 'tot'                          
+   182       890     no       no      EQUATION 'E_tot'                        
+   183       896     no       no      COEFFICIENT 'GDP'                       
+   184       898     no       no      Formula for 'GDP'                       
+   185       905     no       no      VARIABLE 'qgdp'                         
+   186       907     no       no      EQUATION 'E_qgdp'                       
+   187       917     no       no      VARIABLE 'qxw'                          
+   188       919     no       no      EQUATION 'E_qxw'                        
+   189       925     no       no      VARIABLE 'qxwreg'                       
+   190       927     no       no      EQUATION 'E_qxwreg'                     
+   191       934     no       no      VARIABLE 'qiw'                          
+   192       936     no       no      EQUATION 'E_qiw'                        
+   193       941     no       no      VARIABLE 'qiwreg'                       
+   194       943     no       no      EQUATION 'E_qiwreg'                     
+   195       950     no       no      COEFFICIENT 'TBAL'                      
+   196       952     no       no      Formula for 'TBAL'                      
+   197       955     no       no      COEFFICIENT 'TBAL_ALT'                  
+   198       957     no       no      Formula for 'TBAL_ALT'                  
+   199       960     no       no      VARIABLE 'DTBAL'                        
+   200       962     no       no      EQUATION 'E_DTBAL'                      
+   201       980     no       no      VARIABLE 'p'                            
+   202       982     no       no      VARIABLE 'u'                            
+   203       985     no       no      EQUATION 'E_p'                          
+   204       992     no       no      EQUATION 'E_u'                          
+   205       997     no       no      VARIABLE 'yev'                          
+   206       999     no       no      EQUATION 'E_yev'                        
+   207      1004     no       no      COEFFICIENT 'INCOMEEV'                  
+   208      1006     no       no      Formula for 'INCOMEEV'                  
+   209      1008     no       no      UPDATE of 'INCOMEEV'                    
+   210      1011     no       no      VARIABLE 'EV'                           
+   211      1013     no       no      EQUATION 'E_EV'                         
+   212      1018     no       no      VARIABLE 'WEV'                          
+   213      1020     no       no      EQUATION 'E_WEV'                        
+   214      1031     no       no      VARIABLE 'EV_ALT'                       
+   215      1033     no       no      EQUATION 'E_EV_ALT'                     
+   216      1048     no       no      VARIABLE 'WEV_ALT'                      
+   217      1050     no       no      EQUATION 'E_WEV_ALT'                    
+   218      1054     no       no      VARIABLE 'CNTpopr'                      
+   219      1056     no       no      EQUATION 'E_CNTpopr'                    
+   220      1060     no       no      VARIABLE 'CNTalleffr'                   
+   221      1062     no       no      EQUATION 'E_CNTalleffr'                 
+   222      1069     no       no      VARIABLE 'CNTalleffir'                  
+   223      1072     no       no      EQUATION 'E_CNTalleffir_T'              
+   224      1078     no       no      VARIABLE 'CNTqimisr'                    
+   225      1081     no       no      EQUATION 'E_CNTqimisr'                  
+   226      1086     no       no      VARIABLE 'pxwwld'                       
+   227      1088     no       no      EQUATION 'E_pxwwld'                     
+   228      1093     no       no      VARIABLE 'CNTtotr'                      
+   229      1096     no       no      EQUATION 'E_CNTtotr'                    
+   230      1103     no       no      VARIABLE 'CNTcgdsr'                     
+   231      1105     no       no      EQUATION 'E_CNTcgdsr'                   
+   232      1111     no       no      VARIABLE 'CNTendwr'                     
+   233      1113     no       no      EQUATION 'E_CNTendwr'                   
+   234      1120     no       no      VARIABLE 'CNTendwir'                    
+   235      1122     no       no      EQUATION 'E_CNTendwir'                  
+   236      1127     no       no      VARIABLE 'CNTtechr'                     
+   237      1129     no       no      EQUATION 'E_CNTtechr'                   
+   238      1135     no       no      VARIABLE 'CNTtech_amsr'                 
+   239      1137     no       no      EQUATION 'E_CNTtech_amsr'               
+   240      1143     no       no      VARIABLE 'CNTtech_amsirs'               
+   241      1146     no       no      EQUATION 'E_CNTtech_amsirs'             
+   242      1174     no       no      VARIABLE 'rental'                       
+   243      1176     no       no      VARIABLE 'rorc'                         
+   244      1179     no       no      EQUATION 'E_rental'                     
+   245      1184     no       no      COEFFICIENT 'GRNETRATIO'                
+   246      1186     no       no      Formula for 'GRNETRATIO'                
+   247      1190     no       no      EQUATION 'RORCURRENT'                   
+   248      1196     no       no      VARIABLE 'ke'                           
+   249      1198     no       no      EQUATION 'E_ke'                         
+   250      1204     no       no      VARIABLE 'rore'                         
+   251      1206     no       no      VARIABLE 'rorg'                         
+   252      1208     no       no      VARIABLE 'rorslack'                     
+   253      1210     no       no      VARIABLE 'globrorslack'                 
+   254      1213     no       no      COEFFICIENT 'RORFLEX'                   
+   255      1216     no       no      READ into 'RORFLEX'                     
+   256      1227     no       no      EQUATION 'E_rorslack'                   
+   257      1232     no       no      EQUATION 'E_rore'                       
+   258      1237     no       no      EQUATION 'E_rorg'                       
+   259      1247     no       no      VARIABLE 'expand'                       
+   260      1250     no       no      EQUATION 'E_expand'                     
+   261      1262     no       no      SET 'ONE'                               
+   262      1262     no       no      Formula for Set 'ONE'                   
+   263      1262     no       no      SUBSET 13 'ONE' of 'REG'                
+   264      1263     no       no      SET 'REGBUTONE'                         
+   265      1263     no       no      SUBSET 14 'REGBUTONE' of 'REG'          
+   266      1265     no       no      VARIABLE 'DTBALR'                       
+   267      1267     no       no      EQUATION 'E_DTBALR'                     
 
 
 
@@ -1658,9 +1688,9 @@ COEFFICIENT INITIALIZATION SUMMARY
      5  PRODN         103 [       0]  no   other     7
      6  DEMD          105 [       0]  no   other     7
      7  NSAV          107 [       0]  no   other
-     8  ENDWC         111         1   no   fixed     4     6     7
-     9  ONE           776 [       0]  no   other     1
-    10  REGBUTONE     777 [       0]  no   other     1
+     8  ENDWC         111 [       0]  no   read      4     6     7
+     9  ONE          1262 [       0]  no   other     1
+    10  REGBUTONE    1263 [       0]  no   other     1
 
 
 
@@ -1711,79 +1741,82 @@ COEFFICIENT INITIALIZATION SUMMARY
                         Defined  No            Arguments range
   Number    Name        at line  Args Type     over sets numbered
   ------------------------------------------------------------
-     1   pm                185     2  perc       7     1
-     2   qpd               187     2  perc       2     1
-     3   pim               198     2  perc       2     1
-     4   qpm               200     2  perc       2     1
-     5   qfe               216     3  perc       4     2     1
-     6   qfd               228     3  perc       2     5     1
-     7   qfm               239     3  perc       2     5     1
-     8   tms               260     3  perc       2     1     1
-     9   ams               262     3  perc       2     1     1
-    10   pms               266     3  perc       2     1     1
-    11   qxs               268     3  perc       2     1     1
-    12   pcif              278     3  perc       2     1     1
-    13   qo                331     2  perc       7     1
-    14   psave             352     1  perc       1
-    15   qsave             354     1  perc       1
-    16   pcgds             370     1  perc       1
-    17   qcgds             372     1  perc       1
-    18   kb                392     1  perc       1
-    19   pop               423     1  perc       1
-    20   y                 486     1  perc       1
-    21   yp                533     1  perc       1
-    22   qpriv             552     1  perc       1
-    23   ppriv             554     1  perc       1
-    24   pp                556     2  perc       2     1
-    25   up                558     1  perc       1
-    26   qp                560     2  perc       2     1
-    27   pf                629     3  perc       2     5     1
-    28   qf                631     3  perc       2     5     1
-    29   pva               657     2  perc       2     1
-    30   qva               659     2  perc       2     1
-    31   qim               714     2  perc       2     1
-    32   pcgdswld          781     0  perc
-    33   globalcgds        783     0  perc
-    34   walras_dem        785     0  perc
-    35   walras_sup        787     0  perc
-    36   walraslack        789     0  perc
-    37   pfactreal         855     2  perc       4     1
-    38   psw               863     1  perc       1
-    39   pdw               871     1  perc       1
-    40   tot               879     1  perc       1
-    41   qgdp              896     1  perc       1
-    42   qxw               908     2  perc       2     1
-    43   qxwreg            916     1  perc       1
-    44   qiw               925     2  perc       2     1
-    45   qiwreg            932     1  perc       1
-    46   DTBAL             951     1  chng       1
-    47   DTBALR            962     1  chng       1
-    48   p                 978     1  perc       1
-    49   u                 980     1  perc       1
-    50   yev               995     1  perc       1
-    51   EV               1009     1  chng       1
-    52   WEV              1016     0  chng
-    53   EV_ALT           1029     1  chng       1
-    54   WEV_ALT          1046     0  chng
-    55   CNTpopr          1052     1  chng       1
-    56   CNTalleffr       1058     1  chng       1
-    57   CNTalleffir      1067     2  chng       2     1
-    58   CNTqimisr        1076     3  chng       2     1     1
-    59   pxwwld           1084     0  perc
-    60   CNTtotr          1091     1  chng       1
-    61   CNTcgdsr         1101     1  chng       1
-    62   CNTendwr         1109     1  chng       1
-    63   CNTendwir        1118     2  chng       4     1
-    64   CNTtechr         1125     1  chng       1
-    65   CNTtech_amsr     1133     1  chng       1
-    66   CNTtech_amsirs   1141     3  chng       2     1     1
-    67   rental           1171     1  perc       1
-    68   rorc             1173     1  perc       1
-    69   ke               1194     1  perc       1
-    70   rore             1202     1  perc       1
-    71   rorg             1204     0  perc
-    72   cgdslack         1206     1  perc       1
-    73   expand           1239     2  perc       8     1
+     1   pm                186     2  perc       7     1
+     2   qpd               188     2  perc       2     1
+     3   pim               199     2  perc       2     1
+     4   qpm               201     2  perc       2     1
+     5   qfe               217     3  perc       4     2     1
+     6   qfd               229     3  perc       2     5     1
+     7   qfm               240     3  perc       2     5     1
+     8   tms               261     3  perc       2     1     1
+     9   ams               263     3  perc       2     1     1
+    10   pms               267     3  perc       2     1     1
+    11   qxs               269     3  perc       2     1     1
+    12   pcif              279     3  perc       2     1     1
+    13   qo                332     2  perc       7     1
+    14   psave             353     1  perc       1
+    15   qsave             355     1  perc       1
+    16   pcgds             371     1  perc       1
+    17   qcgds             373     1  perc       1
+    18   kb                393     1  perc       1
+    19   pop               424     1  perc       1
+    20   y                 487     1  perc       1
+    21   yp                534     1  perc       1
+    22   qpriv             553     1  perc       1
+    23   ppriv             555     1  perc       1
+    24   pp                557     2  perc       2     1
+    25   up                559     1  perc       1
+    26   qp                561     2  perc       2     1
+    27   pf                630     3  perc       2     5     1
+    28   qf                632     3  perc       2     5     1
+    29   pva               658     2  perc       2     1
+    30   qva               660     2  perc       2     1
+    31   qim               715     2  perc       2     1
+    32   cgdslack          779     1  perc       1
+    33   pcgdswld          781     0  perc
+    34   globalcgds        783     0  perc
+    35   globcgdslack      785     0  perc
+    36   walras_dem        787     0  perc
+    37   walras_sup        789     0  perc
+    38   walraslack        791     0  perc
+    39   pfactreal         864     2  perc       4     1
+    40   psw               872     1  perc       1
+    41   pdw               880     1  perc       1
+    42   tot               888     1  perc       1
+    43   qgdp              905     1  perc       1
+    44   qxw               917     2  perc       2     1
+    45   qxwreg            925     1  perc       1
+    46   qiw               934     2  perc       2     1
+    47   qiwreg            941     1  perc       1
+    48   DTBAL             960     1  chng       1
+    49   p                 980     1  perc       1
+    50   u                 982     1  perc       1
+    51   yev               997     1  perc       1
+    52   EV               1011     1  chng       1
+    53   WEV              1018     0  chng
+    54   EV_ALT           1031     1  chng       1
+    55   WEV_ALT          1048     0  chng
+    56   CNTpopr          1054     1  chng       1
+    57   CNTalleffr       1060     1  chng       1
+    58   CNTalleffir      1069     2  chng       2     1
+    59   CNTqimisr        1078     3  chng       2     1     1
+    60   pxwwld           1086     0  perc
+    61   CNTtotr          1093     1  chng       1
+    62   CNTcgdsr         1103     1  chng       1
+    63   CNTendwr         1111     1  chng       1
+    64   CNTendwir        1120     2  chng       4     1
+    65   CNTtechr         1127     1  chng       1
+    66   CNTtech_amsr     1135     1  chng       1
+    67   CNTtech_amsirs   1143     3  chng       2     1     1
+    68   rental           1174     1  perc       1
+    69   rorc             1176     1  perc       1
+    70   ke               1196     1  perc       1
+    71   rore             1204     1  perc       1
+    72   rorg             1206     0  perc
+    73   rorslack         1208     1  perc       1
+    74   globrorslack     1210     0  perc
+    75   expand           1247     2  perc       8     1
+    76   DTBALR           1265     1  chng       1
 
 
 
@@ -1795,45 +1828,45 @@ COEFFICIENT INITIALIZATION SUMMARY
                         Defined  No            Arguments range
   Number    Name        at line  Args Type     over sets numbered
   ------------------------------------------------------------
-     1    VDPM             190     2  real       2     1
-     2    VIPM             203     2  real       2     1
-     3    EVFM             219     3  real       4     5     1
-     4    VDFM             231     3  real       2     5     1
-     5    VIFM             242     3  real       2     5     1
-     6    VFM              249     3  real       2     5     1
-     7    VIMS             271     3  real       2     1     1
-     8    VWLD             283     3  real       2     1     1
-     9    VIM              292     2  real       2     1
-    10    VIM_ALT          301     2  real       2     1
-    11    VIMP             306     2  real       2     1
-    12    VIMPORTS         311     1  real       1
-    13    VEXP             316     2  real       2     1
-    14    VEXPORTS         321     1  real       1
-    15    VOM              334     2  real       7     1
-    16    VOM_ALT          342     2  real       2     1
-    17    SAVE             357     1  real       1
-    18    REGINV           375     1  real       1
-    19    VDEP             395     1  real       1
-    20    NETINV           402     1  real       1
-    21    VKB              407     1  real       1
-    22    POPN             426     1  real       1
-    23    ESUBD            437     1  real       2
-    24    ESUBM            443     1  real       2
-    25    ESUBVA           450     1  real       5
-    26    VPM              490     2  real       2     1
-    27    PRIVEXP          495     1  real       1
-    28    INCOME           500     1  real       1
-    29    MTAX             506     3  real       2     1     1
-    30    INCOME_ALT       513     1  real       1
-    31    VVA              662     2  real       2     1
-    32    GLOBINV          793     0  real
-    33    GLOBINV_ALT      811     0  real
-    34    GDP              887     1  real       1
-    35    TBAL             941     1  real       1
-    36    TBAL_ALT         946     1  real       1
-    37    INCOMEEV        1002     1  real       1
-    38    GRNETRATIO      1181     1  real       1
-    39    RORFLEX         1209     1  real       1
+     1    VDPM             191     2  real       2     1
+     2    VIPM             204     2  real       2     1
+     3    EVFM             220     3  real       4     5     1
+     4    VDFM             232     3  real       2     5     1
+     5    VIFM             243     3  real       2     5     1
+     6    VFM              250     3  real       2     5     1
+     7    VIMS             272     3  real       2     1     1
+     8    VWLD             284     3  real       2     1     1
+     9    VIM              293     2  real       2     1
+    10    VIM_ALT          302     2  real       2     1
+    11    VIMP             307     2  real       2     1
+    12    VIMPORTS         312     1  real       1
+    13    VEXP             317     2  real       2     1
+    14    VEXPORTS         322     1  real       1
+    15    VOM              335     2  real       7     1
+    16    VOM_ALT          343     2  real       2     1
+    17    SAVE             358     1  real       1
+    18    REGINV           376     1  real       1
+    19    VDEP             396     1  real       1
+    20    NETINV           403     1  real       1
+    21    VKB              408     1  real       1
+    22    POPN             427     1  real       1
+    23    ESUBD            438     1  real       2
+    24    ESUBM            444     1  real       2
+    25    ESUBVA           451     1  real       5
+    26    VPM              491     2  real       2     1
+    27    PRIVEXP          496     1  real       1
+    28    INCOME           501     1  real       1
+    29    MTAX             507     3  real       2     1     1
+    30    INCOME_ALT       514     1  real       1
+    31    VVA              663     2  real       2     1
+    32    GLOBINV          795     0  real
+    33    GLOBINV_ALT      813     0  real
+    34    GDP              896     1  real       1
+    35    TBAL             950     1  real       1
+    36    TBAL_ALT         955     1  real       1
+    37    INCOMEEV        1004     1  real       1
+    38    GRNETRATIO      1184     1  real       1
+    39    RORFLEX         1213     1  real       1
 
 
 
@@ -1845,76 +1878,78 @@ COEFFICIENT INITIALIZATION SUMMARY
            Defined     Semantic                        ALL quantifiers range
   Number   at line      Error?   Equation name         over sets numbered
   --------------------------------------------------------------------------
-     1         380       no      E_qoCGDS                   1
-     2         386       no      E_pcgds                    1
-     3         413       no      E_kb                       1
-     4         519       no      E_y                        1
-     5         536       no      E_yp                       1
-     6         541       no      E_qsave                    1
-     7         563       no      E_pp                       2     1
-     8         568       no      E_ppriv                    1
-     9         572       no      E_qpriv                    1
-    10         577       no      E_up                       1
-    11         582       no      E_qp                       2     1
-    12         588       no      E_qpd                      2     1
-    13         593       no      E_qpm                      2     1
-    14         634       no      E_pf                       2     5     1
-    15         639       no      E_qf                       2     5     1
-    16         646       no      E_qfd                      2     5     1
-    17         651       no      E_qfm                      2     5     1
-    18         667       no      E_pva                      2     1
-    19         672       no      E_qva                      2     1
-    20         678       no      E_qfe                      4     2     1
-    21         686       no      E_pm                       5     1
-    22         701       no      E_pcif                     2     1     1
-    23         708       no      E_pms                      2     1     1
-    24         717       no      E_pim                      2     1
-    25         724       no      E_qim                      2     1
-    26         732       no      E_qxs                      2     1     1
-    27         746       no      E_qoTRAD                   2     1
-    28         755       no      E_qoENDW                   4     1
-    29         799       no      E_psave                    1
-    30         805       no      E_pcgdswld          
-    31         816       no      E_walras_dem        
-    32         820       no      E_globalcgds        
-    33         825       no      E_walras_sup        
-    34         829       no      E_walraslack        
-    35         857       no      E_pfactreal                4     1
-    36         865       no      E_psw                      1
-    37         873       no      E_pdw                      1
-    38         881       no      E_tot                      1
-    39         898       no      E_qgdp                     1
-    40         910       no      E_qxw                      2     1
-    41         918       no      E_qxwreg                   1
-    42         927       no      E_qiw                      2     1
-    43         934       no      E_qiwreg                   1
-    44         953       no      E_DTBAL                    1
-    45         964       no      E_DTBALR                   1
-    46         983       no      E_p                        1
-    47         990       no      E_u                        1
-    48         997       no      E_yev                      1
-    49        1011       no      E_EV                       1
-    50        1018       no      E_WEV               
-    51        1031       no      E_EV_ALT                   1
-    52        1048       no      E_WEV_ALT           
-    53        1054       no      E_CNTpopr                  1
-    54        1060       no      E_CNTalleffr               1
-    55        1070       no      E_CNTalleffir_T            2     1
-    56        1079       no      E_CNTqimisr                2     1     1
-    57        1086       no      E_pxwwld            
-    58        1094       no      E_CNTtotr                  1
-    59        1103       no      E_CNTcgdsr                 1
-    60        1111       no      E_CNTendwr                 1
-    61        1120       no      E_CNTendwir                4     1
-    62        1127       no      E_CNTtechr                 1
-    63        1135       no      E_CNTtech_amsr             1
-    64        1144       no      E_CNTtech_amsirs           2     1     1
-    65        1176       no      E_rental                   1
-    66        1188       no      RORCURRENT                 1
-    67        1196       no      E_ke                       1
-    68        1223       no      E_rore                     1
-    69        1228       no      E_qcgds_alt                1
-    70        1242       no      E_expand                   8     1
+     1         381       no      E_qoCGDS                   1
+     2         387       no      E_pcgds                    1
+     3         414       no      E_kb                       1
+     4         520       no      E_y                        1
+     5         537       no      E_yp                       1
+     6         542       no      E_qsave                    1
+     7         564       no      E_pp                       2     1
+     8         569       no      E_ppriv                    1
+     9         573       no      E_qpriv                    1
+    10         578       no      E_up                       1
+    11         583       no      E_qp                       2     1
+    12         589       no      E_qpd                      2     1
+    13         594       no      E_qpm                      2     1
+    14         635       no      E_pf                       2     5     1
+    15         640       no      E_qf                       2     5     1
+    16         647       no      E_qfd                      2     5     1
+    17         652       no      E_qfm                      2     5     1
+    18         668       no      E_pva                      2     1
+    19         673       no      E_qva                      2     1
+    20         679       no      E_qfe                      4     2     1
+    21         687       no      E_pm                       5     1
+    22         702       no      E_pcif                     2     1     1
+    23         709       no      E_pms                      2     1     1
+    24         718       no      E_pim                      2     1
+    25         725       no      E_qim                      2     1
+    26         733       no      E_qxs                      2     1     1
+    27         747       no      E_qoTRAD                   2     1
+    28         756       no      E_qoENDW                   4     1
+    29         801       no      E_psave                    1
+    30         807       no      E_pcgdswld          
+    31         818       no      E_walras_dem        
+    32         822       no      E_globalcgds               1
+    33         828       no      E_globcgdslack      
+    34         834       no      E_walras_sup        
+    35         838       no      E_walraslack        
+    36         866       no      E_pfactreal                4     1
+    37         874       no      E_psw                      1
+    38         882       no      E_pdw                      1
+    39         890       no      E_tot                      1
+    40         907       no      E_qgdp                     1
+    41         919       no      E_qxw                      2     1
+    42         927       no      E_qxwreg                   1
+    43         936       no      E_qiw                      2     1
+    44         943       no      E_qiwreg                   1
+    45         962       no      E_DTBAL                    1
+    46         985       no      E_p                        1
+    47         992       no      E_u                        1
+    48         999       no      E_yev                      1
+    49        1013       no      E_EV                       1
+    50        1020       no      E_WEV               
+    51        1033       no      E_EV_ALT                   1
+    52        1050       no      E_WEV_ALT           
+    53        1056       no      E_CNTpopr                  1
+    54        1062       no      E_CNTalleffr               1
+    55        1072       no      E_CNTalleffir_T            2     1
+    56        1081       no      E_CNTqimisr                2     1     1
+    57        1088       no      E_pxwwld            
+    58        1096       no      E_CNTtotr                  1
+    59        1105       no      E_CNTcgdsr                 1
+    60        1113       no      E_CNTendwr                 1
+    61        1122       no      E_CNTendwir                4     1
+    62        1129       no      E_CNTtechr                 1
+    63        1137       no      E_CNTtech_amsr             1
+    64        1146       no      E_CNTtech_amsirs           2     1     1
+    65        1179       no      E_rental                   1
+    66        1190       no      RORCURRENT                 1
+    67        1198       no      E_ke                       1
+    68        1227       no      E_rorslack                 1
+    69        1232       no      E_rore                     1
+    70        1237       no      E_rorg              
+    71        1250       no      E_expand                   8     1
+    72        1267       no      E_DTBALR                   1
 
 
 
@@ -1926,32 +1961,32 @@ COEFFICIENT INITIALIZATION SUMMARY
            Defined   Semantic      LHS                RHS
   Number   at line    Error?    coefficient       coefficient numbers
   -------------------------------------------------------------------
-     1         251     no      VFM                4     5
-     2         294     no      VIM                7
-     3         303     no      VIM_ALT            5     2
-     4         308     no      VIMP               8
-     5         313     no      VIMPORTS          11
-     6         318     no      VEXP               8
-     7         323     no      VEXPORTS          13
-     8         336     no      VOM                3
-     9         338     no      VOM                3     4     5
-    10         344     no      VOM_ALT            1     4    13
-    11         377     no      REGINV            15
-    12         404     no      NETINV            15    19
-    13         492     no      VPM                1     2
-    14         497     no      PRIVEXP           26
-    15         502     no      INCOME            27    17
-    16         508     no      MTAX               7     8
-    17         515     no      INCOME_ALT        15    19    29
-    18         664     no      VVA                3
-    19         776     no      Fm for Set  
-    20         795     no      GLOBINV           20
-    21         813     no      GLOBINV_ALT       17
-    22         889     no      GDP               26    15     8
-    23         943     no      TBAL              14    12
-    24         948     no      TBAL_ALT          17    19    18
-    25        1004     no      INCOMEEV          28
-    26        1183     no      GRNETRATIO        15    19
+     1         252     no      VFM                4     5
+     2         295     no      VIM                7
+     3         304     no      VIM_ALT            5     2
+     4         309     no      VIMP               8
+     5         314     no      VIMPORTS          11
+     6         319     no      VEXP               8
+     7         324     no      VEXPORTS          13
+     8         337     no      VOM                3
+     9         339     no      VOM                3     4     5
+    10         345     no      VOM_ALT            1     4    13
+    11         378     no      REGINV            15
+    12         405     no      NETINV            15    19
+    13         493     no      VPM                1     2
+    14         498     no      PRIVEXP           26
+    15         503     no      INCOME            27    17
+    16         509     no      MTAX               7     8
+    17         516     no      INCOME_ALT        15    19    29
+    18         665     no      VVA                3
+    19         797     no      GLOBINV           20
+    20         815     no      GLOBINV_ALT       17
+    21         898     no      GDP               26    15     8
+    22         952     no      TBAL              14    12
+    23         957     no      TBAL_ALT          17    19    18
+    24        1006     no      INCOMEEV          28
+    25        1186     no      GRNETRATIO        15    19
+    26        1262     no      Fm for Set  
 
 
 
@@ -1963,18 +1998,18 @@ COEFFICIENT INITIALIZATION SUMMARY
            Defined   Semantic    Updated         RHS coeff/var nos
   Number   at line    Error?    coefficient       (vars are negative)
   -------------------------------------------------------------------
-     1         192     no      VDPM               1    -1    -2
-     2         205     no      VIPM               2    -3    -4
-     3         221     no      EVFM               3    -1    -5
-     4         233     no      VDFM               4    -1    -6
-     5         244     no      VIFM               5    -3    -7
-     6         273     no      VIMS               7   -10   -11
-     7         287     no      VWLD               8   -12   -11
-     8         359     no      SAVE              17   -14   -15
-     9         397     no      VDEP              19   -18   -16
-    10         410     no      VKB               21   -16   -18
-    11         429     no      POPN              22   -19
-    12        1006     no      INCOMEEV          37   -50
+     1         193     no      VDPM               1    -1    -2
+     2         206     no      VIPM               2    -3    -4
+     3         222     no      EVFM               3    -1    -5
+     4         234     no      VDFM               4    -1    -6
+     5         245     no      VIFM               5    -3    -7
+     6         274     no      VIMS               7   -10   -11
+     7         288     no      VWLD               8   -12   -11
+     8         360     no      SAVE              17   -14   -15
+     9         398     no      VDEP              19   -18   -16
+    10         411     no      VKB               21   -16   -18
+    11         430     no      POPN              22   -19
+    12        1008     no      INCOMEEV          37   -51
 
 
 
@@ -1986,21 +2021,21 @@ COEFFICIENT INITIALIZATION SUMMARY
            Defined    Semantic  Coefficient   File number
   Number   at line     Error?    read into     read from   Header
   ---------------------------------------------------------------
-     1        194       no      VDPM                2       VDPM
-     2        207       no      VIPM                2       VIPM
-     3        223       no      EVFM                2       EVFM
-     4        235       no      VDFM                2       VDFM
-     5        246       no      VIFM                2       VIFM
-     6        275       no      VIMS                2       VIMS
-     7        289       no      VWLD                2       VWLD
-     8        361       no      SAVE                2       SAVE
-     9        399       no      VDEP                2       VDEP
-    10        409       no      VKB                 2       VKB 
-    11        428       no      POPN                2       POP 
-    12        440       no      ESUBD               3       ESBD
-    13        446       no      ESUBM               3       ESBM
-    14        453       no      ESUBVA              3       ESBV
-    15       1212       no      RORFLEX             3       RFLX
+     1        195       no      VDPM                2       VDPM
+     2        208       no      VIPM                2       VIPM
+     3        224       no      EVFM                2       EVFM
+     4        236       no      VDFM                2       VDFM
+     5        247       no      VIFM                2       VIFM
+     6        276       no      VIMS                2       VIMS
+     7        290       no      VWLD                2       VWLD
+     8        362       no      SAVE                2       SAVE
+     9        400       no      VDEP                2       VDEP
+    10        410       no      VKB                 2       VKB 
+    11        429       no      POPN                2       POP 
+    12        441       no      ESUBD               3       ESBD
+    13        447       no      ESUBM               3       ESBM
+    14        454       no      ESUBVA              3       ESBV
+    15       1216       no      RORFLEX             3       RFLX
 
 
    
@@ -2008,7 +2043,7 @@ COEFFICIENT INITIALIZATION SUMMARY
  ++ INPUT CHECK SUMMARY
  ======================
 
- Total number of statements is 262.
+ Total number of statements is 267.
  There are NO syntax errors or semantic problems.
 
 
@@ -2114,7 +2149,7 @@ COEFFICIENT INITIALIZATION SUMMARY
 
      E_y (equation number   4)
      E_pms (equation number  23)
-     E_psw (equation number  36)
+     E_psw (equation number  37)
 
  To simplify the 'pm' part of equation 'E_psw', we will set
  
@@ -2124,8 +2159,8 @@ COEFFICIENT INITIALIZATION SUMMARY
  
           -SUM(s,REG,VWLD(i,r,s))
 
-     E_pdw (equation number  37)
-     E_DTBAL (equation number  44)
+     E_pdw (equation number  38)
+     E_DTBAL (equation number  45)
 
  To simplify the 'pm' part of equation 'E_DTBAL', we will set
  
@@ -2457,7 +2492,7 @@ COEFFICIENT INITIALIZATION SUMMARY
             |  using equation 'E_qf                ' (eq. no.  15)
             | 
          6  |  BACKSOLVE
-            |  Variable 'CNTtech_amsirs ' (var. no.  66)
+            |  Variable 'CNTtech_amsirs ' (var. no.  67)
             |  was made available for backsolving
             |  using equation 'E_CNTtech_amsirs    ' (eq. no.  64)
             | 
@@ -2477,7 +2512,7 @@ COEFFICIENT INITIALIZATION SUMMARY
             |  using equation 'E_pf                ' (eq. no.  14)
             | 
         10  |  BACKSOLVE
-            |  Variable 'CNTtotr        ' (var. no.  60)
+            |  Variable 'CNTtotr        ' (var. no.  61)
             |  was made available for backsolving
             |  using equation 'E_CNTtotr           ' (eq. no.  58)
             | 
@@ -2487,7 +2522,7 @@ COEFFICIENT INITIALIZATION SUMMARY
             |  using equation 'E_qfm               ' (eq. no.  17)
             | 
         12  |  BACKSOLVE
-            |  Variable 'CNTalleffr     ' (var. no.  56)
+            |  Variable 'CNTalleffr     ' (var. no.  57)
             |  was made available for backsolving
             |  using equation 'E_CNTalleffr        ' (eq. no.  54)
 
@@ -2532,20 +2567,20 @@ COEFFICIENT INITIALIZATION SUMMARY
     29   | E_psave              | In the condensed system        |         0
     30   | E_pcgdswld           | In the condensed system        |         1
     31   | E_walras_dem         | In the condensed system        |         1
-    32   | E_globalcgds         | In the condensed system        |         1
-    33   | E_walras_sup         | In the condensed system        |         1
-    34   | E_walraslack         | In the condensed system        |         1
-    35   | E_pfactreal          | In the condensed system        |         0
-    36   | E_psw                | In the condensed system        |         0
-    37   | E_pdw                | In the condensed system        |         0
-    38   | E_tot                | In the condensed system        |         0
-    39   | E_qgdp               | In the condensed system        |         0
-    40   | E_qxw                | In the condensed system        |         0
-    41   | E_qxwreg             | In the condensed system        |         0
-    42   | E_qiw                | In the condensed system        |         0
-    43   | E_qiwreg             | In the condensed system        |         0
-    44   | E_DTBAL              | In the condensed system        |         0
-    45   | E_DTBALR             | In the condensed system        |         0
+    32   | E_globalcgds         | In the condensed system        |         0
+    33   | E_globcgdslack       | In the condensed system        |         1
+    34   | E_walras_sup         | In the condensed system        |         1
+    35   | E_walraslack         | In the condensed system        |         1
+    36   | E_pfactreal          | In the condensed system        |         0
+    37   | E_psw                | In the condensed system        |         0
+    38   | E_pdw                | In the condensed system        |         0
+    39   | E_tot                | In the condensed system        |         0
+    40   | E_qgdp               | In the condensed system        |         0
+    41   | E_qxw                | In the condensed system        |         0
+    42   | E_qxwreg             | In the condensed system        |         0
+    43   | E_qiw                | In the condensed system        |         0
+    44   | E_qiwreg             | In the condensed system        |         0
+    45   | E_DTBAL              | In the condensed system        |         0
     46   | E_p                  | In the condensed system        |         0
     47   | E_u                  | In the condensed system        |         0
     48   | E_yev                | In the condensed system        |         0
@@ -2568,12 +2603,14 @@ COEFFICIENT INITIALIZATION SUMMARY
     65   | E_rental             | In the condensed system        |         0
     66   | RORCURRENT           | In the condensed system        |         0
     67   | E_ke                 | In the condensed system        |         0
-    68   | E_rore               | In the condensed system        |         0
-    69   | E_qcgds_alt          | In the condensed system        |         0
-    70   | E_expand             | In the condensed system        |         0
+    68   | E_rorslack           | In the condensed system        |         0
+    69   | E_rore               | In the condensed system        |         0
+    70   | E_rorg               | In the condensed system        |         1
+    71   | E_expand             | In the condensed system        |         0
+    72   | E_DTBALR             | In the condensed system        |         0
 
 
- Maximum number of equations in condensed system is 8
+ Maximum number of equations in condensed system is 9
 
 
 
@@ -2616,67 +2653,70 @@ COEFFICIENT INITIALIZATION SUMMARY
     29   | pva             | You can BACKSOLVE for its values    |         0B
     30   | qva             | You can BACKSOLVE for its values    |         0B
     31   | qim             | In the condensed system             |         0
-    32   | pcgdswld        | In the condensed system             |         1
-    33   | globalcgds      | In the condensed system             |         1
-    34   | walras_dem      | In the condensed system             |         1
-    35   | walras_sup      | In the condensed system             |         1
-    36   | walraslack      | In the condensed system             |         1
-    37   | pfactreal       | In the condensed system             |         0
-    38   | psw             | In the condensed system             |         0
-    39   | pdw             | In the condensed system             |         0
-    40   | tot             | In the condensed system             |         0
-    41   | qgdp            | In the condensed system             |         0
-    42   | qxw             | In the condensed system             |         0
-    43   | qxwreg          | In the condensed system             |         0
-    44   | qiw             | In the condensed system             |         0
-    45   | qiwreg          | In the condensed system             |         0
-    46   | DTBAL           | In the condensed system             |         0
-    47   | DTBALR          | In the condensed system             |         0
-    48   | p               | In the condensed system             |         0
-    49   | u               | In the condensed system             |         0
-    50   | yev             | In the condensed system             |         0
-    51   | EV              | In the condensed system             |         0
-    52   | WEV             | In the condensed system             |         1
-    53   | EV_ALT          | In the condensed system             |         0
-    54   | WEV_ALT         | In the condensed system             |         1
-    55   | CNTpopr         | In the condensed system             |         0
-    56   | CNTalleffr      | You can BACKSOLVE for its values    |         0B
-    57   | CNTalleffir     | In the condensed system             |         0
-    58   | CNTqimisr       | In the condensed system             |         0
-    59   | pxwwld          | In the condensed system             |         1
-    60   | CNTtotr         | You can BACKSOLVE for its values    |         0B
-    61   | CNTcgdsr        | In the condensed system             |         0
-    62   | CNTendwr        | In the condensed system             |         0
-    63   | CNTendwir       | In the condensed system             |         0
-    64   | CNTtechr        | In the condensed system             |         0
-    65   | CNTtech_amsr    | In the condensed system             |         0
-    66   | CNTtech_amsirs  | You can BACKSOLVE for its values    |         0B
-    67   | rental          | In the condensed system             |         0
-    68   | rorc            | In the condensed system             |         0
-    69   | ke              | In the condensed system             |         0
-    70   | rore            | In the condensed system             |         0
-    71   | rorg            | In the condensed system             |         1
-    72   | cgdslack        | In the condensed system             |         0
-    73   | expand          | In the condensed system             |         0
+    32   | cgdslack        | In the condensed system             |         0
+    33   | pcgdswld        | In the condensed system             |         1
+    34   | globalcgds      | In the condensed system             |         1
+    35   | globcgdslack    | In the condensed system             |         1
+    36   | walras_dem      | In the condensed system             |         1
+    37   | walras_sup      | In the condensed system             |         1
+    38   | walraslack      | In the condensed system             |         1
+    39   | pfactreal       | In the condensed system             |         0
+    40   | psw             | In the condensed system             |         0
+    41   | pdw             | In the condensed system             |         0
+    42   | tot             | In the condensed system             |         0
+    43   | qgdp            | In the condensed system             |         0
+    44   | qxw             | In the condensed system             |         0
+    45   | qxwreg          | In the condensed system             |         0
+    46   | qiw             | In the condensed system             |         0
+    47   | qiwreg          | In the condensed system             |         0
+    48   | DTBAL           | In the condensed system             |         0
+    49   | p               | In the condensed system             |         0
+    50   | u               | In the condensed system             |         0
+    51   | yev             | In the condensed system             |         0
+    52   | EV              | In the condensed system             |         0
+    53   | WEV             | In the condensed system             |         1
+    54   | EV_ALT          | In the condensed system             |         0
+    55   | WEV_ALT         | In the condensed system             |         1
+    56   | CNTpopr         | In the condensed system             |         0
+    57   | CNTalleffr      | You can BACKSOLVE for its values    |         0B
+    58   | CNTalleffir     | In the condensed system             |         0
+    59   | CNTqimisr       | In the condensed system             |         0
+    60   | pxwwld          | In the condensed system             |         1
+    61   | CNTtotr         | You can BACKSOLVE for its values    |         0B
+    62   | CNTcgdsr        | In the condensed system             |         0
+    63   | CNTendwr        | In the condensed system             |         0
+    64   | CNTendwir       | In the condensed system             |         0
+    65   | CNTtechr        | In the condensed system             |         0
+    66   | CNTtech_amsr    | In the condensed system             |         0
+    67   | CNTtech_amsirs  | You can BACKSOLVE for its values    |         0B
+    68   | rental          | In the condensed system             |         0
+    69   | rorc            | In the condensed system             |         0
+    70   | ke              | In the condensed system             |         0
+    71   | rore            | In the condensed system             |         0
+    72   | rorg            | In the condensed system             |         1
+    73   | rorslack        | In the condensed system             |         0
+    74   | globrorslack    | In the condensed system             |         1
+    75   | expand          | In the condensed system             |         0
+    76   | DTBALR          | In the condensed system             |         0
 
 
- Maximum number of variables in condensed system is 9
+ Maximum number of variables in condensed system is 11
 
  
 
               Summary of model
               ----------------
 
- There are 58 equations left in the CONDENSED model.
+ There are 60 equations left in the CONDENSED model.
  0 equations have been used to SUBSTITUTE out variables.
  12 equations have been used to BACKSOLVE for variables.
- The entire model contains 70 equations.
+ The entire model contains 72 equations.
 
- There are 61 variables left in the CONDENSED model.
+ There are 64 variables left in the CONDENSED model.
  0 variables have been SUBSTITUTED out.
  0 variables have been OMITTED.
  You can BACKSOLVE for 12 variables.
- The entire model contains 73 variables.
+ The entire model contains 76 variables.
 
 
  ******************************************************************************
@@ -2715,7 +2755,7 @@ COEFFICIENT INITIALIZATION SUMMARY
   --------------------------
   
 ! ( Program is 'gtapmini.for'.)
- (Total number of lines of code is 34843.)
+ (Total number of lines of code is 35880.)
 
  This program
      o can create the Equations file (for the condensed system)

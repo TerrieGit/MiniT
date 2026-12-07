@@ -10,7 +10,8 @@ exogenous
           ams 
           tms
           qo(ENDW,REG)
-          cgdslack  ;
+          rorslack  
+          globcgdslack ;
 Rest Endogenous ;
 
 Shock pcgdswld = uniform 10;

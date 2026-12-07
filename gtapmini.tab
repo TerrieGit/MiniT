@@ -109,7 +109,8 @@ Set
 Subset
     PRODN is subset of NSAV;
 Set
-    ENDWC # capital endowment commodity # (capital);
+    ENDWC # capital endowment commodity # 
+    read elements from file GTAPSETS header "ENDC";
 Subset
     ENDWC is subset of ENDW;
 
@@ -772,16 +773,17 @@ Equation E_qoENDW
 
 >!
 
-! Special set for fixing trade balance !
-Set ONE # Last region # = (all,r,REG: $POS(r) = maxs(rr, REG, $POS(rr)));
-Set REGBUTONE # all regions except Last region # = REG - ONE ;
 
 ! Global savings and global investment is used to check walras law and pcgdswld
  is defined as the numeraire. !
+Variable (all,r,REG)
+    cgdslack(r) # Endogenous if want ROR method #;
 Variable
     pcgdswld # world average price of capital goods (net investment weights) #;
 Variable
     globalcgds # global supply of capital goods for NET investment #;
+Variable
+    globcgdslack # global supply of capital goods for NET investment slack #;
 Variable
     walras_dem # demand in the omitted market--global demand for savings #;
 Variable
@@ -818,8 +820,15 @@ Equation E_walras_dem
     GLOBINV * walras_dem = sum(r,REG, SAVE(r) * [psave(r) + qsave(r)]);
 
 Equation E_globalcgds
+# either gross investment or expected rate of return in region r (HT 59) #
+(all,r,REG)
+    [[REGINV(r) / NETINV(r)] * qcgds(r) - [VDEP(r) / NETINV(r)] * kb(r)]
+        = globalcgds + cgdslack(r)  ;
+
+Equation E_globcgdslack
 # either expected global rate of return or global net investment (HT 11) #
-    globalcgds = sum(r,REG, [REGINV(r) / GLOBINV] * qcgds(r) - [VDEP(r) / GLOBINV] * kb(r));
+    globalcgds = sum(r,REG, [REGINV(r) / GLOBINV] * qcgds(r) - [VDEP(r) / GLOBINV] * kb(r))
+    + globcgdslack ;
 
 ! check on walras law!
 Equation E_walras_sup
@@ -958,13 +967,6 @@ Equation E_DTBAL
                    * (qxs(i,r,s) + pcif(i,r,s)))) 
         - sum(s,REG, sum(i,TRAD, VWLD(i,s,r) /100 
                    * (qxs(i,s,r) + pcif(i,s,r))))) ;
-
-Variable (change)(all,r,REG)
-    DTBALR(r) # change in ratio of trade balance to regional income #;
-Equation E_DTBALR
-# change in ratio of trade balance to regional income #
-(all,r,REG)
-    100 * INCOME(r) * DTBALR(r) = 100 * DTBAL(r) - TBAL(r) * y(r);
 
 !<
     -----------------------
@@ -1155,7 +1157,8 @@ Equation E_CNTtech_amsirs
 !<
     Add-on modules:
         A.  Alternative investment method
-        B.  Long run closure
+        B.  Trade balance closure
+        C.  Long run closure
 >!
 !<
     ---------------------------------
@@ -1181,8 +1184,7 @@ Equation E_rental
 Coefficient (all,r,REG)
     GRNETRATIO(r) # ratio of GROSS/NET rates of return on capital in r #;
 Formula (all,r,REG)
-    GRNETRATIO(r)
-        = sum(k,ENDWC, VOM(k,r))
+    GRNETRATIO(r) = sum(k,ENDWC, VOM(k,r))
         / [sum(k,ENDWC, VOM(k,r)) - VDEP(r)];
 
 Equation RORCURRENT
@@ -1204,7 +1206,9 @@ Variable (all,r,REG)
 Variable
     rorg # global net rate of return on capital stock #;
 Variable (all,r,REG)
-    cgdslack(r) # Exogenous if want ROR method #;
+    rorslack(r) # Exogenous if want ROR method #;
+Variable 
+    globrorslack #slack variable on rorg - must be endogenous if want ROR method #;
 
 Coefficient (parameter)(all,r,REG)
     RORFLEX(r)
@@ -1220,15 +1224,19 @@ Read
     to respond to changes in expected rates of return.
 >!
 
+Equation E_rorslack
+# expected rate of return depends on the current return and investment (HT 58) #
+(all,r,REG)
+    rore(r) = rorc(r) - RORFLEX(r) * [ke(r) - kb(r)]  ;
+
 Equation E_rore
 # expected rate of return depends on the current return and investment (HT 58) #
 (all,r,REG)
-    rore(r) = rorc(r) - RORFLEX(r) * [ke(r) - kb(r)];
+    rore(r) = rorg + rorslack(r) ;
 
-Equation E_qcgds_alt
+Equation E_rorg
 # expected rates equalize (in % changes)  #
-(all,r,REG)
-    rore(r) = rorg + cgdslack(r) ;
+    rorg = sum(r,REG, [NETINV(r) / GLOBINV] * rore(r)) + globrorslack ;
 
 !<
     ---------------------------------
@@ -1243,4 +1251,21 @@ Equation E_expand
 # change in investment levels relative to endowment stock #
 (all,k,ENDWC)(all,r,REG)
     expand(k,r) = qcgds(r) - qo(k,r);
+
+!<
+    --------------------------
+    C.  Trade Balance closure
+    --------------------------
+>!
+
+! Special set for fixing trade balance !
+Set ONE # Last region # = (all,r,REG: $POS(r) = maxs(rr, REG, $POS(rr)));
+Set REGBUTONE # all regions except Last region # = REG - ONE ;
+
+Variable (change)(all,r,REG)
+    DTBALR(r) # change in ratio of trade balance to regional income #;
+Equation E_DTBALR
+# change in ratio of trade balance to regional income #
+(all,r,REG)
+    100 * INCOME(r) * DTBALR(r) = 100 * DTBAL(r) - TBAL(r) * y(r);
 
