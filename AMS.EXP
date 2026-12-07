@@ -11,7 +11,8 @@ exogenous
           ams 
           tms
           qo(ENDW,REG)
-          cgdslack  ;
+          cgdslack  
+          globrorslack ;
 Rest Endogenous ;
  Shock ams(TRAD,REG,REG) = uniform 5;
 

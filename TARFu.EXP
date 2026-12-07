@@ -11,7 +11,8 @@ exogenous
           ams 
           tms
           qo(ENDW,REG)
-          cgdslack  ;
+          cgdslack  
+          globrorslack ;
 Rest Endogenous ;
 swap qo("UnSkLab",REG)=pfactreal("UnSkLab",REG);
 Shock tms(TRAD,REG,REG) = target% 0 from file tms.shk;
