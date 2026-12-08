@@ -1,9 +1,10 @@
 file gtapPARM = default.prm;
 Verbal Description =
-Numeraire shock with cgds and TBAL linked to income;
-Method = Johansen;
-Steps = 1;
+Reduced trade costs;
+Method = Gragg;
+Steps = 2 4 6;
 automatic accuracy = no;
+subintervals = 1;
 exogenous
           pop
           pcgdswld
@@ -13,9 +14,7 @@ exogenous
           cgdslack  
           globrorslack ;
 Rest Endogenous ;
-
-
-Shock pcgdswld = uniform 10;
+ Shock ams(TRAD,REG,REG) = uniform 5;
 
 !@ contents of CMFStart when this EXP file was last saved
 !@ below is a record only....not read by RunGTAP

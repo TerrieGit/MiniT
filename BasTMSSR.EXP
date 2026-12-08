@@ -1,6 +1,6 @@
 file gtapPARM = default.prm;
 Verbal Description =
-Reduced trade costs;
+Free Trade with base closure and unemployment;
 Method = Gragg;
 Steps = 2 4 6;
 automatic accuracy = no;
@@ -14,7 +14,14 @@ exogenous
           cgdslack  
           globrorslack ;
 Rest Endogenous ;
- Shock ams(TRAD,REG,REG) = uniform 5;
+swap qo("UnSkLab",REG)=pfactreal("UnSkLab",REG);
+Shock tms(TRAD,REG,REG) = target% 0 from file tms.shk;
+Subtotal tms(TRAD,REG,"USA")
+ =   tms(TRAD,REG,"USA") changes ;
+Subtotal tms(TRAD,REG,"China")
+ =   tms(TRAD,REG,"EU") changes ;
+Subtotal tms(TRAD,REG,"ROW")
+ =   tms(TRAD,REG,"ROW") changes ;
 
 !@ contents of CMFStart when this EXP file was last saved
 !@ below is a record only....not read by RunGTAP
@@ -25,5 +32,5 @@ Rest Endogenous ;
 !@ NDS = yes;  ! no displays
 !@ Extrapolation accuracy file = NO ; ! No XAC file
 !@ !servants=1; ! use 2 processors at once, if possible
-!@ 
+!@ Assertions = warn;
 !@ end of CMFSTART part

@@ -1,6 +1,6 @@
 file gtapPARM = default.prm;
 Verbal Description =
-Removal of tariffs with unemployment;
+Numeraire with cgds determined by fixed DTBALR;
 Method = Gragg;
 Steps = 2 4 6;
 automatic accuracy = no;
@@ -11,18 +11,10 @@ exogenous
           ams 
           tms
           qo(ENDW,REG)
-          cgdslack  
-          globrorslack ;
+          DTBALR(REGBUTONE)
+          globcgdslack globrorslack ;
 Rest Endogenous ;
-swap qo("UnSkLab",REG)=pfactreal("UnSkLab",REG);
-Shock tms(TRAD,REG,REG) = target% 0 from file tms.shk;
-Subtotal tms(TRAD,REG,"USA")
- =   tms(TRAD,REG,"USA") changes ;
-Subtotal tms(TRAD,REG,"China")
- =   tms(TRAD,REG,"EU") changes ;
-Subtotal tms(TRAD,REG,"ROW")
- =   tms(TRAD,REG,"ROW") changes ;
-
+ Shock pcgdswld = 10;
 
 !@ contents of CMFStart when this EXP file was last saved
 !@ below is a record only....not read by RunGTAP
@@ -33,5 +25,5 @@ Subtotal tms(TRAD,REG,"ROW")
 !@ NDS = yes;  ! no displays
 !@ Extrapolation accuracy file = NO ; ! No XAC file
 !@ !servants=1; ! use 2 processors at once, if possible
-!@ 
+!@ Assertions = warn;
 !@ end of CMFSTART part

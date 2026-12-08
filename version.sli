@@ -1,5 +1,5 @@
 #TMDATE
-at 14:16:39 on 07-DEC-2026              
+at 14:52:51 on 08-DEC-2026              
 #AVAIL
 y n y     0
 #LEV4
@@ -7,9 +7,9 @@ y n y     0
     1    0    0    3
 #VBDSC
     3
-Numeraire with cgds determined by ror                                          
-[Solution method is euler. Steps = 1.]                                         
-[CMF file: macroNUM.cmf]                                                       
+Numeraire with cgds determined by fixed DTBALR                                 
+[Solution method is gragg. Steps = 2,4,6.]                                     
+[CMF file: tbalNUM.cmf]                                                        
 #SETS
    10
     1 REG              3  k regions in the model
@@ -200,13 +200,16 @@ USA
    71 rore                     3     1 N expected net rate of return on capital stock in r
     1
    72 rorg                     1     0 N global net rate of return on capital stock
-   73 rorslack                 3     1 X Exogenous if want ROR method
+   73 rorslack                 3     1 N Exogenous if want ROR method
     1
-   74 globrorslack             1     0 Nslack variable on rorg - must be endogenous if want ROR method
+   74 globrorslack             1     0 Xslack variable on rorg - must be endogenous if want ROR method
    75 expand                   3     2 N change in investment levels relative to endowment stock
     8    1
-   76 DTBALR                   3     1 N change in ratio of trade balance to regional income
+   76 DTBALR                   3     1 x change in ratio of trade balance to regional income
     1
+        2
+        1        2
+        0        0
 #VCSTAT
 cccbcbbccbcbccccccccccccccbbbbcccccccccc
 ccccccccccccccccbcccbcccccbccccccccc
