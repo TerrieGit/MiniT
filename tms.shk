@@ -1,5 +1,5 @@
 
- ! This file was created at 14:52:51 on 08-DEC-2026 by the program
+ ! This file was created at 14:59:36 on 11-DEC-2026 by the program
  !  <shocks.for 02-DEC-2026> [shocks.tab,TABmate.sif]
  ! which accesses some of the routines in the GEMPACK software release
  !  <GEMPACK Release 12.1.004   January 2020>
@@ -31,7 +31,7 @@
 ! The matrix TMS_HAT(%1,%2,"China")  with %1 in TRAD_COMM and %2 in REG. +++++
 
 ! %2=China           USA             ROW
-  0.0000000      -10.067101      -7.6031647    ! %1=Agric
+  0.0000000      -10.067101      -7.6031542    ! %1=Agric
 -1.31130044E-04  -3.9899867      -1.4696959    ! %1=Manuf
   0.0000000       0.0000000       0.0000000    ! %1=services
 
@@ -39,13 +39,13 @@
 
 ! %2=China           USA             ROW
  -3.8895226       0.0000000      -1.7221512    ! %1=Agric
- -2.7983539       0.0000000     -0.99652499    ! %1=Manuf
-  0.0000000       0.0000000       0.0000000    ! %1=services
+ -2.7983539      5.96046493E-06 -0.99652499    ! %1=Manuf
+ 5.96046493E-06   0.0000000     -1.19209271E-05! %1=services
 
 ! The matrix TMS_HAT(%1,%2,"ROW")  with %1 in TRAD_COMM and %2 in REG. +++++++
 
 ! %2=China           USA             ROW
  -9.0756388      -8.1472054      -4.7810459    ! %1=Agric
  -4.0309787      -1.2570451      -1.0853877    ! %1=Manuf
--1.78810733E-03   0.0000000     -1.09671347E-03! %1=services
+-2.47949176E-03   0.0000000     -1.09671347E-03! %1=services
 

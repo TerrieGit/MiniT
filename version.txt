@@ -22,6 +22,7 @@ The mini model is useful as a tool for learning some of the basics in the GTAP m
 - numeraire is pcgdswld
 - investment in all regions increases with global savings/investment (eqivalent to RORDELTA = 0 in GTAP model)
 
+Std closure (gtapmini.exp and BASE***.exp)
 Exogenous variables include:
           pop - population
           pcgdswld - numeraire
@@ -29,6 +30,16 @@ Exogenous variables include:
           tms - bilateral tariff
           qo(ENDW_COMM,REG) - supply of endowments/factors of production
           cgdslack globrorslack
+
+Alternate closures available:
+- unemployment (base***SR.exp)
+- trade balance fixed (Tbal***.exp)
+- Rate of return method (macro***.exp)
+- long run (mac***LR.exp)
+
+Experiments
+***TMS**.exp - Free trade experiments
+***AMS**.exp - AMS shock experiments
 
 Database:
 The model is run using a special version of the GTAP database with taxes and transport margins removed.  
