@@ -1,27 +1,37 @@
-!_______________________________SHOCKS.TAB FILE ______________________________!
-!                                                                             !
-!                           Shocks file for GTAPMini                          !
-!_____________________________________________________________________________!
-!-----------------------------------------------------------------------------!
-! HISTORY of SHOCKS.TAB                                                       !
-!-----------------------------------------------------------------------------!
-! Version 1    July 1994   (Used in GTAP Short Course, July-August 1994)
-  Version 2    Nov. 1995   (Augments endowments to accommodate v.4 data.
-			    Display file is also eliminated, since this
-                            information can be accessed via GTAPVIEW)    
-               Feb, 2006    removed "max size" keywords,
-                            turned comments into # ... # text  
-  Version 3    October 2019 revised for mini GTAP!
+!<
+    ==================================
+    SHOCKS.TAB for MiniT model
+    Mini Trade model (MiniT)
+    November 2026
+    Terrie L. Walmsley
+    Based on GTAP Version 6.2
+    ==================================
+
+    MiniT: Terrie Walmsley
+
+    --------------------
+    HISTORY of this file
+    --------------------
+    Version 1    July 1994   (Used in GTAP Short Course, July-August 1994)
+    Version 2    Nov. 1995   (Augments endowments to accommodate v.4 data.
+			                 Display file is also eliminated, since this
+                             information can be accessed via GTAPVIEW)    
+                 Feb, 2006   removed "max size" keywords,
+                             turned comments into # ... # text  
+  Version 3      Oct 2019    revised for MiniT Model
+  Version 4      Nov 2026    updated MiniT model and extras!
 
 !-----------------------------------------------------------------------------!
-! This file reads in any of the GTAP data sets and associated set
+! This file reads in any of the MiniT data sets and associated set
   specifications and computes the shocks needed to remove existing policies.
   These shocks are written to text files which may then be edited in order to
   achieve partial liberalization. Or, make your own version of this 
   program to compute your special shocks !
 !-----------------------------------------------------------------------------!
 
-File GTAPSETS # File with set specification #;
+File 
+    GTAPSETS # File with set specification #;
+    GTAPDATA # The file containing all base data. #;
 
 Set
  REG # Regions # read elements from file GTAPSETS header "H1";
@@ -38,60 +48,55 @@ Subset
  PROD_COMM is subset of NSAV_COMM;
  ENDWC_COMM is subset of NSAV_COMM;
 
-!-----------------------------------------------------------------------------!
-! FILES                                                                       !
-!-----------------------------------------------------------------------------!
+!--------------------------------------------------!
+! base revenues and expenditures at agent's prices !
+!--------------------------------------------------!
 
-File GTAPDATA # The file containing all base data. #;
+Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)             
+    VIMS(i,s,r) # Imports of commodity i from s to r, valued at domestic market prices #;
 
-!-----------------------------------------------------------------------------!
-!              base revenues and expenditures at agent's prices               !
-!-----------------------------------------------------------------------------!
+Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)             
+    VWLD(i,s,r) # Imports of commodity i from s to r, valued cif (tradeables only)  #;
 
-Coefficient
- (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)             VIMS(i,r,s)
-     # Imports of commodity i from r to s, valued at domestic market prices #;
-
- (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)             VWLD(i,r,s)
-     # Imports of commodity i from r to s, valued cif (tradeables only)  #;
-
-!-----------------------------------------------------------------------------!
-!                   Reading basedata.                                         !
-!-----------------------------------------------------------------------------!
+!------------------!
+! Reading basedata !
+!------------------!
 
 Read
  VIMS from file GTAPDATA header "VIMS";
  VWLD from file GTAPDATA header "VWLD";
 
-!-----------------------------------------------------------------------------!
-!                   DERIVATIVES OF THE BASE DATA                              !
-!-----------------------------------------------------------------------------!
+!------------------------------!
+! DERIVATIVES OF THE BASE DATA !
+!------------------------------!
 
 Zerodivide default 1;
 
-Coefficient  (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)  TMS_L(i,r,s)
- # benchmark power: tax on imports of i from r into s #;
-Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-     TMS_L(i,r,s) = VIMS(i,r,s)/VWLD(i,r,s);
-Coefficient  (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)  TMS_HAT(i,r,s)
- # shock to remove tax on imports of i from r into s #;
-Formula  (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-     TMS_HAT(i,r,s) = 100*[1-TMS_L(i,r,s)] / TMS_L(i,r,s);
+Coefficient  (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)  
+    TMS_L(i,s,r) # benchmark power: tax on imports of i from s into r #;
+Formula (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     TMS_L(i,s,r) = VIMS(i,s,r)/VWLD(i,s,r);
+Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)  
+    TMS_HAT(i,s,r) # shock to remove tax on imports of i from s into r #;
+Formula (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     TMS_HAT(i,s,r) = 100*[1-TMS_L(i,s,r)] / TMS_L(i,s,r);
 
-File (new,text) TOHAT  # The file with shocks to obtain TO = 1  #;
-File (new,text) TFHAT  # The file with shocks to obtain TF = 1  #;
-File (new,text) TPIHAT # The file with shocks to obtain TPI = 1 #;
-File (new,text) TPDHAT # The file with shocks to obtain TPD = 1 #;
-File (new,text) TGIHAT # The file with shocks to obtain TGI = 1 #;
-File (new,text) TGDHAT # The file with shocks to obtain TGD = 1 #;
-File (new,text) TFIHAT # The file with shocks to obtain TFI = 1 #;
-File (new,text) TFDHAT # The file with shocks to obtain TFD = 1 #;
-File (new,text) TXSHAT # The file with shocks to obtain TXS = 1 #;
-File (new,text) TMSHAT # The file with shocks to obtain TMS = 1 #;
+File 
+    (new,text) TOHAT  # The file with shocks to obtain TO = 1  #;
+    (new,text) TFHAT  # The file with shocks to obtain TF = 1  #;
+    (new,text) TPIHAT # The file with shocks to obtain TPI = 1 #;
+    (new,text) TPDHAT # The file with shocks to obtain TPD = 1 #;
+    (new,text) TGIHAT # The file with shocks to obtain TGI = 1 #;
+    (new,text) TGDHAT # The file with shocks to obtain TGD = 1 #;
+    (new,text) TFIHAT # The file with shocks to obtain TFI = 1 #;
+    (new,text) TFDHAT # The file with shocks to obtain TFD = 1 #;
+    (new,text) TXSHAT # The file with shocks to obtain TXS = 1 #;
+    (new,text) TMSHAT # The file with shocks to obtain TMS = 1 #;
 ! nb, RunGTAP requires the logical file names above !  
 
 Write TMS_HAT to file TMSHAT;
 
-!_____________________________________________________________________________!
-!                                                                             !
-!_______________________End of TABLO File SHOCKS.TAB__________________________!
+!------------------------------!
+! End of TABLO File SHOCKS.TAB !
+!------------------------------!
+

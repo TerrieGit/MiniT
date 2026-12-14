@@ -16,7 +16,7 @@ WELVIEW               Out    n  HAR
 #TABFILE
 decomp.tab
 #TMDATE
-at 14:05:55 on 07-DEC-2026
+at 17:07:51 on 12-DEC-2026
 #STIFILE
 TABmate.sif
 #SETS
@@ -49,13 +49,13 @@ import
      0
 #COEFFICIENTS
    20
-    1 BVWLD           3 r y n  exports of i from r to s at market prices (tradeables only)
+    1 BVWLD           3 r y n  exports of i from s to r at market prices (tradeables only)
     2    1    1
-    2 UVWLD           3 r y n  exports of i from r to s at market prices (tradeables only)
+    2 UVWLD           3 r y n  exports of i from s to r at market prices (tradeables only)
     2    1    1
-    3 BVIMS           3 r y n  imports of i from r to s at domestic market prices
+    3 BVIMS           3 r y n  imports of i from s to r at domestic market prices
     2    1    1
-    4 UVIMS           3 r y n  imports of i from r to s at domestic market prices
+    4 UVIMS           3 r y n  imports of i from s to r at domestic market prices
     2    1    1
     5 CNTalleffr      1 r y n  total contribution to regional EV of allocative effects
     1
@@ -73,21 +73,21 @@ import
     1    5
    12 CNTqimisr       3 r y n  contrib. to WEV of changes in imports of i from srce s to dest r
     2    1    1
-   13 TTAX            4 r n n
+   13 qxs             3 r y n  export sales of commodity i from s to region r
+    2    1    1
+   14 TTAX            4 r n n  Trade tax contributions
     2    1    1    7
-   14 BIMTAX          3 r n n
+   15 BIMTAX          3 r n n  Beginning tariff rate
     2    1    1
-   15 UIMTAX          3 r n n
+   16 UIMTAX          3 r n n  Updated tariff rate
     2    1    1
-   16 qxs             3 r y n  export sales of commodity i from r to region s
-    2    1    1
-   17 TRADE           5 r n n
+   17 TRADE           5 r n n Trade contribution to welfare
     2    1    1    8    9
    18 CNTendwir       2 r y n  contribution to regional EV of changes in ENDW i
     4    1
    19 CNTendw         2 r n n  contribution to welfare by ENDW i in region r
     1    4
-   20 Ctech_amsirs    3 r y n
+   20 Ctech_amsirs    3 r y n  Tech change contribution to welfare
     2    1    1
 #EQUATIONS
     0
@@ -113,9 +113,9 @@ import
      1
    10    10 CNTcgdsr          2 GTAPSOL              CGDS a h     1
      1
-   11    12 CNTqimisr         2 GTAPSOL              QIMS a h     3
+   11    13 qxs               2 GTAPSOL              qxs  a h     3
      2     1     1
-   12    16 qxs               2 GTAPSOL              qxs  a h     3
+   12    12 CNTqimisr         2 GTAPSOL              QIMS a h     3
      2     1     1
    13    18 CNTendwir         2 GTAPSOL              ENDI a h     2
      4     1
@@ -134,73 +134,73 @@ import
 #NCVARIABLES
     0
 #STATEMENTS
-      29   1 fl                                                 30  45    0 n
-      31   1 fl                                                 32  55    0 n
-      33   1 fl                                                 34  47    0 n
-      35   1 fl                                                 36  57    0 n
-      37   1 fl                                                 38  55    0 n
-      47   1 st REG                                             49  49    0 n
-      50   1 st TRAD                                            52  49    0 n
-      53   1 st CGDS                                            55  49    0 n
-      56   1 st ENDW                                            58  49    0 n
-      64   1 st COLUMN                                          65  59    0 n
-      66   1 st TECHTYPE                                        67  21    0 n
-      68   1 st TYPE                                            69  15    0 n
-      70   1 st COL                                             71  42    0 n
-      72   1 st DIREC                                           73  18    0 n
-      83   1 cs BVWLD                                           85  68    0 n
-      86   1 rd BVWLD                a                          87  43    0 n
-      88   1 cs UVWLD                                           90  68    0 n
-      91   1 rd UVWLD                a                          92  45    0 n
-      94   1 cs BVIMS                                           95  72    0 n
-      96   1 rd BVIMS                a                          97  43    0 n
-      99   1 cs UVIMS                                          100  72    0 n
-     101   1 rd UVIMS                a                         102  45    0 n
-     120   1 cs CNTalleffr                                     122  64    0 n
-     123   1 rd CNTalleffr           a                         124  47    0 n
-     126   1 cs CNTendwr                                       128  59    0 n
-     129   1 rd CNTendwr             a                         130  45    0 n
-     132   1 cs CNTtechr                                       134  60    0 n
-     135   1 rd CNTtechr             a                         136  45    0 n
-     138   1 cs CNTpopr                                        140  60    0 n
-     141   1 rd CNTpopr              a                         142  44    0 n
-     144   1 cs CNTtotr                                        146  69    0 n
-     147   1 rd CNTtotr              a                         148  44    0 n
-     150   1 cs CNTcgdsr                                       152  68    0 n
-     153   1 rd CNTcgdsr             a                         154  45    0 n
-     156   1 cs WELFARE                                        157  56    0 n
-     158   1 fm                                                159  42    0 n
-     160   1 fm                                                161  39    0 n
-     162   1 fm                                                163  39    0 n
-     164   1 fm                                                165  37    0 n
-     166   1 fm                                                167  38    0 n
-     168   1 fm                                                169  39    0 n
-     171   1 wr WELFARE              a                         173  41    0 n
-     183   1 cs CNTqimisr                                      185  73    0 n
-     186   1 rd CNTqimisr            a                         187  46    0 n
-     189   1 cs TTAX                                           190  18    0 n
-     191   1 fm                                                192  37    0 n
-     194   1 cs BIMTAX                                         195  18    0 n
-     196   1 fm                                                197  71    0 n
-     199   1 cs UIMTAX                                         200  18    0 n
-     201   1 fm                                                202  71    0 n
-     204   1 cs qxs                                            205  66    0 n
-     206   1 rd qxs                  a                         207  39    0 n
-     209   1 cs TRADE                                          210  21    0 n
-     211   1 fm                                                212  56    0 n
-     213   1 fm                                                214  67    0 n
-     215   1 fm                                                216  53    0 n
-     217   1 fm                                                218  53    0 n
-     220   1 wr TRADE                a                         222  53    0 n
-     231   1 cs CNTendwir                                      232  72    0 n
-     233   1 rd CNTendwir            a                         234  46    0 n
-     236   1 cs CNTendw                                        237  67    0 n
-     238   1 fm                                                239  34    0 n
-     240   1 wr CNTendw              a                         242  55    0 n
-     254   1 cs Ctech_amsirs                                   255  24    0 n
-     256   1 rd Ctech_amsirs         a                         257  49    0 n
-     258   1 wr Ctech_amsirs         a                         260  64    0 n
-     258   1 en Ctech_amsirs         a                         260  64    0 n
+      33   1 fl                                                 34  45    0 n
+      35   5 fl                                                 35  55    0 n
+      36   5 fl                                                 36  47    0 n
+      37   5 fl                                                 37  57    0 n
+      38   5 fl                                                 38  61    0 n
+      46   1 st REG                                             47  78    0 n
+      48   5 st TRAD                                            48  77    0 n
+      49   5 st CGDS                                            49  84    0 n
+      50   5 st ENDW                                            50  80    0 n
+      57   1 st COLUMN                                          58  59    0 n
+      59   5 st TECHTYPE                                        59  21    0 n
+      60   5 st TYPE                                            60  15    0 n
+      61   5 st COL                                             61  42    0 n
+      62   5 st DIREC                                           62  18    0 n
+      72   1 cs BVWLD                                           73  81    0 n
+      74   1 cs UVWLD                                           75  80    0 n
+      76   1 cs BVIMS                                           77  72    0 n
+      78   1 cs UVIMS                                           79  72    0 n
+      81   1 rd BVWLD                a                          82  43    0 n
+      83   5 rd UVWLD                a                          83  45    0 n
+      84   5 rd BVIMS                a                          84  43    0 n
+      85   5 rd UVIMS                a                          85  45    0 n
+     103   1 cs CNTalleffr                                     104  78    0 n
+     105   1 cs CNTendwr                                       106  71    0 n
+     107   1 cs CNTtechr                                       108  72    0 n
+     109   1 cs CNTpopr                                        110  71    0 n
+     111   1 cs CNTtotr                                        112  80    0 n
+     113   1 cs CNTcgdsr                                       114  80    0 n
+     116   1 rd CNTalleffr           a                         117  47    0 n
+     118   5 rd CNTendwr             a                         118  45    0 n
+     119   5 rd CNTtechr             a                         119  45    0 n
+     120   5 rd CNTpopr              a                         120  44    0 n
+     121   5 rd CNTtotr              a                         121  44    0 n
+     122   5 rd CNTcgdsr             a                         122  45    0 n
+     124   1 cs WELFARE                                        125  56    0 n
+     126   1 fm                                                127  42    0 n
+     128   1 fm                                                129  39    0 n
+     130   1 fm                                                131  39    0 n
+     132   1 fm                                                133  37    0 n
+     134   1 fm                                                135  38    0 n
+     136   1 fm                                                137  39    0 n
+     139   1 wr WELFARE              a                         140  41    0 n
+     150   1 cs CNTqimisr                                      151  90    0 n
+     152   1 cs qxs                                            153  66    0 n
+     155   1 rd qxs                  a                         156  39    0 n
+     157   5 rd CNTqimisr            a                         157  46    0 n
+     159   1 cs TTAX                                           160  46    0 n
+     161   1 fm                                                162  37    0 n
+     164   1 cs BIMTAX                                         165  44    0 n
+     166   1 fm                                                167  71    0 n
+     169   1 cs UIMTAX                                         170  42    0 n
+     171   1 fm                                                172  71    0 n
+     174   1 cs TRADE                                          175  53    0 n
+     176   1 fm                                                177  56    0 n
+     178   1 fm                                                179  67    0 n
+     180   1 fm                                                181  53    0 n
+     182   1 fm                                                183  53    0 n
+     185   1 wr TRADE                a                         186  53    0 n
+     194   1 cs CNTendwir                                      195  72    0 n
+     196   1 rd CNTendwir            a                         196  47    0 n
+     198   1 cs CNTendw                                        199  67    0 n
+     200   1 fm                                                201  34    0 n
+     202   1 wr CNTendw              a                         203  55    0 n
+     214   1 cs Ctech_amsirs                                   215  64    0 n
+     216   1 rd Ctech_amsirs         a                         216  50    0 n
+     217   1 wr Ctech_amsirs         a                         218  64    0 n
+     217   1 en Ctech_amsirs         a                         218  64    0 n
 #GPVER
   121004
 #PRVER

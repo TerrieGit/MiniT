@@ -1,12 +1,14 @@
 !<
-    =============================
-    GTAPMini
-    The GTAP Modeling Framework  
-    GTAPVIEW.TAB FILE            
-    =============================
+    ==================================
+    GTAPVIEW.TAB for MiniT model
+    Mini Trade model (MiniT)
+    November 2026
+    Terrie L. Walmsley
+    Based on GTAP Version 6.2
+    ==================================
 
     Authored by Thomas Hertel, Melanie Bacou,and Wusheng Yu
-    Adapted to GTAPmini by Terrie Walmsley 
+    MiniT: Terrie Walmsley
    
     --------------------
     History of this file
@@ -22,6 +24,8 @@
     July, 2003: Changed element "prod" of set SALES to "prd"
                 to be compatible with Release 8.0 of GEMPACK
     October 2019: revised for GTAPMini (Terrie L. Walmsley)
+    November 2026: revised for version 2: Changed some notation to help 
+          with documentation.
 
     --------------------------------------
     Overview of the GTAPVIEW.TAB structure
@@ -37,6 +41,7 @@
     Write statements of the Derivatives
     Computation of Initial Tax Rates
     Appendix: Derived Elasticities of demands
+    Appendix: Trade indexes
 
 >!
 
@@ -48,15 +53,10 @@
 
 File
     GTAPDATA # File containing all base data #;
-File
     GTAPSETS # File with set specification #;
-File
     GTAPPARM # File containing behavioral prameters #;
-   ! above not actually used, but must leave in !
-File (new)
-    GTAPVIEW # File with headers for viewing #;
-File (new)
-    TAXRATES # File with headers for viewing initial tax rates #;
+    (new) GTAPVIEW # File with headers for viewing #;
+    (new) TAXRATES # File with headers for viewing initial tax rates #;
 
 !<
     ----
@@ -65,28 +65,16 @@ File (new)
 >!
 
 Set
-    REG # Regions in the model #
-    maximum size 10 read elements from file GTAPSETS header "H1";
-Set
-    TRAD # Traded commodities #
-    maximum size 10 read elements from file GTAPSETS header "H2";
-Set
-    CGDS # Capital goods commodities #
-    maximum size 1  read elements from file GTAPSETS header "H9";
-Set
-    ENDW # Endowment commodities #
-    maximum size 5  read elements from file GTAPSETS header "H6";
-Set
-    ENDWC # Capital Endowment Commodity # (capital);
-Set
+    REG # Regions in the model # read elements from file GTAPSETS header "H1";
+    TRAD # Traded commodities # read elements from file GTAPSETS header "H2";
+    CGDS # Capital goods commodities # read elements from file GTAPSETS header "H9";
+    ENDW # Endowment commodities # read elements from file GTAPSETS header "H6";
+    ENDWC # Capital Endowment Commodity # read elements from file GTAPSETS header "ENDC";
     PRODN # PRODUCED COMMODITIES  # = TRAD union CGDS;
-Set
     DEMD # DEMANDED COMMODITIES # = ENDW union TRAD;
-Set
     NSAV # NON-SAVINGS COMMODITIES # = DEMD union CGDS;
 Subset
     PRODN is subset of NSAV;
-Subset
     ENDWC is subset of NSAV;
 
 !<
@@ -94,18 +82,16 @@ Subset
     Supplementary sets for "toggles" in VIEWHAR
 >!
 
-Set GDPEXPEND(cons,inv,exp,imp);
-Set GDPSOURCE(fact,tax,depr);
-Set CAPACCT(save,inv);
-Set CURACCT(exp,imp);
-Set OUT(dom,export);
-!
-July 2003.Changed "prod" to "prd" to be compatible with Release 8.0 of GEMPACK
-!
-Set SALES(prd,cons);
-Set DIR(domestic,imported);
-Set PURCHVALUE(mktexp,comtax);
-Set IMPVALUE(impcost,mtax);
+Set 
+    GDPEXPEND(cons,inv,exp,imp);
+    GDPSOURCE(fact,tax,depr);
+    CAPACCT(save,inv);
+    CURACCT(exp,imp);
+    OUT(dom,export);
+    SALES(prd,cons);
+    DIR(domestic,imported);
+    PURCHVALUE(mktexp,comtax);
+    IMPVALUE(impcost,mtax);
 
 !<
     ----------------------------
@@ -118,13 +104,11 @@ Set IMPVALUE(impcost,mtax);
 
 Coefficient (all,r,REG)
     SAVE(r) # Expenditure on NET savings in region r valued at agent's prices #;
-Read
-    SAVE from file GTAPDATA header "SAVE";
+Read SAVE from file GTAPDATA header "SAVE";
 
 Coefficient (all, r, REG)
     VDEP(r) # Value of capital depreciation in r (exogenous) #;
-Read
-    VDEP from file GTAPDATA header "VDEP";
+Read VDEP from file GTAPDATA header "VDEP";
 
 !<
     base revenues and expenditures at prices
@@ -133,38 +117,31 @@ Read
 
 Coefficient (all,i,ENDW)(all,j,PRODN)(all,r,REG)
     EVFM(i,j,r) # Producer expenditure on i by j in r at market prices #;
-Read
-    EVFM from file GTAPDATA header "EVFM";
+Read EVFM from file GTAPDATA header "EVFM";
 
 Coefficient (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VIFM(i,j,r) # Purchases of imports i for use in j in region r #;
-Read
-    VIFM from file GTAPDATA header "VIFM";
+Read VIFM from file GTAPDATA header "VIFM";
 
 Coefficient (all,i,TRAD)(all,j,PRODN)(all,r,REG)
     VDFM(i,j,r) # Purchases of domestic i r for use in j in region r #;
-Read
-    VDFM from file GTAPDATA header "VDFM";
+Read VDFM from file GTAPDATA header "VDFM";
 
 Coefficient (all,i,TRAD)(all,r,REG)
-    VIPM(i,r) # Private household expenditure on i in r #;
-Read
-    VIPM from file GTAPDATA header "VIPM";
+    VIPM(i,r) # Private household expenditure on imported i in r #;
+Read VIPM from file GTAPDATA header "VIPM";
 
 Coefficient (all,i,TRAD)(all,r,REG)
     VDPM(i,r) # Private household expenditure on domestic i in r #;
-Read
-    VDPM from file GTAPDATA header "VDPM";
+Read VDPM from file GTAPDATA header "VDPM";
 
-Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
-    VIMS(i,r,s) # Imports of i from r to s valued at domestic mkt prices #;
-Read
-    VIMS from file GTAPDATA header "VIMS";
+Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
+    VIMS(i,s,r) # Imports of i from s to r valued at domestic mkt prices #;
+Read VIMS from file GTAPDATA header "VIMS";
 
-Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
-    VWLD(i,r,s) # Imports of i from r to s valued cif (tradeables only) #;
-Read
-    VWLD from file GTAPDATA header "VWLD";
+Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
+    VWLD(i,s,r) # Imports of i from s to r valued cif (tradeables only) #;
+Read VWLD from file GTAPDATA header "VWLD";
 
 !<
     ----------------------------
@@ -181,7 +158,7 @@ Read
 >!
 
 Coefficient (all,i,TRAD)(all,r,REG)
-    VPM(i,r) # Private household expenditure on i in r at agent's prices #;
+    VPM(i,r) # Private household expenditure on i in r #;
 Formula (all,i,TRAD)(all,s,REG)
     VPM(i,s) = VDPM(i,s) + VIPM(i,s);
 Coefficient (all,r,REG)
@@ -195,29 +172,28 @@ Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
     VFM(i,j,r) = EVFM(i,j,r);
 Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
     VFM(i,j,s) = VDFM(i,j,s) + VIFM(i,j,s);
+
 Coefficient (all,i,NSAV)(all,r,REG)
     VOM(i,r) # Value of commodity i output in region r #;
 Formula (all,i,ENDW)(all,r,REG)
     VOM(i,r) = sum(j, PRODN, VFM(i,j,r));
 Formula (all,i,PRODN)(all,r,REG)
     VOM(i,r) = sum{j,DEMD, VFM(j,i,r)};
+
 Coefficient (all, r, REG)
     REGINV(r) # Regional gross investment in region r #;
 Formula (all, r, REG)
     REGINV(r) = sum{k,CGDS, VOM(k,r)};
 
 Coefficient (all,r,REG)
-    VEXPORTS(r)
-    # Value of merchandise and services sales to the world market from r #;
+    VEXPORTS(r) # Value of merchandise and services sales to the world market from r #;
 Formula (all,r,REG)
-    VEXPORTS(r)
-        = sum{i,TRAD, sum{s,REG, VWLD(i,r,s)}};
+    VEXPORTS(r) = sum{i,TRAD, sum{d,REG, VWLD(i,r,d)}};
 
-Coefficient (all,s,REG)
-    VIMPORTS(s)
-    # Value of merchandise and services purchases from world market by s #;
-Formula (all,s,REG)
-    VIMPORTS(s) = sum{i,TRAD, sum{r,REG, VWLD(i,r,s)}};
+Coefficient (all,r,REG)
+    VIMPORTS(r) # Value of merchandise and services purchases from world market by s #;
+Formula (all,r,REG)
+    VIMPORTS(r) = sum{i,TRAD, sum{s,REG, VWLD(i,s,r)}};
 
 Coefficient  (all,r,REG)(all,k,GDPEXPEND)
     GDPEXP(r,k) # Composition of GDP from the expenditure side #;
@@ -243,8 +219,7 @@ Formula (all,i,TRAD)(all,r,REG)
 Coefficient (all,r,REG)
     NETAXES(r) # Net tax revenues in r #;
 Formula (all,r,REG)
-    NETAXES(r)
-        = sum{i,TRAD, sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)}};
+    NETAXES(r) = sum{i,TRAD, sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)}};
 
 Coefficient (all,r,REG)(all,k,GDPSOURCE)
     GDPSRC(r,k) # Composition of GDP from the sources side #;
@@ -255,9 +230,9 @@ Formula (all,r,REG)
 Formula (all,r,REG)
     GDPSRC(r,"depr") = VDEP(r);
 
-Coefficient (all, r, REG)
+Coefficient (all,r,REG)
     NETINV(r) # Regional net investment in region r #;
-Formula (all, r, REG)
+Formula (all,r,REG)
     NETINV(r) = REGINV(r) - VDEP(r);
 
 Coefficient (all,r,REG)(all,k,CAPACCT)
@@ -270,7 +245,7 @@ Formula (all,r,REG)
 Coefficient (all,r,REG)(all,k,CURACCT)(all,i,TRAD)
     CURRENTACCT(r,k,i) # X - M = S - I #;
 Formula (all,r,REG)(all,m,TRAD)
-    CURRENTACCT(r,"exp",m) = sum{s,REG, VWLD(m,r,s)};
+    CURRENTACCT(r,"exp",m) = sum{d,REG, VWLD(m,r,d)};
 Formula  (all,r,REG)(all,i,TRAD)
     CURRENTACCT(r,"imp",i) = - sum{s,REG, VWLD(i,s,r)};
 
@@ -283,12 +258,12 @@ Formula  (all,r,REG)(all,i,TRAD)
 
 >!
 
-Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)(all,k,IMPVALUE)
-    VALIMPORTS(i,r,s,k) # Value of imports at domestic prices #;
-Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
-    VALIMPORTS(i,r,s,"impcost") = VWLD(i,r,s);
-Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
-    VALIMPORTS(i,r,s,"mtax") = VIMS(i,r,s) - VWLD(i,r,s);
+Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)(all,k,IMPVALUE)
+    VALIMPORTS(i,s,r,k) # Value of imports at domestic prices #;
+Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    VALIMPORTS(i,s,r,"impcost") = VWLD(i,s,r);
+Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    VALIMPORTS(i,s,r,"mtax") = VIMS(i,s,r) - VWLD(i,s,r);
 
 !<
     3. Commodities ( Comm x Reg )
@@ -302,42 +277,27 @@ Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
 >!
 
 Coefficient (all,i,TRAD)(all,j,OUT)(all,r,REG)
-    OUTDISP(i,j,r)
-    # Value of sales of tradables to different markets at dom market price #;
+    OUTDISP(i,j,r) # Value of sales of tradables at dom market price #;
 Formula (all,i,TRAD)(all,j,OUT)(all,r,REG)
     OUTDISP(i,j,r) = 0.0;
 Formula (all,i,TRAD)(all,r,REG)
     OUTDISP(i,"dom",r) = VDM(i,r);
 Formula (all,i,TRAD)(all,r,REG)
-    OUTDISP(i,"export",r) = sum{s,REG, VWLD(i,r,s)};
+    OUTDISP(i,"export",r) = sum{d,REG, VWLD(i,r,d)};
 
 Coefficient (all,i,TRAD)(all,m,SALES)(all,r,REG)
-    DOMSALESDISP(i,m,r)
-    # Value of domestic sales of tradables at dom market price #;
-!
-July 2003.Changed "prod" to "prd" to be compatible with Release 8.0 of GEMPACK
-!
+    DOMSALESDISP(i,m,r) # Value of domestic sales of tradables at dom market price #;
 Formula (all,i,TRAD)(all,r,REG)
     DOMSALESDISP(i,"prd",r) = sum{j,PRODN, VDFM(i,j,r)};
 Formula  (all,i,TRAD)(all,r,REG)
     DOMSALESDISP(i,"cons",r) = VDPM(i,r);
 
 Coefficient (all,i,TRAD)(all,m,SALES)(all,r,REG)
-    IMPSALESDISP(i,m,r)
-    # Value of sales of tradables to different markets at dom market price #;
-!
-July 2003.Changed "prod" to "prd" to be compatible with Release 8.0 of GEMPACK
-!
+    IMPSALESDISP(i,m,r) # Value of sales of imported tradables at dom market price #;
 Formula (all,i,TRAD)(all,r,REG)
     IMPSALESDISP(i,"prd",r) = sum{j,PRODN, VIFM(i,j,r)};
 Formula (all,i,TRAD)(all,r,REG)
     IMPSALESDISP(i,"cons",r) = VIPM(i,r);
-
-!<
-    Finally, calculate some policy instruments of interest.
-    Note that this approach produces positive taxes,
-    but GROSS tax rates.
->!
 
 Zerodivide (zero_by_zero) default 0;
 Zerodivide (NONZERO_BY_ZERO) default 0;
@@ -359,8 +319,7 @@ Zerodivide (NONZERO_BY_ZERO) off;
 
 >!
 
-Coefficient (all,i,DEMD)(all,j,PRODN)(all,r,REG)(all,d,DIR)
-    (all,k,PURCHVALUE)
+Coefficient (all,i,DEMD)(all,j,PRODN)(all,r,REG)(all,d,DIR)(all,k,PURCHVALUE)
     NVFA(i,j,r,d,k) # Firm's expenditure on i by industry j #;
 Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
     NVFA(i,j,r,"domestic","mktexp") = VFM(i,j,r);
@@ -378,8 +337,6 @@ Formula (all,i,TRAD)(all,s,REG)
 Formula (all,i,TRAD)(all,s,REG)
     NVPA(i,s,"imported","mktexp") = VIPM(i,s);
 
-
-
 !<
     -----------------------------------
     Write statements of the Delivatives
@@ -388,42 +345,46 @@ Formula (all,i,TRAD)(all,s,REG)
     1. Macro variables ( Reg )
     --------------------------
 >!
-Write GDPEXP to file GTAPVIEW header "AG01" longname
+Write 
+    GDPEXP to file GTAPVIEW header "AG01" longname
     "GDPEXP = C + I + X - M, GDP from the expenditure side";
-Write GDPSRC to file GTAPVIEW header "AG02" longname
+    GDPSRC to file GTAPVIEW header "AG02" longname
     "GDPSRC = NETFACTINC + NETAXES + VDEP, GDP from the sources side";
-Write CAPITALACCT to file GTAPVIEW header "AG04" longname
+    CAPITALACCT to file GTAPVIEW header "AG04" longname
     "S - I = X - M: CAPITALACCT";
-Write CURRENTACCT to file GTAPVIEW header "AG05" longname
+    CURRENTACCT to file GTAPVIEW header "AG05" longname
     "X - M = S - I: CURRENTACCT";
 
 !<
     2.Trade, Transport and Protection ( Reg x Reg )
     -----------------------------------------------
 >!
-Write VALIMPORTS to file GTAPVIEW header "BI02" longname
+Write 
+    VALIMPORTS to file GTAPVIEW header "BI02" longname
     "Decomposition of imports at market prices: VIMS=VWLD+MTAX";
 
 !<
     3. Commodities ( Comm x Reg )
     -----------------------------
 >!
-Write OUTDISP to file GTAPVIEW header "CM01" longname
+Write 
+    OUTDISP to file GTAPVIEW header "CM01" longname
     "Disposition of output - OUTDISP";
-Write DOMSALESDISP to file GTAPVIEW header "CM02" longname
+    DOMSALESDISP to file GTAPVIEW header "CM02" longname
     "Disposition of domestic goods - DOMSALESDISP";
-Write IMPSALESDISP to file GTAPVIEW header "CM03" longname
+    IMPSALESDISP to file GTAPVIEW header "CM03" longname
     "Disposition of imported goods - IMPSALESDISP";
-Write SUFFICIENCY to file GTAPVIEW header "CM05" longname
+    SUFFICIENCY to file GTAPVIEW header "CM05" longname
     "Self-sufficiency or domestic share in total use - SUFFICIENCY";
 
 !<
     4. Sectors ( Comm x Reg )
     -------------------------
 >!
-Write NVFA to file GTAPVIEW header "SF01" longname
+Write 
+    NVFA to file GTAPVIEW header "SF01" longname
     "Cost structure of firms - VFA";
-Write NVPA to file GTAPVIEW header "SF02" longname
+    NVPA to file GTAPVIEW header "SF02" longname
     "Cost structure of consumption - VPA";
 
 !<
@@ -434,47 +395,46 @@ Write NVPA to file GTAPVIEW header "SF02" longname
     Calculate initial distortions as percent ad valorem rates
 >!
 
-Coefficient
-    (all,i,TRAD)(all,r,REG)(all,s,REG)       rTMS(i,r,s);
+Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)       
+    rTMS(i,s,r);
 
 Zerodivide default 1;
-Formula    (all,i,TRAD)(all,r,REG)(all,s,REG)
-    rTMS(i,r,s) = 100*{[VIMS(i,r,s)/VWLD(i,r,s)]-1};
+Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    rTMS(i,s,r) = 100*{[VIMS(i,s,r)/VWLD(i,s,r)]-1};
 Zerodivide off;
 
-Write
+Write 
     rTMS to file TAXRATES header "rTMS" longname
     "% ad valorem rate, import taxes, by source";
 
 ! addition jmh Mar 2008 !
-Set MORECOLS (hou,exp,lessTariff,lessImpCIF);
-Set SUMCOLS = PRODN + MORECOLS;
-Set SUMROWS = TRAD + ENDW;
+Set 
+    MORECOLS (hou,exp,lessTariff,lessImpCIF);
+    SUMCOLS = PRODN + MORECOLS;
+    SUMROWS = TRAD + ENDW;
 Subset DEMD is subset of SUMROWS;
 
-Coefficient
-(all,q,SUMROWS)(all,c,SUMCOLS)(all,r,REG) SUMMARY(q,c,r)
- # Summary producer price flows table #;
-Formula
-(all,i,SUMROWS)(all,j,SUMCOLS)(all,r,REG) SUMMARY(i,j,r) = 0;
-(all,i,DEMD)(all,j,PRODN)(all,r,REG) SUMMARY(i,j,r) = VFM(i,j,r);
-(all,i,TRAD)(all,r,REG) SUMMARY(i,"hou",r) = VPM(i,r);
-(all,i,TRAD)(all,r,REG) SUMMARY(i,"exp",r)
-              = sum{s,REG, VWLD(i,r,s)} ;
-
-(all,i,TRAD)(all,r,REG) SUMMARY(i,"lessTariff",r) =
-  - sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)};
-
-(all,i,TRAD)(all,r,REG) SUMMARY(i,"lessImpCIF",r) =
--  VIPM(i,r)  ! imp hou !
--  sum{j,PRODN,  VIFM(i,j,r)} - SUMMARY(i,"lessTariff",r); ! imp ind+inv !
-
+Coefficient (all,q,SUMROWS)(all,c,SUMCOLS)(all,r,REG) 
+    SUMMARY(q,c,r) # Summary producer price flows table #;
+Formula (all,i,SUMROWS)(all,j,SUMCOLS)(all,r,REG) 
+    SUMMARY(i,j,r) = 0;
+Formula (all,i,DEMD)(all,j,PRODN)(all,r,REG) 
+    SUMMARY(i,j,r) = VFM(i,j,r);
+Formula (all,i,TRAD)(all,r,REG) 
+    SUMMARY(i,"hou",r) = VPM(i,r);
+Formula (all,i,TRAD)(all,r,REG) 
+    SUMMARY(i,"exp",r) = sum{d,REG, VWLD(i,r,d)} ;
+Formula (all,i,TRAD)(all,r,REG) 
+    SUMMARY(i,"lessTariff",r) = -sum{s, REG, VIMS(i,s,r) - VWLD(i,s,r)};
+Formula (all,i,TRAD)(all,r,REG) 
+    SUMMARY(i,"lessImpCIF",r) = -VIPM(i,r) - sum{j,PRODN,  VIFM(i,j,r)} 
+        - SUMMARY(i,"lessTariff",r); 
 Write SUMMARY to file GTAPVIEW header "SMRY";
 
-Coefficient
-(all,s,TRAD)(all,r,REG) SUMBAL(s,r) # Summary balance -- should be tiny #;
-Formula (all,s,TRAD)(all,r,REG) SUMBAL(s,r) =
-         sum{q,SUMROWS, SUMMARY(q,s,r)} - sum{j,SUMCOLS, SUMMARY(s,j,r)};
+Coefficient (all,s,TRAD)(all,r,REG) 
+    SUMBAL(s,r) # Summary balance -- should be tiny #;
+Formula (all,s,TRAD)(all,r,REG) 
+    SUMBAL(s,r) = sum{q,SUMROWS, SUMMARY(q,s,r)} - sum{j,SUMCOLS, SUMMARY(s,j,r)};
 Write SUMBAL to file GTAPVIEW header "SBAL";
 
 ! Trade indexes !
@@ -484,21 +444,22 @@ Formula (all,r,REG)
     GDP(r) = sum(k,GDPSOURCE, GDPSRC(r,k));
 
 ! IO tables !
-set DOM (d_) ;
-set IMP (m_) ;
-set PrivCons (priv) ;
-set Invest (inv) ;
-set Exports (export) ;
-set ImpDuty (ImpDuty) ;
-
-set DTRAD = DOM x TRAD; 
-set MTRAD = IMP x TRAD; 
+set 
+    DOM (d_) ;
+    IMP (m_) ;
+    PrivCons (priv) ;
+    Invest (inv) ;
+    Exports (export) ;
+    ImpDuty (ImpDuty) ;
+    DTRAD = DOM x TRAD; 
+    MTRAD = IMP x TRAD; 
 
 MAPPING (PROJECT) MAPD from DTRAD to TRAD ;
 MAPPING (PROJECT) MAPM from MTRAD to TRAD ;
 
-set ROWS = DTRAD + MTRAD + ENDW ;
-set COLS = TRAD + PrivCons + Invest + Exports + ImpDuty;
+set 
+    ROWS = DTRAD + MTRAD + ENDW ;
+    COLS = TRAD + PrivCons + Invest + Exports + ImpDuty;
 
 Coefficient (all,o,ROWS)(all,c,COLS)(all,r,REG)
     IOT(o,c,r) #IO tables by region# ;
@@ -519,7 +480,7 @@ Formula (all,o,DTRAD)(all,c,Invest)(all,r,REG)
 Formula (all,o,MTRAD)(all,c,Invest)(all,r,REG)
     IOT(o,c,r) = sum(j, CGDS, VIFM(MAPM(o),j,r));
 Formula (all,o,DTRAD)(all,c,Exports)(all,r,REG)
-    IOT(o,c,r) = sum(s, REG, VWLD(MAPD(o),r,s));
+    IOT(o,c,r) = sum(d, REG, VWLD(MAPD(o),r,d));
 Formula (all,o,MTRAD)(all,c,ImpDuty)(all,r,REG)
     IOT(o,c,r) = (sum(s, REG, VWLD(MAPM(o),s,r) - VIMS(MAPM(o),s,r)));
 
@@ -534,12 +495,12 @@ Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
 Coefficient (all,i,TRAD)(all,r,REG)
     EXPORTSir(i,r) # Exports by commodity i by region r #;
 Formula (all,i,TRAD)(all,r,REG)
-    EXPORTSir(i,r) = sum(s, REG, VXWD(i,r,s));
+    EXPORTSir(i,r) = sum(d, REG, VXWD(i,r,d));
 
-Coefficient (all,r,REG)(all,s,REG)
-    EXPORTSrs(r,s) # Exports from region r to region s #;
-Formula (all,r,REG)(all,s,REG)
-    EXPORTSrs(r,s) = sum(i, TRAD, VXWD(i,r,s));
+Coefficient (all,s,REG)(all,r,REG)
+    EXPORTSsr(s,r) # Exports from region s to region r #;
+Formula (all,s,REG)(all,r,REG)
+    EXPORTSsr(s,r) = sum(i, TRAD, VXWD(i,s,r));
 
 Coefficient (all,r,REG)
     EXPORTSr(r) # Exports by region r #;
@@ -551,20 +512,15 @@ Coefficient (all,i,TRAD)
 Formula (all,i,TRAD)
     EXPORTSi(i) = sum(r, REG, EXPORTSir(i,r));
 
-Coefficient (all,s,REG)
-    EXPORTSs(s) # Exports to region s (i.e., imports) #;
-Formula (all,s,REG)
-    EXPORTSs(s) = sum(i, TRAD, sum(r, REG, VXWD(i,r,s)));
+Coefficient (all,r,REG)
+    IMPORTSr(r) # Imports to region r at wld prices #;
+Formula (all,r,REG)
+    IMPORTSr(r) = sum(i, TRAD, sum(s, REG, VXWD(i,s,r)));
 
 Coefficient 
     EXPORTS_wld # World Exports #;
 Formula 
     EXPORTS_wld = sum(r, REG, sum(i, TRAD, EXPORTSir(i,r)));
-
-Coefficient (all,r,REG)
-    IMPORTSr(r) # Imports #;
-Formula (all,r,REG)
-    IMPORTSr(r) = sum(i, TRAD, sum(rr, REG, VWLD(i,rr,r)));
 
 Coefficient (all,r,REG)
     OPENNESS(r) # Openness #;
@@ -610,13 +566,16 @@ Formula (all,e,ENDW)
     avFactAb(e) = sum(r, REG, sum(i, TRAD, VFM(e,i,r))) 
             / sum(r, REG, sum(i, TRAD, sum(ee, ENDW, VFM(ee,i,r))));
 
-set RCAlabel (Exports,shrctry,shrwld,RCA) ;
-set WORLDav (wldav) ;
-set avENDW = WORLDav x ENDW; 
+set 
+    RCAlabel (Exports,shrctry,shrwld,RCA) ;
+    WORLDav (wldav) ;
+    avENDW = WORLDav x ENDW; 
+
 MAPPING (PROJECT) MAPAVENDW from avENDW to ENDW ;
 
-set tdindexes0 = RCAlabel + ENDW;
-set tdindexes1 = tdindexes0 + avENDW;
+set 
+    tdindexes0 = RCAlabel + ENDW;
+    tdindexes1 = tdindexes0 + avENDW;
 
 Coefficient (all,i,TRAD)(all,r,REG)(all,k,tdindexes1)
     TRAD_INDEXES(i,r,k) # RCA and factor intensity table #;
@@ -628,12 +587,14 @@ Formula (all,i,TRAD)(all,r,REG)
     TRAD_INDEXES(i,r,"shrwld") = ShrExp_wld(i);
 Formula (all,i,TRAD)(all,r,REG)
     TRAD_INDEXES(i,r,"RCA") = RCA(i,r);
- Formula (all,i,TRAD)(all,r,REG)(all,e,ENDW)
+Formula (all,i,TRAD)(all,r,REG)(all,e,ENDW)
     TRAD_INDEXES(i,r,e) = FactInt(e,i,r);
- Formula (all,i,TRAD)(all,r,REG)(all,e,avENDW)
+Formula (all,i,TRAD)(all,r,REG)(all,e,avENDW)
     TRAD_INDEXES(i,r,e) = avFactInt(MAPAVENDW(e),i);
 
-set REGG = REG + WORLDav ;
+set 
+    REGG = REG + WORLDav ;
+    INTlabel (Exports,shrctry,shrwld,INT) ;
 
 Coefficient (all,e,ENDW)(all,r,REGG)
     ABUND(e,r) # Factor abundance #;
@@ -642,26 +603,25 @@ Formula (all,e,ENDW)(all,r,REG)
 Formula (all,e,ENDW)(all,r,WORLDav)
     ABUND(e,r) = avFactAb(e);
 
-set INTlabel (Exports,shrctry,shrwld,INT) ;
+Coefficient (all,s,REG)(all,r,REG)(all,k,INTlabel)
+    TRAD_INTENS(s,r,k) # Trade intensities between partner countries #;
+Formula (all,s,REG)(all,r,REG)(all,k,INTlabel)
+    TRAD_INTENS(s,r,k) = 0;
+Formula (all,s,REG)(all,r,REG)
+    TRAD_INTENS(s,r,"Exports") = EXPORTSsr(s,r) ;
+Formula (all,s,REG)(all,r,REG)
+    TRAD_INTENS(s,r,"shrctry") = (EXPORTSsr(s,r) / EXPORTSr(s)) ;
+Formula (all,s,REG)(all,r,REG)
+    TRAD_INTENS(s,r,"shrwld") = (IMPORTSr(r)/EXPORTS_wld) ;
+Formula (all,s,REG)(all,r,REG)
+    TRAD_INTENS(s,r,"INT") = (EXPORTSsr(s,r) / EXPORTSr(s))
+                                /(IMPORTSr(r)/EXPORTS_wld) ;
 
-Coefficient (all,r,REG)(all,s,REG)(all,k,INTlabel)
-    TRAD_INTENS(r,s,k) # Trade intensities between partner countries #;
-Formula (all,r,REG)(all,s,REG)(all,k,INTlabel)
-    TRAD_INTENS(r,s,k) = 0;
-Formula (all,r,REG)(all,s,REG)
-    TRAD_INTENS(r,s,"Exports") = EXPORTSrs(r,s) ;
-Formula (all,r,REG)(all,s,REG)
-    TRAD_INTENS(r,s,"shrctry") = (EXPORTSrs(r,s) / EXPORTSr(r)) ;
-Formula (all,r,REG)(all,s,REG)
-    TRAD_INTENS(r,s,"shrwld") = (EXPORTSs(s)/EXPORTS_wld) ;
-Formula (all,r,REG)(all,s,REG)
-    TRAD_INTENS(r,s,"INT") = (EXPORTSrs(r,s) / EXPORTSr(r))
-                                /(EXPORTSs(s)/EXPORTS_wld) ;
-
-write OPENNESS to file GTAPView header "OPEN";
-write TRAD_INDEXES to file GTAPView header "RCA";
-write ABUND to file GTAPView header "FABD";
-write TRAD_INTENS to file GTAPView header "TINT";
+write 
+    OPENNESS to file GTAPView header "OPEN";
+    TRAD_INDEXES to file GTAPView header "RCA";
+    ABUND to file GTAPView header "FABD";
+    TRAD_INTENS to file GTAPView header "TINT";
 
 !<
     ------------------------

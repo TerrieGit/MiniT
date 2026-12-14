@@ -23,7 +23,7 @@
     +++  INFORMATION ABOUT THIS PRINT FILE  +++
    
 
- ! This file was created at 14:16:15 on 02-DEC-2026 by the program
+ ! This file was created at 17:09:33 on 12-DEC-2026 by the program
  !  <TABLO  Version 7.0   August 2018>
  ! which accesses some of the routines in the GEMPACK software release
  !  <GEMPACK Release 12.1.004   January 2020>
@@ -72,103 +72,108 @@
  ******************************************************************************
 
 
-      1   !_______________________________SHOCKS.TAB FILE ______________________________!
-      2   !                                                                             !
-      3   !                           Shocks file for GTAPMini                          !
-      4   !_____________________________________________________________________________!
-      5   !-----------------------------------------------------------------------------!
-      6   ! HISTORY of SHOCKS.TAB                                                       !
-      7   !-----------------------------------------------------------------------------!
-      8   ! Version 1    July 1994   (Used in GTAP Short Course, July-August 1994)
-      9     Version 2    Nov. 1995   (Augments endowments to accommodate v.4 data.
-     10   			    Display file is also eliminated, since this
-     11                               information can be accessed via GTAPVIEW)
-     12                  Feb, 2006    removed "max size" keywords,
-     13                               turned comments into # ... # text
-     14     Version 3    October 2019 revised for mini GTAP!
-     15    
-     16   !-----------------------------------------------------------------------------!
-     17   ! This file reads in any of the GTAP data sets and associated set
-     18     specifications and computes the shocks needed to remove existing policies.
-     19     These shocks are written to text files which may then be edited in order to
-     20     achieve partial liberalization. Or, make your own version of this
-     21     program to compute your special shocks !
-     22   !-----------------------------------------------------------------------------!
+      1   !<
+      2       ==================================
+      3       SHOCKS.TAB for MiniT model
+      4       Mini Trade model (MiniT)
+      5       November 2026
+      6       Terrie L. Walmsley
+      7       Based on GTAP Version 6.2
+      8       ==================================
+      9    
+     10       MiniT: Terrie Walmsley
+     11    
+     12       --------------------
+     13       HISTORY of this file
+     14       --------------------
+     15       Version 1    July 1994   (Used in GTAP Short Course, July-August 1994)
+     16       Version 2    Nov. 1995   (Augments endowments to accommodate v.4 data.
+     17   			                 Display file is also eliminated, since this
+     18                                information can be accessed via GTAPVIEW)
+     19                    Feb, 2006   removed "max size" keywords,
+     20                                turned comments into # ... # text
+     21     Version 3      Oct 2019    revised for MiniT Model
+     22     Version 4      Nov 2026    updated MiniT model and extras!
      23    
-     24   File GTAPSETS # File with set specification #;
-     25    
-     26   Set
-     27    REG # Regions # read elements from file GTAPSETS header "H1";
-     28    TRAD_COMM # Traded commodities # read elements from file GTAPSETS header "H2";
-     29    ENDW_COMM # Endowment commodities #
-     30      read elements from file GTAPSETS header "H6";
-     31    CGDS_COMM # Capital goods commodities #
-     32      read elements from file GTAPSETS header "H9";
-     33    ENDWC_COMM # Capital Endowment Commodity # (capital);
-     34    PROD_COMM # Produced commodities # = TRAD_COMM union CGDS_COMM;
-     35    DEMD_COMM # Demanded commodities # = ENDW_COMM union TRAD_COMM;
-     36    NSAV_COMM # Non-savings commodities # = DEMD_COMM union CGDS_COMM;
-     37   Subset
-     38    PROD_COMM is subset of NSAV_COMM;
-     39    ENDWC_COMM is subset of NSAV_COMM;
-     40    
-     41   !-----------------------------------------------------------------------------!
-     42   ! FILES                                                                       !
-     43   !-----------------------------------------------------------------------------!
-     44    
-     45   File GTAPDATA # The file containing all base data. #;
-     46    
-     47   !-----------------------------------------------------------------------------!
-     48   !              base revenues and expenditures at agent's prices               !
-     49   !-----------------------------------------------------------------------------!
+     24   !-----------------------------------------------------------------------------!
+     25   ! This file reads in any of the MiniT data sets and associated set
+     26     specifications and computes the shocks needed to remove existing policies.
+     27     These shocks are written to text files which may then be edited in order to
+     28     achieve partial liberalization. Or, make your own version of this
+     29     program to compute your special shocks !
+     30   !-----------------------------------------------------------------------------!
+     31    
+     32   File
+     33       GTAPSETS # File with set specification #;
+     34       GTAPDATA # The file containing all base data. #;
+     35    
+     36   Set
+     37    REG # Regions # read elements from file GTAPSETS header "H1";
+     38    TRAD_COMM # Traded commodities # read elements from file GTAPSETS header "H2";
+     39    ENDW_COMM # Endowment commodities #
+     40      read elements from file GTAPSETS header "H6";
+     41    CGDS_COMM # Capital goods commodities #
+     42      read elements from file GTAPSETS header "H9";
+     43    ENDWC_COMM # Capital Endowment Commodity # (capital);
+     44    PROD_COMM # Produced commodities # = TRAD_COMM union CGDS_COMM;
+     45    DEMD_COMM # Demanded commodities # = ENDW_COMM union TRAD_COMM;
+     46    NSAV_COMM # Non-savings commodities # = DEMD_COMM union CGDS_COMM;
+     47   Subset
+     48    PROD_COMM is subset of NSAV_COMM;
+     49    ENDWC_COMM is subset of NSAV_COMM;
      50    
-     51   Coefficient
-     52    (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)             VIMS(i,r,s)
-     53        # Imports of commodity i from r to s, valued at domestic market prices #;
+     51   !--------------------------------------------------!
+     52   ! base revenues and expenditures at agent's prices !
+     53   !--------------------------------------------------!
      54    
-     55    (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)             VWLD(i,r,s)
-     56        # Imports of commodity i from r to s, valued cif (tradeables only)  #;
+     55   Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     56       VIMS(i,s,r) # Imports of commodity i from s to r, valued at domestic market prices #;
      57    
-     58   !-----------------------------------------------------------------------------!
-     59   !                   Reading basedata.                                         !
-     60   !-----------------------------------------------------------------------------!
-     61    
-     62   Read
-     63    VIMS from file GTAPDATA header "VIMS";
-     64    VWLD from file GTAPDATA header "VWLD";
-     65    
-     66   !-----------------------------------------------------------------------------!
-     67   !                   DERIVATIVES OF THE BASE DATA                              !
-     68   !-----------------------------------------------------------------------------!
-     69    
-     70   Zerodivide default 1;
-     71    
-     72   Coefficient  (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)  TMS_L(i,r,s)
-     73    # benchmark power: tax on imports of i from r into s #;
-     74   Formula (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-     75        TMS_L(i,r,s) = VIMS(i,r,s)/VWLD(i,r,s);
-     76   Coefficient  (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)  TMS_HAT(i,r,s)
-     77    # shock to remove tax on imports of i from r into s #;
-     78   Formula  (all,i,TRAD_COMM)(all,r,REG)(all,s,REG)
-     79        TMS_HAT(i,r,s) = 100*[1-TMS_L(i,r,s)] / TMS_L(i,r,s);
-     80    
-     81   File (new,text) TOHAT  # The file with shocks to obtain TO = 1  #;
-     82   File (new,text) TFHAT  # The file with shocks to obtain TF = 1  #;
-     83   File (new,text) TPIHAT # The file with shocks to obtain TPI = 1 #;
-     84   File (new,text) TPDHAT # The file with shocks to obtain TPD = 1 #;
-     85   File (new,text) TGIHAT # The file with shocks to obtain TGI = 1 #;
-     86   File (new,text) TGDHAT # The file with shocks to obtain TGD = 1 #;
-     87   File (new,text) TFIHAT # The file with shocks to obtain TFI = 1 #;
-     88   File (new,text) TFDHAT # The file with shocks to obtain TFD = 1 #;
-     89   File (new,text) TXSHAT # The file with shocks to obtain TXS = 1 #;
-     90   File (new,text) TMSHAT # The file with shocks to obtain TMS = 1 #;
-     91   ! nb, RunGTAP requires the logical file names above !
-     92    
-     93   Write TMS_HAT to file TMSHAT;
-     94    
-     95   !_____________________________________________________________________________!
-     96   !                                                                             !
-     97   !_______________________End of TABLO File SHOCKS.TAB__________________________!
+     58   Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     59       VWLD(i,s,r) # Imports of commodity i from s to r, valued cif (tradeables only)  #;
+     60    
+     61   !------------------!
+     62   ! Reading basedata !
+     63   !------------------!
+     64    
+     65   Read
+     66    VIMS from file GTAPDATA header "VIMS";
+     67    VWLD from file GTAPDATA header "VWLD";
+     68    
+     69   !------------------------------!
+     70   ! DERIVATIVES OF THE BASE DATA !
+     71   !------------------------------!
+     72    
+     73   Zerodivide default 1;
+     74    
+     75   Coefficient  (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     76       TMS_L(i,s,r) # benchmark power: tax on imports of i from s into r #;
+     77   Formula (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     78        TMS_L(i,s,r) = VIMS(i,s,r)/VWLD(i,s,r);
+     79   Coefficient (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     80       TMS_HAT(i,s,r) # shock to remove tax on imports of i from s into r #;
+     81   Formula (all,i,TRAD_COMM)(all,s,REG)(all,r,REG)
+     82        TMS_HAT(i,s,r) = 100*[1-TMS_L(i,s,r)] / TMS_L(i,s,r);
+     83    
+     84   File
+     85       (new,text) TOHAT  # The file with shocks to obtain TO = 1  #;
+     86       (new,text) TFHAT  # The file with shocks to obtain TF = 1  #;
+     87       (new,text) TPIHAT # The file with shocks to obtain TPI = 1 #;
+     88       (new,text) TPDHAT # The file with shocks to obtain TPD = 1 #;
+     89       (new,text) TGIHAT # The file with shocks to obtain TGI = 1 #;
+     90       (new,text) TGDHAT # The file with shocks to obtain TGD = 1 #;
+     91       (new,text) TFIHAT # The file with shocks to obtain TFI = 1 #;
+     92       (new,text) TFDHAT # The file with shocks to obtain TFD = 1 #;
+     93       (new,text) TXSHAT # The file with shocks to obtain TXS = 1 #;
+     94       (new,text) TMSHAT # The file with shocks to obtain TMS = 1 #;
+     95   ! nb, RunGTAP requires the logical file names above !
+     96    
+     97   Write TMS_HAT to file TMSHAT;
+     98    
+     99   !------------------------------!
+    100   ! End of TABLO File SHOCKS.TAB !
+    101   !------------------------------!
+    102    
 
 
 
@@ -180,46 +185,46 @@
           Starts   Syntax  Semantic
   Number  at line  Error?   Error?            Description
   ------------------------------------------------------------
-     1        24     no       no      FILE 'GTAPSETS'                         
-     2        26     no       no      SET 'REG'                               
-     3        28     no       no      SET 'TRAD_COMM'                         
-     4        29     no       no      SET 'ENDW_COMM'                         
-     5        31     no       no      SET 'CGDS_COMM'                         
-     6        33     no       no      SET 'ENDWC_COMM'                        
-     7        34     no       no      SET 'PROD_COMM'                         
-     8        34     no       no      SUBSET 1 'TRAD_COMM' of 'PROD_COMM'     
-     9        34     no       no      SUBSET 2 'CGDS_COMM' of 'PROD_COMM'     
-    10        35     no       no      SET 'DEMD_COMM'                         
-    11        35     no       no      SUBSET 3 'ENDW_COMM' of 'DEMD_COMM'     
-    12        35     no       no      SUBSET 4 'TRAD_COMM' of 'DEMD_COMM'     
-    13        36     no       no      SET 'NSAV_COMM'                         
-    14        36     no       no      SUBSET 5 'DEMD_COMM' of 'NSAV_COMM'     
-    15        36     no       no      SUBSET 6 'CGDS_COMM' of 'NSAV_COMM'     
-    16        36     no       no      SUBSET 7 'TRAD_COMM' of 'NSAV_COMM'     
-    17        36     no       no      SUBSET 8 'ENDW_COMM' of 'NSAV_COMM'     
-    18        37     no       no      SUBSET 9 'PROD_COMM' of 'NSAV_COMM'     
-    19        39     no       no      SUBSET 10 'ENDWC_COMM' of 'NSAV_COMM'   
-    20        45     no       no      FILE 'GTAPDATA'                         
-    21        51     no       no      COEFFICIENT 'VIMS'                      
-    22        55     no       no      COEFFICIENT 'VWLD'                      
-    23        62     no       no      READ into 'VIMS'                        
-    24        64     no       no      READ into 'VWLD'                        
-    25        70     no       no      ZERODIVIDE instruction                  
-    26        72     no       no      COEFFICIENT 'TMS_L'                     
-    27        74     no       no      Formula for 'TMS_L'                     
-    28        76     no       no      COEFFICIENT 'TMS_HAT'                   
-    29        78     no       no      Formula for 'TMS_HAT'                   
-    30        81     no       no      FILE 'TOHAT'                            
-    31        82     no       no      FILE 'TFHAT'                            
-    32        83     no       no      FILE 'TPIHAT'                           
-    33        84     no       no      FILE 'TPDHAT'                           
-    34        85     no       no      FILE 'TGIHAT'                           
-    35        86     no       no      FILE 'TGDHAT'                           
-    36        87     no       no      FILE 'TFIHAT'                           
-    37        88     no       no      FILE 'TFDHAT'                           
-    38        89     no       no      FILE 'TXSHAT'                           
-    39        90     no       no      FILE 'TMSHAT'                           
-    40        93     no       no      WRITE from 'TMS_HAT'                    
+     1        32     no       no      FILE 'GTAPSETS'                         
+     2        34     no       no      FILE 'GTAPDATA'                         
+     3        36     no       no      SET 'REG'                               
+     4        38     no       no      SET 'TRAD_COMM'                         
+     5        39     no       no      SET 'ENDW_COMM'                         
+     6        41     no       no      SET 'CGDS_COMM'                         
+     7        43     no       no      SET 'ENDWC_COMM'                        
+     8        44     no       no      SET 'PROD_COMM'                         
+     9        44     no       no      SUBSET 1 'TRAD_COMM' of 'PROD_COMM'     
+    10        44     no       no      SUBSET 2 'CGDS_COMM' of 'PROD_COMM'     
+    11        45     no       no      SET 'DEMD_COMM'                         
+    12        45     no       no      SUBSET 3 'ENDW_COMM' of 'DEMD_COMM'     
+    13        45     no       no      SUBSET 4 'TRAD_COMM' of 'DEMD_COMM'     
+    14        46     no       no      SET 'NSAV_COMM'                         
+    15        46     no       no      SUBSET 5 'DEMD_COMM' of 'NSAV_COMM'     
+    16        46     no       no      SUBSET 6 'CGDS_COMM' of 'NSAV_COMM'     
+    17        46     no       no      SUBSET 7 'TRAD_COMM' of 'NSAV_COMM'     
+    18        46     no       no      SUBSET 8 'ENDW_COMM' of 'NSAV_COMM'     
+    19        47     no       no      SUBSET 9 'PROD_COMM' of 'NSAV_COMM'     
+    20        49     no       no      SUBSET 10 'ENDWC_COMM' of 'NSAV_COMM'   
+    21        55     no       no      COEFFICIENT 'VIMS'                      
+    22        58     no       no      COEFFICIENT 'VWLD'                      
+    23        65     no       no      READ into 'VIMS'                        
+    24        67     no       no      READ into 'VWLD'                        
+    25        73     no       no      ZERODIVIDE instruction                  
+    26        75     no       no      COEFFICIENT 'TMS_L'                     
+    27        77     no       no      Formula for 'TMS_L'                     
+    28        79     no       no      COEFFICIENT 'TMS_HAT'                   
+    29        81     no       no      Formula for 'TMS_HAT'                   
+    30        84     no       no      FILE 'TOHAT'                            
+    31        86     no       no      FILE 'TFHAT'                            
+    32        87     no       no      FILE 'TPIHAT'                           
+    33        88     no       no      FILE 'TPDHAT'                           
+    34        89     no       no      FILE 'TGIHAT'                           
+    35        90     no       no      FILE 'TGDHAT'                           
+    36        91     no       no      FILE 'TFIHAT'                           
+    37        92     no       no      FILE 'TFDHAT'                           
+    38        93     no       no      FILE 'TXSHAT'                           
+    39        94     no       no      FILE 'TMSHAT'                           
+    40        97     no       no      WRITE from 'TMS_HAT'                    
 
 
 
@@ -231,14 +236,14 @@
                     Defined   [Max] Inter             Set numbers this
   Number    Name    at line    Size temp? Elements    is subset of
   ---------------------------------------------------------------------
-     1  REG            26 [       0]  no   read 
-     2  TRAD_COMM      28 [       0]  no   read      6     7     8
-     3  ENDW_COMM      29 [       0]  no   read      7     8
-     4  CGDS_COMM      31 [       0]  no   read      6     8
-     5  ENDWC_COMM     33         1   no   fixed     8
-     6  PROD_COMM      34 [       0]  no   other     8
-     7  DEMD_COMM      35 [       0]  no   other     8
-     8  NSAV_COMM      36 [       0]  no   other
+     1  REG            36 [       0]  no   read 
+     2  TRAD_COMM      38 [       0]  no   read      6     7     8
+     3  ENDW_COMM      39 [       0]  no   read      7     8
+     4  CGDS_COMM      41 [       0]  no   read      6     8
+     5  ENDWC_COMM     43         1   no   fixed     8
+     6  PROD_COMM      44 [       0]  no   other     8
+     7  DEMD_COMM      45 [       0]  no   other     8
+     8  NSAV_COMM      46 [       0]  no   other
 
 
 
@@ -271,18 +276,18 @@
          Logical            Defined  File  File
   Number  Name              at line  Type  Form  Actual name (if given)
   --------------------------------------------------------------------
-     1  GTAPSETS                24    old  head
-     2  GTAPDATA                45    old  head
-     3  TOHAT                   81    new  text
-     4  TFHAT                   82    new  text
-     5  TPIHAT                  83    new  text
-     6  TPDHAT                  84    new  text
-     7  TGIHAT                  85    new  text
-     8  TGDHAT                  86    new  text
-     9  TFIHAT                  87    new  text
-    10  TFDHAT                  88    new  text
-    11  TXSHAT                  89    new  text
-    12  TMSHAT                  90    new  text
+     1  GTAPSETS                32    old  head
+     2  GTAPDATA                34    old  head
+     3  TOHAT                   84    new  text
+     4  TFHAT                   86    new  text
+     5  TPIHAT                  87    new  text
+     6  TPDHAT                  88    new  text
+     7  TGIHAT                  89    new  text
+     8  TGDHAT                  90    new  text
+     9  TFIHAT                  91    new  text
+    10  TFDHAT                  92    new  text
+    11  TXSHAT                  93    new  text
+    12  TMSHAT                  94    new  text
 
 
 
@@ -294,10 +299,10 @@
                         Defined  No            Arguments range
   Number    Name        at line  Args Type     over sets numbered
   ------------------------------------------------------------
-     1    VIMS              51     3  real       2     1     1
-     2    VWLD              55     3  real       2     1     1
-     3    TMS_L             72     3  real       2     1     1
-     4    TMS_HAT           76     3  real       2     1     1
+     1    VIMS              55     3  real       2     1     1
+     2    VWLD              58     3  real       2     1     1
+     3    TMS_L             75     3  real       2     1     1
+     4    TMS_HAT           79     3  real       2     1     1
 
 
 
@@ -309,8 +314,8 @@
            Defined   Semantic      LHS                RHS
   Number   at line    Error?    coefficient       coefficient numbers
   -------------------------------------------------------------------
-     1          74     no      TMS_L              1     2
-     2          78     no      TMS_HAT            3
+     1          77     no      TMS_L              1     2
+     2          81     no      TMS_HAT            3
 
 
 
@@ -322,8 +327,8 @@
            Defined    Semantic  Coefficient   File number
   Number   at line     Error?    read into     read from   Header
   ---------------------------------------------------------------
-     1         62       no      VIMS                2       VIMS
-     2         64       no      VWLD                2       VWLD
+     1         65       no      VIMS                2       VIMS
+     2         67       no      VWLD                2       VWLD
 
 
 
@@ -335,7 +340,7 @@
         Defined   Sem     Coeff/Var     Write
  Number at line  Error?   written       file   Header     Long Name
  --------------------------------------------------------------------------------
-     1       93   no      TMS_HAT          12          Not defined by the user
+     1       97   no      TMS_HAT          12          Not defined by the user
 
 
 
@@ -347,7 +352,7 @@
            Defined          Coefficient or
   Number   at line   Type   real value specified
   -----------------------------------------------
-     1         70     ZDZ   1                   
+     1         73     ZDZ   1                   
 
 
    

@@ -16,7 +16,7 @@ TAXRATES              Out    n  HAR
 #TABFILE
 gtpvew.tab
 #TMDATE
-at 14:09:11 on 07-DEC-2026
+at 17:08:50 on 12-DEC-2026
 #STIFILE
 TABmate.sif
 #SETS
@@ -25,8 +25,7 @@ TABmate.sif
     2 TRAD                -1  u Traded commodities
     3 CGDS                -1  u Capital goods commodities
     4 ENDW                -1  u Endowment commodities
-    5 ENDWC                1  k Capital Endowment Commodity
-capital     
+    5 ENDWC               -1  u Capital Endowment Commodity
     6 PRODN               -1  u PRODUCED COMMODITIES
     7 DEMD                -1  u DEMANDED COMMODITIES
     8 NSAV                -1  u NON-SAVINGS COMMODITIES
@@ -161,7 +160,7 @@ INT
     40     1    44
     41    36    44
 #COEFFICIENTS
-   58
+   57
     1 SAVE            1 r y n  Expenditure on NET savings in region r valued at agent's prices
     1
     2 VDEP            1 r y n  Value of capital depreciation in r (exogenous)
@@ -172,15 +171,15 @@ INT
     2    6    1
     5 VDFM            3 r y n  Purchases of domestic i r for use in j in region r
     2    6    1
-    6 VIPM            2 r y n  Private household expenditure on i in r
+    6 VIPM            2 r y n  Private household expenditure on imported i in r
     2    1
     7 VDPM            2 r y n  Private household expenditure on domestic i in r
     2    1
-    8 VIMS            3 r y n  Imports of i from r to s valued at domestic mkt prices
+    8 VIMS            3 r y n  Imports of i from s to r valued at domestic mkt prices
     2    1    1
-    9 VWLD            3 r y n  Imports of i from r to s valued cif (tradeables only)
+    9 VWLD            3 r y n  Imports of i from s to r valued cif (tradeables only)
     2    1    1
-   10 VPM             2 r n n  Private household expenditure on i in r at agent's prices
+   10 VPM             2 r n n  Private household expenditure on i in r
     2    1
    11 PRIVEXP         1 r n n  Private consumption expenditure in region r
     1
@@ -212,11 +211,11 @@ INT
     1   12    2
    25 VALIMPORTS      4 r n n  Value of imports at domestic prices
     2    1    1   17
-   26 OUTDISP         3 r n n  Value of sales of tradables to different markets at dom market price
+   26 OUTDISP         3 r n n  Value of sales of tradables at dom market price
     2   13    1
    27 DOMSALESDISP    3 r n n  Value of domestic sales of tradables at dom market price
     2   14    1
-   28 IMPSALESDISP    3 r n n  Value of sales of tradables to different markets at dom market price
+   28 IMPSALESDISP    3 r n n  Value of sales of imported tradables at dom market price
     2   14    1
    29 SUFFICIENCY     2 r n n  Region's r rate of self-sufficiency for good i
     2    1
@@ -242,40 +241,38 @@ INT
     2    1    1
    40 EXPORTSir       2 r n n  Exports by commodity i by region r
     2    1
-   41 EXPORTSrs       2 r n n  Exports from region r to region s
+   41 EXPORTSsr       2 r n n  Exports from region s to region r
     1    1
    42 EXPORTSr        1 r n n  Exports by region r
     1
    43 EXPORTSi        1 r n n  Total Exports of commodity i
     2
-   44 EXPORTSs        1 r n n  Exports to region s (i.e., imports)
+   44 IMPORTSr        1 r n n  Imports to region r at wld prices
     1
    45 EXPORTS_wld     0 r n n  World Exports
-   46 IMPORTSr        1 r n n  Imports
+   46 OPENNESS        1 r n n  Openness
     1
-   47 OPENNESS        1 r n n  Openness
-    1
-   48 ShrExp_ir       2 r n n  Share of exports of commodity i country r's total exports
+   47 ShrExp_ir       2 r n n  Share of exports of commodity i country r's total exports
     2    1
-   49 ShrExp_wld      1 r n n  share of commodity i in world exports
+   48 ShrExp_wld      1 r n n  share of commodity i in world exports
     2
-   50 RCA             2 r n n  Revealed comparative advantage
+   49 RCA             2 r n n  Revealed comparative advantage
     2    1
-   51 FactInt         3 r n n  Factor Intensity of endowment e in production of commodity i in region r
+   50 FactInt         3 r n n  Factor Intensity of endowment e in production of commodity i in region r
     4    2    1
-   52 avFactInt       2 r n n  average Factor Intensity of endowment e in production of commodity i
+   51 avFactInt       2 r n n  average Factor Intensity of endowment e in production of commodity i
     4    2
-   53 FactAb          2 r n n  Factor Abundance of endowment e in region r
+   52 FactAb          2 r n n  Factor Abundance of endowment e in region r
     4    1
-   54 avFactAb        1 r n n  average Factor abundance
+   53 avFactAb        1 r n n  average Factor abundance
     4
-   55 MAPAVENDW       1 i n n
+   54 MAPAVENDW       1 i n n
    37 m   37    4
-   56 TRAD_INDEXES    3 r n n  RCA and factor intensity table
+   55 TRAD_INDEXES    3 r n n  RCA and factor intensity table
     2    1   39
-   57 ABUND           2 r n n  Factor abundance
+   56 ABUND           2 r n n  Factor abundance
     4   44
-   58 TRAD_INTENS     3 r n n  Trade intensities between partner countries
+   57 TRAD_INTENS     3 r n n  Trade intensities between partner countries
     1    1   45
 #EQUATIONS
     0
@@ -300,7 +297,7 @@ INT
     9     9 VWLD              1 GTAPDATA             VWLD a h     3
      2     1     1
 #READ(EXTRA)
-    4
+    5
     1 el
  REG          GTAPSETS             H1  
     2 el
@@ -309,281 +306,281 @@ INT
  CGDS         GTAPSETS             H9  
     4 el
  ENDW         GTAPSETS             H6  
+    5 el
+ ENDWC        GTAPSETS             ENDC
 #NCVARIABLES
     0
 #STATEMENTS
-      49   1 fl                                                 50  47    0 n
-      51   1 fl                                                 52  45    0 n
-      53   1 fl                                                 54  54    0 n
-      56   1 fl                                                 57  47    0 n
-      58   1 fl                                                 59  65    0 n
-      67   1 st REG                                             69  65    0 n
-      70   1 st TRAD                                            72  65    0 n
-      73   1 st CGDS                                            75  65    0 n
-      76   1 st ENDW                                            78  65    0 n
-      79   1 st ENDWC                                           80  52    0 n
-      81   1 st PRODN                                           82  54    0 n
-      81   1 ss                                                 82  54    0 n
-      81   1 ss                                                 82  54    0 n
-      83   1 st DEMD                                            84  52    0 n
-      83   1 ss                                                 84  52    0 n
-      83   1 ss                                                 84  52    0 n
-      85   1 st NSAV                                            86  55    0 n
-      85   1 ss                                                 86  55    0 n
-      85   1 ss                                                 86  55    0 n
-      85   1 ss                                                 86  55    0 n
-      85   1 ss                                                 86  55    0 n
-      87   1 ss                                                 88  28    0 n
-      89   1 ss                                                 90  28    0 n
-      97   1 st GDPEXPEND                                       97  32    0 n
-      98   1 st GDPSOURCE                                       98  29    0 n
-      99   1 st CAPACCT                                         99  22    0 n
-     100   1 st CURACCT                                        100  21    0 n
-     101   1 st OUT                                            101  20    0 n
-     105   1 st SALES                                          105  20    0 n
-     106   1 st DIR                                            106  27    0 n
-     107   1 st PURCHVALUE                                     107  30    0 n
-     108   1 st IMPVALUE                                       108  27    0 n
-     119   1 cs SAVE                                           120  80    0 n
-     121   1 rd SAVE                 a                         122  42    0 n
-     124   1 cs VDEP                                           125  63    0 n
-     126   1 rd VDEP                 a                         127  42    0 n
-     134   1 cs EVFM                                           135  73    0 n
-     136   1 rd EVFM                 a                         137  42    0 n
-     139   1 cs VIFM                                           140  68    0 n
-     141   1 rd VIFM                 a                         142  42    0 n
-     144   1 cs VDFM                                           145  71    0 n
-     146   1 rd VDFM                 a                         147  42    0 n
-     149   1 cs VIPM                                           150  58    0 n
-     151   1 rd VIPM                 a                         152  42    0 n
-     154   1 cs VDPM                                           155  67    0 n
-     156   1 rd VDPM                 a                         157  42    0 n
-     159   1 cs VIMS                                           160  75    0 n
-     161   1 rd VIMS                 a                         162  42    0 n
-     164   1 cs VWLD                                           165  74    0 n
-     166   1 rd VWLD                 a                         167  42    0 n
-     183   1 cs VPM                                            184  75    0 n
-     185   1 fm                                                186  37    0 n
-     187   1 cs PRIVEXP                                        188  63    0 n
-     189   1 fm                                                190  39    0 n
-     192   1 cs VFM                                            193  57    0 n
-     194   1 fm                                                195  29    0 n
-     196   1 fm                                                197  43    0 n
-     198   1 cs VOM                                            199  57    0 n
-     200   1 fm                                                201  41    0 n
-     202   1 fm                                                203  39    0 n
-     204   1 cs REGINV                                         205  56    0 n
-     206   1 fm                                                207  38    0 n
-     209   1 cs VEXPORTS                                       211  75    0 n
-     212   1 fm                                                214  47    0 n
-     216   1 cs VIMPORTS                                       218  75    0 n
-     219   1 fm                                                220  55    0 n
-     222   1 cs GDPEXP                                         223  65    0 n
-     224   1 fm                                                225  34    0 n
-     226   1 fm                                                227  32    0 n
-     228   1 fm                                                229  34    0 n
-     230   1 fm                                                231  36    0 n
-     233   1 cs NETFACTINC                                     234  57    0 n
-     235   1 fm                                                236  52    0 n
-     238   1 cs VDM                                            239  77    0 n
-     240   1 fm                                                241  53    0 n
-     243   1 cs NETAXES                                        244  41    0 n
-     245   1 fm                                                247  61    0 n
-     249   1 cs GDPSRC                                         250  61    0 n
-     251   1 fm                                                252  37    0 n
-     253   1 fm                                                254  33    0 n
-     255   1 fm                                                256  31    0 n
-     258   1 cs NETINV                                         259  54    0 n
-     260   1 fm                                                261  36    0 n
-     263   1 cs CAPITALACCT                                    264  39    0 n
-     265   1 fm                                                266  36    0 n
-     267   1 fm                                                268  39    0 n
-     270   1 cs CURRENTACCT                                    271  41    0 n
-     272   1 fm                                                273  53    0 n
-     274   1 fm                                                275  55    0 n
-     286   1 cs VALIMPORTS                                     287  64    0 n
-     288   1 fm                                                289  46    0 n
-     290   1 fm                                                291  57    0 n
-     304   1 cs OUTDISP                                        306  77    0 n
-     307   1 fm                                                308  25    0 n
-     309   1 fm                                                310  34    0 n
-     311   1 fm                                                312  52    0 n
-     314   1 cs DOMSALESDISP                                   316  65    0 n
-     320   1 fm                                                321  56    0 n
-     322   1 fm                                                323  41    0 n
-     325   1 cs IMPSALESDISP                                   327  77    0 n
-     331   1 fm                                                332  56    0 n
-     333   1 fm                                                334  41    0 n
-     342   1 zd                                                342  36    0 n
-     343   1 zd                                                343  39    0 n
-     345   1 cs SUFFICIENCY                                    346  72    0 n
-     347   1 fm                                                348  71    0 n
-     350   1 zd                                                350  30    0 n
-     351   1 zd                                                351  33    0 n
-     362   1 cs NVFA                                           364  62    0 n
-     365   1 fm                                                366  49    0 n
-     367   1 fm                                                368  40    0 n
-     369   1 fm                                                370  50    0 n
-     371   1 fm                                                372  50    0 n
-     374   1 cs NVPA                                           375  65    0 n
-     376   1 fm                                                377  46    0 n
-     378   1 fm                                                379  46    0 n
-     391   1 wr GDPEXP               a                         392  60    0 n
-     393   1 wr GDPSRC               a                         394  70    0 n
-     395   1 wr CAPITALACCT          a                         396  33    0 n
-     397   1 wr CURRENTACCT          a                         398  33    0 n
-     404   1 wr VALIMPORTS           a                         405  64    0 n
-     411   1 wr OUTDISP              a                         412  38    0 n
-     413   1 wr DOMSALESDISP         a                         414  51    0 n
-     415   1 wr IMPSALESDISP         a                         416  51    0 n
-     417   1 wr SUFFICIENCY          a                         418  68    0 n
-     424   1 wr NVFA                 a                         425  36    0 n
-     426   1 wr NVPA                 a                         427  42    0 n
-     437   1 cs rTMS                                           438  57    0 n
-     440   1 zd                                                440  21    0 n
-     441   1 fm                                                442  52    0 n
-     443   1 zd                                                443  15    0 n
-     445   1 wr rTMS                 a                         447  49    0 n
-     450   1 st MORECOLS                                       450  45    0 n
-     451   1 st SUMCOLS                                        451  31    0 n
-     451   1 ss                                                451  31    0 n
-     451   1 ss                                                451  31    0 n
-     451   1 ss                                                451  31    0 n
-     451   1 ss                                                451  31    0 n
-     452   1 st SUMROWS                                        452  26    0 n
-     452   1 ss                                                452  26    0 n
-     452   1 ss                                                452  26    0 n
-     453   1 ss                                                453  33    0 n
-     455   1 cs SUMMARY                                        457  40    0 n
-     458   1 fm                                                459  61    0 n
-     460   1 fm                                                460  65    0 n
-     461   1 st S@hou                                          461  54    0 n
-     461   1 ss                                                461  54    0 n
-     461   1 fm                                                461  54    0 n
-     462   1 st S@exp                                          463  41    0 n
-     462   1 ss                                                463  41    0 n
-     462   1 fm                                                463  41    0 n
-     465   1 st S@lessTariff                                   466  42    0 n
-     465   1 ss                                                466  42    0 n
-     465   1 fm                                                466  42    0 n
-     468   1 st S@lessImpCIF                                   470  58    0 n
-     468   1 ss                                                470  58    0 n
-     468   1 fm                                                470  58    0 n
-     472   1 wr SUMMARY              a                         472  45    0 n
-     474   1 cs SUMBAL                                         475  74    0 n
-     476   1 fm                                                477  73    0 n
-     478   1 wr SUMBAL               a                         478  44    0 n
-     481   1 cs GDP                                            482  19    0 n
-     483   1 fm                                                484  43    0 n
-     487   1 st DOM                                            487  14    0 n
-     488   1 st IMP                                            488  14    0 n
-     489   1 st PrivCons                                       489  21    0 n
-     490   1 st Invest                                         490  18    0 n
-     491   1 st Exports                                        491  22    0 n
-     492   1 st ImpDuty                                        492  23    0 n
-     494   1 st DTRAD                                          494  23    0 n
-     495   1 st MTRAD                                          495  23    0 n
-     497   1 cs MAPD                                           497  43    0 n
-     498   1 cs MAPM                                           498  43    0 n
-     500   1 st ROWS                                           500  33    0 n
-     500   1 ss                                                500  33    0 n
-     500   1 ss                                                500  33    0 n
-     500   1 ss                                                500  33    0 n
-     501   1 st COLS                                           501  56    0 n
-     501   1 ss                                                501  56    0 n
-     501   1 ss                                                501  56    0 n
-     501   1 ss                                                501  56    0 n
-     501   1 ss                                                501  56    0 n
-     501   1 ss                                                501  56    0 n
-     503   1 cs IOT                                            504  38    0 n
-     505   1 fm                                                506  19    0 n
-     507   1 fm                                                508  28    0 n
-     509   1 fm                                                510  35    0 n
-     511   1 fm                                                512  35    0 n
-     513   1 fm                                                514  33    0 n
-     515   1 fm                                                516  33    0 n
-     517   1 fm                                                518  49    0 n
-     519   1 fm                                                520  49    0 n
-     521   1 fm                                                522  48    0 n
-     523   1 fm                                                524  70    0 n
-     526   1 wr IOT                  a                         526  40    0 n
-     529   1 cs VXWD                                           530  69    0 n
-     531   1 fm                                                532  30    0 n
-     534   1 cs EXPORTSir                                      535  58    0 n
-     536   1 fm                                                537  46    0 n
-     539   1 cs EXPORTSrs                                      540  57    0 n
-     541   1 fm                                                542  47    0 n
-     544   1 cs EXPORTSr                                       545  40    0 n
-     546   1 fm                                                547  47    0 n
-     549   1 cs EXPORTSi                                       550  49    0 n
-     551   1 fm                                                552  46    0 n
-     554   1 cs EXPORTSs                                       555  56    0 n
-     556   1 fm                                                557  57    0 n
-     559   1 cs EXPORTS_wld                                    560  34    0 n
-     561   1 fm                                                562  60    0 n
-     564   1 cs IMPORTSr                                       565  28    0 n
-     566   1 fm                                                567  59    0 n
-     569   1 cs OPENNESS                                       570  29    0 n
-     571   1 fm                                                573  24    0 n
-     575   1 cs ShrExp_ir                                      576  82    0 n
-     577   1 fm                                                578  52    0 n
-     580   1 cs ShrExp_wld                                     581  60    0 n
-     582   1 fm                                                583  47    0 n
-     585   1 cs RCA                                            586  48    0 n
-     587   1 fm                                                588  73    0 n
-     590   1 cs FactInt                                        591  96    0 n
-     592   1 fm                                                593  61    0 n
-     595   1 cs avFactInt                                      596  92    0 n
-     597   1 fm                                                599  54    0 n
-     601   1 cs FactAb                                         602  64    0 n
-     603   1 fm                                                605  60    0 n
-     607   1 cs avFactAb                                       608  45    0 n
-     609   1 fm                                                611  68    0 n
-     613   1 st RCAlabel                                       613  43    0 n
-     614   1 st WORLDav                                        614  21    0 n
-     615   1 st avENDW                                         615  28    0 n
-     616   1 cs MAPAVENDW                                      616  49    0 n
-     618   1 st tdindexes0                                     618  33    0 n
-     618   1 ss                                                618  33    0 n
-     618   1 ss                                                618  33    0 n
-     619   1 st tdindexes1                                     619  37    0 n
-     619   1 ss                                                619  37    0 n
-     619   1 ss                                                619  37    0 n
-     619   1 ss                                                619  37    0 n
-     619   1 ss                                                619  37    0 n
-     621   1 cs TRAD_INDEXES                                   622  59    0 n
-     623   1 st S@Exports                                      624  49    0 n
-     623   1 ss                                                624  49    0 n
-     623   1 fm                                                624  49    0 n
-     625   1 st S@shrctry                                      626  49    0 n
-     625   1 ss                                                626  49    0 n
-     625   1 fm                                                626  49    0 n
-     627   1 st S@shrwld                                       628  47    0 n
-     627   1 ss                                                628  47    0 n
-     627   1 fm                                                628  47    0 n
-     629   1 st S@RCA                                          630  39    0 n
-     629   1 ss                                                630  39    0 n
-     629   1 fm                                                630  39    0 n
-     631   2 fm                                                632  41    0 n
-     633   2 fm                                                634  52    0 n
-     636   1 st REGG                                           636  26    0 n
-     636   1 ss                                                636  26    0 n
-     636   1 ss                                                636  26    0 n
-     638   1 cs ABUND                                          639  36    0 n
-     640   1 fm                                                641  29    0 n
-     642   1 fm                                                643  29    0 n
-     645   1 st INTlabel                                       645  43    0 n
-     647   1 cs TRAD_INTENS                                    648  71    0 n
-     649   1 fm                                                650  27    0 n
-     651   1 fm                                                652  49    0 n
-     653   1 fm                                                654  65    0 n
-     655   1 fm                                                656  59    0 n
-     657   1 fm                                                659  60    0 n
-     661   1 wr OPENNESS             a                         661  46    0 n
-     662   1 wr TRAD_INDEXES         a                         662  49    0 n
-     663   1 wr ABUND                a                         663  43    0 n
-     664   1 wr TRAD_INTENS          a                         664  49    0 n
-     664   1 en TRAD_INTENS          a                         664  49    0 n
+      54   1 fl                                                 55  47    0 n
+      56   5 fl                                                 56  45    0 n
+      57   5 fl                                                 57  54    0 n
+      58   5 fl                                                 58  53    0 n
+      59   5 fl                                                 59  71    0 n
+      67   1 st REG                                             68  78    0 n
+      69   5 st TRAD                                            69  77    0 n
+      70   5 st CGDS                                            70  84    0 n
+      71   5 st ENDW                                            71  80    0 n
+      72   5 st ENDWC                                           72  89    0 n
+      73   5 st PRODN                                           73  54    0 n
+      73   5 ss                                                 73  54    0 n
+      73   5 ss                                                 73  54    0 n
+      74   5 st DEMD                                            74  52    0 n
+      74   5 ss                                                 74  52    0 n
+      74   5 ss                                                 74  52    0 n
+      75   5 st NSAV                                            75  55    0 n
+      75   5 ss                                                 75  55    0 n
+      75   5 ss                                                 75  55    0 n
+      75   5 ss                                                 75  55    0 n
+      75   5 ss                                                 75  55    0 n
+      76   1 ss                                                 77  28    0 n
+      78   5 ss                                                 78  28    0 n
+      85   1 st GDPEXPEND                                       86  32    0 n
+      87   5 st GDPSOURCE                                       87  29    0 n
+      88   5 st CAPACCT                                         88  22    0 n
+      89   5 st CURACCT                                         89  21    0 n
+      90   5 st OUT                                             90  20    0 n
+      91   5 st SALES                                           91  20    0 n
+      92   5 st DIR                                             92  27    0 n
+      93   5 st PURCHVALUE                                      93  30    0 n
+      94   5 st IMPVALUE                                        94  27    0 n
+     105   1 cs SAVE                                           106  80    0 n
+     107   1 rd SAVE                 a                         107  43    0 n
+     109   1 cs VDEP                                           110  63    0 n
+     111   1 rd VDEP                 a                         111  43    0 n
+     118   1 cs EVFM                                           119  73    0 n
+     120   1 rd EVFM                 a                         120  43    0 n
+     122   1 cs VIFM                                           123  68    0 n
+     124   1 rd VIFM                 a                         124  43    0 n
+     126   1 cs VDFM                                           127  71    0 n
+     128   1 rd VDFM                 a                         128  43    0 n
+     130   1 cs VIPM                                           131  67    0 n
+     132   1 rd VIPM                 a                         132  43    0 n
+     134   1 cs VDPM                                           135  67    0 n
+     136   1 rd VDPM                 a                         136  43    0 n
+     138   1 cs VIMS                                           139  75    0 n
+     140   1 rd VIMS                 a                         140  43    0 n
+     142   1 cs VWLD                                           143  74    0 n
+     144   1 rd VWLD                 a                         144  43    0 n
+     160   1 cs VPM                                            161  57    0 n
+     162   1 fm                                                163  37    0 n
+     164   1 cs PRIVEXP                                        165  63    0 n
+     166   1 fm                                                167  39    0 n
+     169   1 cs VFM                                            170  57    0 n
+     171   1 fm                                                172  29    0 n
+     173   1 fm                                                174  43    0 n
+     176   1 cs VOM                                            177  57    0 n
+     178   1 fm                                                179  41    0 n
+     180   1 fm                                                181  39    0 n
+     183   1 cs REGINV                                         184  56    0 n
+     185   1 fm                                                186  38    0 n
+     188   1 cs VEXPORTS                                       189  87    0 n
+     190   1 fm                                                191  55    0 n
+     193   1 cs VIMPORTS                                       194  87    0 n
+     195   1 fm                                                196  55    0 n
+     198   1 cs GDPEXP                                         199  65    0 n
+     200   1 fm                                                201  34    0 n
+     202   1 fm                                                203  32    0 n
+     204   1 fm                                                205  34    0 n
+     206   1 fm                                                207  36    0 n
+     209   1 cs NETFACTINC                                     210  57    0 n
+     211   1 fm                                                212  52    0 n
+     214   1 cs VDM                                            215  77    0 n
+     216   1 fm                                                217  53    0 n
+     219   1 cs NETAXES                                        220  41    0 n
+     221   1 fm                                                222  68    0 n
+     224   1 cs GDPSRC                                         225  61    0 n
+     226   1 fm                                                227  37    0 n
+     228   1 fm                                                229  33    0 n
+     230   1 fm                                                231  31    0 n
+     233   1 cs NETINV                                         234  54    0 n
+     235   1 fm                                                236  36    0 n
+     238   1 cs CAPITALACCT                                    239  39    0 n
+     240   1 fm                                                241  36    0 n
+     242   1 fm                                                243  39    0 n
+     245   1 cs CURRENTACCT                                    246  41    0 n
+     247   1 fm                                                248  53    0 n
+     249   1 fm                                                250  55    0 n
+     261   1 cs VALIMPORTS                                     262  64    0 n
+     263   1 fm                                                264  46    0 n
+     265   1 fm                                                266  57    0 n
+     279   1 cs OUTDISP                                        280  71    0 n
+     281   1 fm                                                282  25    0 n
+     283   1 fm                                                284  34    0 n
+     285   1 fm                                                286  52    0 n
+     288   1 cs DOMSALESDISP                                   289  85    0 n
+     290   1 fm                                                291  56    0 n
+     292   1 fm                                                293  41    0 n
+     295   1 cs IMPSALESDISP                                   296  85    0 n
+     297   1 fm                                                298  56    0 n
+     299   1 fm                                                300  41    0 n
+     302   1 zd                                                302  36    0 n
+     303   1 zd                                                303  39    0 n
+     305   1 cs SUFFICIENCY                                    306  72    0 n
+     307   1 fm                                                308  71    0 n
+     310   1 zd                                                310  30    0 n
+     311   1 zd                                                311  33    0 n
+     322   1 cs NVFA                                           323  62    0 n
+     324   1 fm                                                325  49    0 n
+     326   1 fm                                                327  40    0 n
+     328   1 fm                                                329  50    0 n
+     330   1 fm                                                331  50    0 n
+     333   1 cs NVPA                                           334  65    0 n
+     335   1 fm                                                336  46    0 n
+     337   1 fm                                                338  46    0 n
+     348   1 wr GDPEXP               a                         350  60    0 n
+     351   5 wr GDPSRC               a                         352  70    0 n
+     353   5 wr CAPITALACCT          a                         354  33    0 n
+     355   5 wr CURRENTACCT          a                         356  33    0 n
+     362   1 wr VALIMPORTS           a                         364  64    0 n
+     370   1 wr OUTDISP              a                         372  38    0 n
+     373   5 wr DOMSALESDISP         a                         374  51    0 n
+     375   5 wr IMPSALESDISP         a                         376  51    0 n
+     377   5 wr SUFFICIENCY          a                         378  68    0 n
+     384   1 wr NVFA                 a                         386  36    0 n
+     387   5 wr NVPA                 a                         388  42    0 n
+     398   1 cs rTMS                                           399  16    0 n
+     401   1 zd                                                401  21    0 n
+     402   1 fm                                                403  52    0 n
+     404   1 zd                                                404  15    0 n
+     406   1 wr rTMS                 a                         408  49    0 n
+     411   1 st MORECOLS                                       412  45    0 n
+     413   5 st SUMCOLS                                        413  31    0 n
+     413   5 ss                                                413  31    0 n
+     413   5 ss                                                413  31    0 n
+     413   5 ss                                                413  31    0 n
+     413   5 ss                                                413  31    0 n
+     414   5 st SUMROWS                                        414  26    0 n
+     414   5 ss                                                414  26    0 n
+     414   5 ss                                                414  26    0 n
+     415   1 ss                                                415  33    0 n
+     417   1 cs SUMMARY                                        418  58    0 n
+     419   1 fm                                                420  23    0 n
+     421   1 fm                                                422  32    0 n
+     423   1 st S@hou                                          424  34    0 n
+     423   1 ss                                                424  34    0 n
+     423   1 fm                                                424  34    0 n
+     425   1 st S@exp                                          426  50    0 n
+     425   1 ss                                                426  50    0 n
+     425   1 fm                                                426  50    0 n
+     427   1 st S@lessTariff                                   428  72    0 n
+     427   1 ss                                                428  72    0 n
+     427   1 fm                                                428  72    0 n
+     429   1 st S@lessImpCIF                                   431  36    0 n
+     429   1 ss                                                431  36    0 n
+     429   1 fm                                                431  36    0 n
+     432   1 wr SUMMARY              a                         432  45    0 n
+     434   1 cs SUMBAL                                         435  54    0 n
+     436   1 fm                                                437  82    0 n
+     438   1 wr SUMBAL               a                         438  44    0 n
+     441   1 cs GDP                                            442  19    0 n
+     443   1 fm                                                444  43    0 n
+     447   1 st DOM                                            448  14    0 n
+     449   5 st IMP                                            449  14    0 n
+     450   5 st PrivCons                                       450  21    0 n
+     451   5 st Invest                                         451  18    0 n
+     452   5 st Exports                                        452  22    0 n
+     453   5 st ImpDuty                                        453  23    0 n
+     454   5 st DTRAD                                          454  23    0 n
+     455   5 st MTRAD                                          455  23    0 n
+     457   1 cs MAPD                                           457  43    0 n
+     458   1 cs MAPM                                           458  43    0 n
+     460   1 st ROWS                                           461  33    0 n
+     460   1 ss                                                461  33    0 n
+     460   1 ss                                                461  33    0 n
+     460   1 ss                                                461  33    0 n
+     462   5 st COLS                                           462  56    0 n
+     462   5 ss                                                462  56    0 n
+     462   5 ss                                                462  56    0 n
+     462   5 ss                                                462  56    0 n
+     462   5 ss                                                462  56    0 n
+     462   5 ss                                                462  56    0 n
+     464   1 cs IOT                                            465  38    0 n
+     466   1 fm                                                467  19    0 n
+     468   1 fm                                                469  28    0 n
+     470   1 fm                                                471  35    0 n
+     472   1 fm                                                473  35    0 n
+     474   1 fm                                                475  33    0 n
+     476   1 fm                                                477  33    0 n
+     478   1 fm                                                479  49    0 n
+     480   1 fm                                                481  49    0 n
+     482   1 fm                                                483  48    0 n
+     484   1 fm                                                485  70    0 n
+     487   1 wr IOT                  a                         487  40    0 n
+     490   1 cs VXWD                                           491  69    0 n
+     492   1 fm                                                493  30    0 n
+     495   1 cs EXPORTSir                                      496  58    0 n
+     497   1 fm                                                498  46    0 n
+     500   1 cs EXPORTSsr                                      501  57    0 n
+     502   1 fm                                                503  47    0 n
+     505   1 cs EXPORTSr                                       506  40    0 n
+     507   1 fm                                                508  47    0 n
+     510   1 cs EXPORTSi                                       511  49    0 n
+     512   1 fm                                                513  46    0 n
+     515   1 cs IMPORTSr                                       516  54    0 n
+     517   1 fm                                                518  57    0 n
+     520   1 cs EXPORTS_wld                                    521  34    0 n
+     522   1 fm                                                523  60    0 n
+     525   1 cs OPENNESS                                       526  29    0 n
+     527   1 fm                                                529  24    0 n
+     531   1 cs ShrExp_ir                                      532  82    0 n
+     533   1 fm                                                534  52    0 n
+     536   1 cs ShrExp_wld                                     537  60    0 n
+     538   1 fm                                                539  47    0 n
+     541   1 cs RCA                                            542  48    0 n
+     543   1 fm                                                544  73    0 n
+     546   1 cs FactInt                                        547  96    0 n
+     548   1 fm                                                549  61    0 n
+     551   1 cs avFactInt                                      552  92    0 n
+     553   1 fm                                                555  54    0 n
+     557   1 cs FactAb                                         558  64    0 n
+     559   1 fm                                                561  60    0 n
+     563   1 cs avFactAb                                       564  45    0 n
+     565   1 fm                                                567  68    0 n
+     569   1 st RCAlabel                                       570  43    0 n
+     571   5 st WORLDav                                        571  21    0 n
+     572   5 st avENDW                                         572  28    0 n
+     574   1 cs MAPAVENDW                                      574  49    0 n
+     576   1 st tdindexes0                                     577  33    0 n
+     576   1 ss                                                577  33    0 n
+     576   1 ss                                                577  33    0 n
+     578   5 st tdindexes1                                     578  37    0 n
+     578   5 ss                                                578  37    0 n
+     578   5 ss                                                578  37    0 n
+     578   5 ss                                                578  37    0 n
+     578   5 ss                                                578  37    0 n
+     580   1 cs TRAD_INDEXES                                   581  59    0 n
+     582   1 st S@Exports                                      583  49    0 n
+     582   1 ss                                                583  49    0 n
+     582   1 fm                                                583  49    0 n
+     584   1 st S@shrctry                                      585  49    0 n
+     584   1 ss                                                585  49    0 n
+     584   1 fm                                                585  49    0 n
+     586   1 st S@shrwld                                       587  47    0 n
+     586   1 ss                                                587  47    0 n
+     586   1 fm                                                587  47    0 n
+     588   1 st S@RCA                                          589  39    0 n
+     588   1 ss                                                589  39    0 n
+     588   1 fm                                                589  39    0 n
+     590   1 fm                                                591  41    0 n
+     592   1 fm                                                593  52    0 n
+     595   1 st REGG                                           596  26    0 n
+     595   1 ss                                                596  26    0 n
+     595   1 ss                                                596  26    0 n
+     597   5 st INTlabel                                       597  43    0 n
+     599   1 cs ABUND                                          600  36    0 n
+     601   1 fm                                                602  29    0 n
+     603   1 fm                                                604  29    0 n
+     606   1 cs TRAD_INTENS                                    607  71    0 n
+     608   1 fm                                                609  27    0 n
+     610   1 fm                                                611  49    0 n
+     612   1 fm                                                613  65    0 n
+     614   1 fm                                                615  59    0 n
+     616   1 fm                                                618  60    0 n
+     620   1 wr OPENNESS             a                         621  44    0 n
+     622   5 wr TRAD_INDEXES         a                         622  47    0 n
+     623   5 wr ABUND                a                         623  41    0 n
+     624   5 wr TRAD_INTENS          a                         624  47    0 n
+     624   5 en TRAD_INTENS          a                         624  47    0 n
 #GPVER
   121004
 #PRVER
@@ -591,4 +588,4 @@ INT
 #FINAL_LEVEL
 #CSPSIM
 nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnn

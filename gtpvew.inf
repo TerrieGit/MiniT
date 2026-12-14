@@ -23,7 +23,7 @@
     +++  INFORMATION ABOUT THIS PRINT FILE  +++
    
 
- ! This file was created at 14:10:17 on 07-DEC-2026 by the program
+ ! This file was created at 17:08:55 on 12-DEC-2026 by the program
  !  <TABLO  Version 7.0   August 2018>
  ! which accesses some of the routines in the GEMPACK software release
  !  <GEMPACK Release 12.1.004   January 2020>
@@ -73,64 +73,64 @@
 
 
       1   !<
-      2       =============================
-      3       GTAPMini
-      4       The GTAP Modeling Framework
-      5       GTAPVIEW.TAB FILE
-      6       =============================
-      7    
-      8       Authored by Thomas Hertel, Melanie Bacou,and Wusheng Yu
-      9       Adapted to GTAPmini by Terrie Walmsley
-     10    
-     11       --------------------
-     12       History of this file
+      2       ==================================
+      3       GTAPVIEW.TAB for MiniT model
+      4       Mini Trade model (MiniT)
+      5       November 2026
+      6       Terrie L. Walmsley
+      7       Based on GTAP Version 6.2
+      8       ==================================
+      9    
+     10       Authored by Thomas Hertel, Melanie Bacou,and Wusheng Yu
+     11       MiniT: Terrie Walmsley
+     12    
      13       --------------------
-     14       April 29, 1998: Following features are new:
-     15           - disposition of output across all uses
-     16           - full set of tax rates are available now for all transactions
-     17       Sept, 1998: eliminate unnecessary sets.
-     18       October, 1998: add code to compute the initial tax rates.
-     19       May, 2000: Modified by Ken Itakura
-     20           - added Appendix on elasticities
-     21           - reformatted
-     22       July, 2003: Changed element "prod" of set SALES to "prd"
-     23                   to be compatible with Release 8.0 of GEMPACK
-     24       October 2019: revised for GTAPMini (Terrie L. Walmsley)
-     25    
-     26       --------------------------------------
-     27       Overview of the GTAPVIEW.TAB structure
-     28       --------------------------------------
-     29       FILE declaration
-     30       SET declaration
-     31       READ statements of Base Data
-     32       Derivatives of the Base Data
-     33           1. Macro variables ( Reg )
-     34           2.Trade, Transport and Protection ( Reg x Reg )
-     35           3. Commodities ( Comm x Reg )
-     36           4. Sectors ( Comm x Reg )
-     37       Write statements of the Derivatives
-     38       Computation of Initial Tax Rates
-     39       Appendix: Derived Elasticities of demands
-     40    
-     41   >!
-     42    
-     43   !<
-     44       -----
-     45       FILES
-     46       -----
-     47   >!
-     48    
-     49   File
-     50       GTAPDATA # File containing all base data #;
-     51   File
-     52       GTAPSETS # File with set specification #;
-     53   File
-     54       GTAPPARM # File containing behavioral prameters #;
-     55      ! above not actually used, but must leave in !
-     56   File (new)
-     57       GTAPVIEW # File with headers for viewing #;
-     58   File (new)
-     59       TAXRATES # File with headers for viewing initial tax rates #;
+     14       History of this file
+     15       --------------------
+     16       April 29, 1998: Following features are new:
+     17           - disposition of output across all uses
+     18           - full set of tax rates are available now for all transactions
+     19       Sept, 1998: eliminate unnecessary sets.
+     20       October, 1998: add code to compute the initial tax rates.
+     21       May, 2000: Modified by Ken Itakura
+     22           - added Appendix on elasticities
+     23           - reformatted
+     24       July, 2003: Changed element "prod" of set SALES to "prd"
+     25                   to be compatible with Release 8.0 of GEMPACK
+     26       October 2019: revised for GTAPMini (Terrie L. Walmsley)
+     27       November 2026: revised for version 2: Changed some notation to help
+     28             with documentation.
+     29    
+     30       --------------------------------------
+     31       Overview of the GTAPVIEW.TAB structure
+     32       --------------------------------------
+     33       FILE declaration
+     34       SET declaration
+     35       READ statements of Base Data
+     36       Derivatives of the Base Data
+     37           1. Macro variables ( Reg )
+     38           2.Trade, Transport and Protection ( Reg x Reg )
+     39           3. Commodities ( Comm x Reg )
+     40           4. Sectors ( Comm x Reg )
+     41       Write statements of the Derivatives
+     42       Computation of Initial Tax Rates
+     43       Appendix: Derived Elasticities of demands
+     44       Appendix: Trade indexes
+     45    
+     46   >!
+     47    
+     48   !<
+     49       -----
+     50       FILES
+     51       -----
+     52   >!
+     53    
+     54   File
+     55       GTAPDATA # File containing all base data #;
+     56       GTAPSETS # File with set specification #;
+     57       GTAPPARM # File containing behavioral prameters #;
+     58       (new) GTAPVIEW # File with headers for viewing #;
+     59       (new) TAXRATES # File with headers for viewing initial tax rates #;
      60    
      61   !<
      62       ----
@@ -139,610 +139,570 @@
      65   >!
      66    
      67   Set
-     68       REG # Regions in the model #
-     69       maximum size 10 read elements from file GTAPSETS header "H1";
-     70   Set
-     71       TRAD # Traded commodities #
-     72       maximum size 10 read elements from file GTAPSETS header "H2";
-     73   Set
-     74       CGDS # Capital goods commodities #
-     75       maximum size 1  read elements from file GTAPSETS header "H9";
-     76   Set
-     77       ENDW # Endowment commodities #
-     78       maximum size 5  read elements from file GTAPSETS header "H6";
-     79   Set
-     80       ENDWC # Capital Endowment Commodity # (capital);
-     81   Set
-     82       PRODN # PRODUCED COMMODITIES  # = TRAD union CGDS;
-     83   Set
-     84       DEMD # DEMANDED COMMODITIES # = ENDW union TRAD;
+     68       REG # Regions in the model # read elements from file GTAPSETS header "H1";
+     69       TRAD # Traded commodities # read elements from file GTAPSETS header "H2";
+     70       CGDS # Capital goods commodities # read elements from file GTAPSETS header "H9";
+     71       ENDW # Endowment commodities # read elements from file GTAPSETS header "H6";
+     72       ENDWC # Capital Endowment Commodity # read elements from file GTAPSETS header "ENDC";
+     73       PRODN # PRODUCED COMMODITIES  # = TRAD union CGDS;
+     74       DEMD # DEMANDED COMMODITIES # = ENDW union TRAD;
+     75       NSAV # NON-SAVINGS COMMODITIES # = DEMD union CGDS;
+     76   Subset
+     77       PRODN is subset of NSAV;
+     78       ENDWC is subset of NSAV;
+     79    
+     80   !<
+     81       The following are new sets for GTAPVIEW
+     82       Supplementary sets for "toggles" in VIEWHAR
+     83   >!
+     84    
      85   Set
-     86       NSAV # NON-SAVINGS COMMODITIES # = DEMD union CGDS;
-     87   Subset
-     88       PRODN is subset of NSAV;
-     89   Subset
-     90       ENDWC is subset of NSAV;
-     91    
-     92   !<
-     93       The following are new sets for GTAPVIEW
-     94       Supplementary sets for "toggles" in VIEWHAR
-     95   >!
-     96    
-     97   Set GDPEXPEND(cons,inv,exp,imp);
-     98   Set GDPSOURCE(fact,tax,depr);
-     99   Set CAPACCT(save,inv);
-    100   Set CURACCT(exp,imp);
-    101   Set OUT(dom,export);
-    102   !
-    103   July 2003.Changed "prod" to "prd" to be compatible with Release 8.0 of GEMPACK
-    104   !
-    105   Set SALES(prd,cons);
-    106   Set DIR(domestic,imported);
-    107   Set PURCHVALUE(mktexp,comtax);
-    108   Set IMPVALUE(impcost,mtax);
-    109    
-    110   !<
-    111       ----------------------------
-    112       READ statements of Base Data
-    113       ----------------------------
-    114    
-    115       base revenues and expenditures at agent's prices
-    116       ------------------------------------------------
-    117   >!
-    118    
-    119   Coefficient (all,r,REG)
-    120       SAVE(r) # Expenditure on NET savings in region r valued at agent's prices #;
-    121   Read
-    122       SAVE from file GTAPDATA header "SAVE";
-    123    
-    124   Coefficient (all, r, REG)
-    125       VDEP(r) # Value of capital depreciation in r (exogenous) #;
-    126   Read
-    127       VDEP from file GTAPDATA header "VDEP";
-    128    
-    129   !<
-    130       base revenues and expenditures at prices
-    131       ----------------------------------------
-    132   >!
+     86       GDPEXPEND(cons,inv,exp,imp);
+     87       GDPSOURCE(fact,tax,depr);
+     88       CAPACCT(save,inv);
+     89       CURACCT(exp,imp);
+     90       OUT(dom,export);
+     91       SALES(prd,cons);
+     92       DIR(domestic,imported);
+     93       PURCHVALUE(mktexp,comtax);
+     94       IMPVALUE(impcost,mtax);
+     95    
+     96   !<
+     97       ----------------------------
+     98       READ statements of Base Data
+     99       ----------------------------
+    100    
+    101       base revenues and expenditures at agent's prices
+    102       ------------------------------------------------
+    103   >!
+    104    
+    105   Coefficient (all,r,REG)
+    106       SAVE(r) # Expenditure on NET savings in region r valued at agent's prices #;
+    107   Read SAVE from file GTAPDATA header "SAVE";
+    108    
+    109   Coefficient (all, r, REG)
+    110       VDEP(r) # Value of capital depreciation in r (exogenous) #;
+    111   Read VDEP from file GTAPDATA header "VDEP";
+    112    
+    113   !<
+    114       base revenues and expenditures at prices
+    115       ----------------------------------------
+    116   >!
+    117    
+    118   Coefficient (all,i,ENDW)(all,j,PRODN)(all,r,REG)
+    119       EVFM(i,j,r) # Producer expenditure on i by j in r at market prices #;
+    120   Read EVFM from file GTAPDATA header "EVFM";
+    121    
+    122   Coefficient (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    123       VIFM(i,j,r) # Purchases of imports i for use in j in region r #;
+    124   Read VIFM from file GTAPDATA header "VIFM";
+    125    
+    126   Coefficient (all,i,TRAD)(all,j,PRODN)(all,r,REG)
+    127       VDFM(i,j,r) # Purchases of domestic i r for use in j in region r #;
+    128   Read VDFM from file GTAPDATA header "VDFM";
+    129    
+    130   Coefficient (all,i,TRAD)(all,r,REG)
+    131       VIPM(i,r) # Private household expenditure on imported i in r #;
+    132   Read VIPM from file GTAPDATA header "VIPM";
     133    
-    134   Coefficient (all,i,ENDW)(all,j,PRODN)(all,r,REG)
-    135       EVFM(i,j,r) # Producer expenditure on i by j in r at market prices #;
-    136   Read
-    137       EVFM from file GTAPDATA header "EVFM";
-    138    
-    139   Coefficient (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    140       VIFM(i,j,r) # Purchases of imports i for use in j in region r #;
-    141   Read
-    142       VIFM from file GTAPDATA header "VIFM";
-    143    
-    144   Coefficient (all,i,TRAD)(all,j,PRODN)(all,r,REG)
-    145       VDFM(i,j,r) # Purchases of domestic i r for use in j in region r #;
-    146   Read
-    147       VDFM from file GTAPDATA header "VDFM";
-    148    
-    149   Coefficient (all,i,TRAD)(all,r,REG)
-    150       VIPM(i,r) # Private household expenditure on i in r #;
-    151   Read
-    152       VIPM from file GTAPDATA header "VIPM";
-    153    
-    154   Coefficient (all,i,TRAD)(all,r,REG)
-    155       VDPM(i,r) # Private household expenditure on domestic i in r #;
-    156   Read
-    157       VDPM from file GTAPDATA header "VDPM";
-    158    
-    159   Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
-    160       VIMS(i,r,s) # Imports of i from r to s valued at domestic mkt prices #;
-    161   Read
-    162       VIMS from file GTAPDATA header "VIMS";
-    163    
-    164   Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)
-    165       VWLD(i,r,s) # Imports of i from r to s valued cif (tradeables only) #;
-    166   Read
-    167       VWLD from file GTAPDATA header "VWLD";
+    134   Coefficient (all,i,TRAD)(all,r,REG)
+    135       VDPM(i,r) # Private household expenditure on domestic i in r #;
+    136   Read VDPM from file GTAPDATA header "VDPM";
+    137    
+    138   Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
+    139       VIMS(i,s,r) # Imports of i from s to r valued at domestic mkt prices #;
+    140   Read VIMS from file GTAPDATA header "VIMS";
+    141    
+    142   Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
+    143       VWLD(i,s,r) # Imports of i from s to r valued cif (tradeables only) #;
+    144   Read VWLD from file GTAPDATA header "VWLD";
+    145    
+    146   !<
+    147       ----------------------------
+    148       DERIVATIVES OF THE BASE DATA
+    149       ----------------------------
+    150    
+    151       1. Macro variables ( Reg )
+    152       --------------------------
+    153           GDPEXP
+    154           GDPSRC
+    155           CAPITALACCT
+    156           CURRENTACCT
+    157    
+    158   >!
+    159    
+    160   Coefficient (all,i,TRAD)(all,r,REG)
+    161       VPM(i,r) # Private household expenditure on i in r #;
+    162   Formula (all,i,TRAD)(all,s,REG)
+    163       VPM(i,s) = VDPM(i,s) + VIPM(i,s);
+    164   Coefficient (all,r,REG)
+    165       PRIVEXP(r) # Private consumption expenditure in region r #;
+    166   Formula (all,r,REG)
+    167       PRIVEXP(r) = sum{i,TRAD, VPM(i,r)};
     168    
-    169   !<
-    170       ----------------------------
-    171       DERIVATIVES OF THE BASE DATA
-    172       ----------------------------
-    173    
-    174       1. Macro variables ( Reg )
-    175       --------------------------
-    176           GDPEXP
-    177           GDPSRC
-    178           CAPITALACCT
-    179           CURRENTACCT
-    180    
-    181   >!
+    169   Coefficient (all,i,DEMD)(all,j,PRODN)(all,r,REG)
+    170       VFM(i,j,r) # Firm's expenditure on i by industry j #;
+    171   Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
+    172       VFM(i,j,r) = EVFM(i,j,r);
+    173   Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
+    174       VFM(i,j,s) = VDFM(i,j,s) + VIFM(i,j,s);
+    175    
+    176   Coefficient (all,i,NSAV)(all,r,REG)
+    177       VOM(i,r) # Value of commodity i output in region r #;
+    178   Formula (all,i,ENDW)(all,r,REG)
+    179       VOM(i,r) = sum(j, PRODN, VFM(i,j,r));
+    180   Formula (all,i,PRODN)(all,r,REG)
+    181       VOM(i,r) = sum{j,DEMD, VFM(j,i,r)};
     182    
-    183   Coefficient (all,i,TRAD)(all,r,REG)
-    184       VPM(i,r) # Private household expenditure on i in r at agent's prices #;
-    185   Formula (all,i,TRAD)(all,s,REG)
-    186       VPM(i,s) = VDPM(i,s) + VIPM(i,s);
-    187   Coefficient (all,r,REG)
-    188       PRIVEXP(r) # Private consumption expenditure in region r #;
-    189   Formula (all,r,REG)
-    190       PRIVEXP(r) = sum{i,TRAD, VPM(i,r)};
-    191    
-    192   Coefficient (all,i,DEMD)(all,j,PRODN)(all,r,REG)
-    193       VFM(i,j,r) # Firm's expenditure on i by industry j #;
-    194   Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
-    195       VFM(i,j,r) = EVFM(i,j,r);
-    196   Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
-    197       VFM(i,j,s) = VDFM(i,j,s) + VIFM(i,j,s);
-    198   Coefficient (all,i,NSAV)(all,r,REG)
-    199       VOM(i,r) # Value of commodity i output in region r #;
-    200   Formula (all,i,ENDW)(all,r,REG)
-    201       VOM(i,r) = sum(j, PRODN, VFM(i,j,r));
-    202   Formula (all,i,PRODN)(all,r,REG)
-    203       VOM(i,r) = sum{j,DEMD, VFM(j,i,r)};
-    204   Coefficient (all, r, REG)
-    205       REGINV(r) # Regional gross investment in region r #;
-    206   Formula (all, r, REG)
-    207       REGINV(r) = sum{k,CGDS, VOM(k,r)};
+    183   Coefficient (all, r, REG)
+    184       REGINV(r) # Regional gross investment in region r #;
+    185   Formula (all, r, REG)
+    186       REGINV(r) = sum{k,CGDS, VOM(k,r)};
+    187    
+    188   Coefficient (all,r,REG)
+    189       VEXPORTS(r) # Value of merchandise and services sales to the world market from r #;
+    190   Formula (all,r,REG)
+    191       VEXPORTS(r) = sum{i,TRAD, sum{d,REG, VWLD(i,r,d)}};
+    192    
+    193   Coefficient (all,r,REG)
+    194       VIMPORTS(r) # Value of merchandise and services purchases from world market by s #;
+    195   Formula (all,r,REG)
+    196       VIMPORTS(r) = sum{i,TRAD, sum{s,REG, VWLD(i,s,r)}};
+    197    
+    198   Coefficient  (all,r,REG)(all,k,GDPEXPEND)
+    199       GDPEXP(r,k) # Composition of GDP from the expenditure side #;
+    200   Formula  (all,r,REG)
+    201       GDPEXP(r,"cons") = PRIVEXP(r);
+    202   Formula  (all,r,REG)
+    203       GDPEXP(r,"inv") = REGINV(r);
+    204   Formula  (all,r,REG)
+    205       GDPEXP(r,"exp") = VEXPORTS(r);
+    206   Formula  (all,r,REG)
+    207       GDPEXP(r,"imp") = - VIMPORTS(r);
     208    
     209   Coefficient (all,r,REG)
-    210       VEXPORTS(r)
-    211       # Value of merchandise and services sales to the world market from r #;
-    212   Formula (all,r,REG)
-    213       VEXPORTS(r)
-    214           = sum{i,TRAD, sum{s,REG, VWLD(i,r,s)}};
-    215    
-    216   Coefficient (all,s,REG)
-    217       VIMPORTS(s)
-    218       # Value of merchandise and services purchases from world market by s #;
-    219   Formula (all,s,REG)
-    220       VIMPORTS(s) = sum{i,TRAD, sum{r,REG, VWLD(i,r,s)}};
-    221    
-    222   Coefficient  (all,r,REG)(all,k,GDPEXPEND)
-    223       GDPEXP(r,k) # Composition of GDP from the expenditure side #;
-    224   Formula  (all,r,REG)
-    225       GDPEXP(r,"cons") = PRIVEXP(r);
-    226   Formula  (all,r,REG)
-    227       GDPEXP(r,"inv") = REGINV(r);
-    228   Formula  (all,r,REG)
-    229       GDPEXP(r,"exp") = VEXPORTS(r);
-    230   Formula  (all,r,REG)
-    231       GDPEXP(r,"imp") = - VIMPORTS(r);
+    210       NETFACTINC(r) # Factor income, net of depreciation #;
+    211   Formula (all,r,REG)
+    212       NETFACTINC(r) = sum{i,ENDW, VOM(i,r)} - VDEP(r);
+    213    
+    214   Coefficient (all,i,TRAD)(all,r,REG)
+    215       VDM(i,r) # Domestic sales of i in r at market prices (tradeables only) #;
+    216   Formula (all,i,TRAD)(all,r,REG)
+    217       VDM(i,r) = VDPM(i,r) + sum{j,PRODN, VDFM(i,j,r)};
+    218    
+    219   Coefficient (all,r,REG)
+    220       NETAXES(r) # Net tax revenues in r #;
+    221   Formula (all,r,REG)
+    222       NETAXES(r) = sum{i,TRAD, sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)}};
+    223    
+    224   Coefficient (all,r,REG)(all,k,GDPSOURCE)
+    225       GDPSRC(r,k) # Composition of GDP from the sources side #;
+    226   Formula (all,r,REG)
+    227       GDPSRC(r,"fact") = NETFACTINC(r);
+    228   Formula (all,r,REG)
+    229       GDPSRC(r,"tax") = NETAXES(r);
+    230   Formula (all,r,REG)
+    231       GDPSRC(r,"depr") = VDEP(r);
     232    
     233   Coefficient (all,r,REG)
-    234       NETFACTINC(r) # Factor income, net of depreciation #;
+    234       NETINV(r) # Regional net investment in region r #;
     235   Formula (all,r,REG)
-    236       NETFACTINC(r) = sum{i,ENDW, VOM(i,r)} - VDEP(r);
+    236       NETINV(r) = REGINV(r) - VDEP(r);
     237    
-    238   Coefficient (all,i,TRAD)(all,r,REG)
-    239       VDM(i,r) # Domestic sales of i in r at market prices (tradeables only) #;
-    240   Formula (all,i,TRAD)(all,r,REG)
-    241       VDM(i,r) = VDPM(i,r) + sum{j,PRODN, VDFM(i,j,r)};
-    242    
-    243   Coefficient (all,r,REG)
-    244       NETAXES(r) # Net tax revenues in r #;
-    245   Formula (all,r,REG)
-    246       NETAXES(r)
-    247           = sum{i,TRAD, sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)}};
-    248    
-    249   Coefficient (all,r,REG)(all,k,GDPSOURCE)
-    250       GDPSRC(r,k) # Composition of GDP from the sources side #;
-    251   Formula (all,r,REG)
-    252       GDPSRC(r,"fact") = NETFACTINC(r);
-    253   Formula (all,r,REG)
-    254       GDPSRC(r,"tax") = NETAXES(r);
-    255   Formula (all,r,REG)
-    256       GDPSRC(r,"depr") = VDEP(r);
-    257    
-    258   Coefficient (all, r, REG)
-    259       NETINV(r) # Regional net investment in region r #;
-    260   Formula (all, r, REG)
-    261       NETINV(r) = REGINV(r) - VDEP(r);
-    262    
-    263   Coefficient (all,r,REG)(all,k,CAPACCT)
-    264       CAPITALACCT(r,k) # S - I = X - M #;
-    265   Formula (all,r,REG)
-    266       CAPITALACCT(r,"save") = SAVE(r);
-    267   Formula (all,r,REG)
-    268       CAPITALACCT(r,"inv") = - NETINV(r);
-    269    
-    270   Coefficient (all,r,REG)(all,k,CURACCT)(all,i,TRAD)
-    271       CURRENTACCT(r,k,i) # X - M = S - I #;
-    272   Formula (all,r,REG)(all,m,TRAD)
-    273       CURRENTACCT(r,"exp",m) = sum{s,REG, VWLD(m,r,s)};
-    274   Formula  (all,r,REG)(all,i,TRAD)
-    275       CURRENTACCT(r,"imp",i) = - sum{s,REG, VWLD(i,s,r)};
+    238   Coefficient (all,r,REG)(all,k,CAPACCT)
+    239       CAPITALACCT(r,k) # S - I = X - M #;
+    240   Formula (all,r,REG)
+    241       CAPITALACCT(r,"save") = SAVE(r);
+    242   Formula (all,r,REG)
+    243       CAPITALACCT(r,"inv") = - NETINV(r);
+    244    
+    245   Coefficient (all,r,REG)(all,k,CURACCT)(all,i,TRAD)
+    246       CURRENTACCT(r,k,i) # X - M = S - I #;
+    247   Formula (all,r,REG)(all,m,TRAD)
+    248       CURRENTACCT(r,"exp",m) = sum{d,REG, VWLD(m,r,d)};
+    249   Formula  (all,r,REG)(all,i,TRAD)
+    250       CURRENTACCT(r,"imp",i) = - sum{s,REG, VWLD(i,s,r)};
+    251    
+    252   !<
+    253       2.Trade, Transport and Protection ( Reg x Reg )
+    254       -----------------------------------------------
+    255           VALEXPORTS
+    256           VALIMPORTS
+    257           CIFDECOMP
+    258    
+    259   >!
+    260    
+    261   Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)(all,k,IMPVALUE)
+    262       VALIMPORTS(i,s,r,k) # Value of imports at domestic prices #;
+    263   Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    264       VALIMPORTS(i,s,r,"impcost") = VWLD(i,s,r);
+    265   Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    266       VALIMPORTS(i,s,r,"mtax") = VIMS(i,s,r) - VWLD(i,s,r);
+    267    
+    268   !<
+    269       3. Commodities ( Comm x Reg )
+    270       -----------------------------
+    271           OUTDISP
+    272           DOMSALESDISP
+    273           IMPSALESDISP
+    274           VALOUTPUT
+    275           SUFFICIENCY
     276    
-    277   !<
-    278       2.Trade, Transport and Protection ( Reg x Reg )
-    279       -----------------------------------------------
-    280           VALEXPORTS
-    281           VALIMPORTS
-    282           CIFDECOMP
-    283    
-    284   >!
-    285    
-    286   Coefficient (all,i,TRAD)(all,r,REG)(all,s,REG)(all,k,IMPVALUE)
-    287       VALIMPORTS(i,r,s,k) # Value of imports at domestic prices #;
-    288   Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
-    289       VALIMPORTS(i,r,s,"impcost") = VWLD(i,r,s);
-    290   Formula (all,i,TRAD)(all,r,REG)(all,s,REG)
-    291       VALIMPORTS(i,r,s,"mtax") = VIMS(i,r,s) - VWLD(i,r,s);
-    292    
-    293   !<
-    294       3. Commodities ( Comm x Reg )
-    295       -----------------------------
-    296           OUTDISP
-    297           DOMSALESDISP
-    298           IMPSALESDISP
-    299           VALOUTPUT
-    300           SUFFICIENCY
+    277   >!
+    278    
+    279   Coefficient (all,i,TRAD)(all,j,OUT)(all,r,REG)
+    280       OUTDISP(i,j,r) # Value of sales of tradables at dom market price #;
+    281   Formula (all,i,TRAD)(all,j,OUT)(all,r,REG)
+    282       OUTDISP(i,j,r) = 0.0;
+    283   Formula (all,i,TRAD)(all,r,REG)
+    284       OUTDISP(i,"dom",r) = VDM(i,r);
+    285   Formula (all,i,TRAD)(all,r,REG)
+    286       OUTDISP(i,"export",r) = sum{d,REG, VWLD(i,r,d)};
+    287    
+    288   Coefficient (all,i,TRAD)(all,m,SALES)(all,r,REG)
+    289       DOMSALESDISP(i,m,r) # Value of domestic sales of tradables at dom market price #;
+    290   Formula (all,i,TRAD)(all,r,REG)
+    291       DOMSALESDISP(i,"prd",r) = sum{j,PRODN, VDFM(i,j,r)};
+    292   Formula  (all,i,TRAD)(all,r,REG)
+    293       DOMSALESDISP(i,"cons",r) = VDPM(i,r);
+    294    
+    295   Coefficient (all,i,TRAD)(all,m,SALES)(all,r,REG)
+    296       IMPSALESDISP(i,m,r) # Value of sales of imported tradables at dom market price #;
+    297   Formula (all,i,TRAD)(all,r,REG)
+    298       IMPSALESDISP(i,"prd",r) = sum{j,PRODN, VIFM(i,j,r)};
+    299   Formula (all,i,TRAD)(all,r,REG)
+    300       IMPSALESDISP(i,"cons",r) = VIPM(i,r);
     301    
-    302   >!
-    303    
-    304   Coefficient (all,i,TRAD)(all,j,OUT)(all,r,REG)
-    305       OUTDISP(i,j,r)
-    306       # Value of sales of tradables to different markets at dom market price #;
-    307   Formula (all,i,TRAD)(all,j,OUT)(all,r,REG)
-    308       OUTDISP(i,j,r) = 0.0;
-    309   Formula (all,i,TRAD)(all,r,REG)
-    310       OUTDISP(i,"dom",r) = VDM(i,r);
-    311   Formula (all,i,TRAD)(all,r,REG)
-    312       OUTDISP(i,"export",r) = sum{s,REG, VWLD(i,r,s)};
-    313    
-    314   Coefficient (all,i,TRAD)(all,m,SALES)(all,r,REG)
-    315       DOMSALESDISP(i,m,r)
-    316       # Value of domestic sales of tradables at dom market price #;
-    317   !
-    318   July 2003.Changed "prod" to "prd" to be compatible with Release 8.0 of GEMPACK
-    319   !
-    320   Formula (all,i,TRAD)(all,r,REG)
-    321       DOMSALESDISP(i,"prd",r) = sum{j,PRODN, VDFM(i,j,r)};
-    322   Formula  (all,i,TRAD)(all,r,REG)
-    323       DOMSALESDISP(i,"cons",r) = VDPM(i,r);
-    324    
-    325   Coefficient (all,i,TRAD)(all,m,SALES)(all,r,REG)
-    326       IMPSALESDISP(i,m,r)
-    327       # Value of sales of tradables to different markets at dom market price #;
-    328   !
-    329   July 2003.Changed "prod" to "prd" to be compatible with Release 8.0 of GEMPACK
-    330   !
-    331   Formula (all,i,TRAD)(all,r,REG)
-    332       IMPSALESDISP(i,"prd",r) = sum{j,PRODN, VIFM(i,j,r)};
-    333   Formula (all,i,TRAD)(all,r,REG)
-    334       IMPSALESDISP(i,"cons",r) = VIPM(i,r);
-    335    
-    336   !<
-    337       Finally, calculate some policy instruments of interest.
-    338       Note that this approach produces positive taxes,
-    339       but GROSS tax rates.
-    340   >!
-    341    
-    342   Zerodivide (zero_by_zero) default 0;
-    343   Zerodivide (NONZERO_BY_ZERO) default 0;
+    302   Zerodivide (zero_by_zero) default 0;
+    303   Zerodivide (NONZERO_BY_ZERO) default 0;
+    304    
+    305   Coefficient (all,i, TRAD)(all,r, REG)
+    306       SUFFICIENCY(i,r) # Region's r rate of self-sufficiency for good i #;
+    307   Formula (all,i, TRAD)(all,r, REG)
+    308       SUFFICIENCY(i,r) = VOM(i,r) / [VDM(i,r) + sum{s,REG, VIMS(i,s,r)}];
+    309    
+    310   Zerodivide (zero_by_zero) off;
+    311   Zerodivide (NONZERO_BY_ZERO) off;
+    312    
+    313   !<
+    314       4. Sectors ( Comm x Reg )
+    315       -------------------------
+    316           NVFA
+    317           NVPA
+    318           NVGA
+    319    
+    320   >!
+    321    
+    322   Coefficient (all,i,DEMD)(all,j,PRODN)(all,r,REG)(all,d,DIR)(all,k,PURCHVALUE)
+    323       NVFA(i,j,r,d,k) # Firm's expenditure on i by industry j #;
+    324   Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
+    325       NVFA(i,j,r,"domestic","mktexp") = VFM(i,j,r);
+    326   Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
+    327       NVFA(i,j,r,"imported","mktexp") = 0;
+    328   Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
+    329       NVFA(i,j,s,"domestic","mktexp") = VDFM(i,j,s);
+    330   Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
+    331       NVFA(i,j,s,"imported","mktexp") = VIFM(i,j,s);
+    332    
+    333   Coefficient (all,i,TRAD)(all,s,REG)(all,d,DIR)(all,k,PURCHVALUE)
+    334       NVPA(i,s,d,k) # Consumption expenditure on i by industry j #;
+    335   Formula (all,i,TRAD)(all,s,REG)
+    336       NVPA(i,s,"domestic","mktexp") = VDPM(i,s);
+    337   Formula (all,i,TRAD)(all,s,REG)
+    338       NVPA(i,s,"imported","mktexp") = VIPM(i,s);
+    339    
+    340   !<
+    341       -----------------------------------
+    342       Write statements of the Delivatives
+    343       -----------------------------------
     344    
-    345   Coefficient (all,i, TRAD)(all,r, REG)
-    346       SUFFICIENCY(i,r) # Region's r rate of self-sufficiency for good i #;
-    347   Formula (all,i, TRAD)(all,r, REG)
-    348       SUFFICIENCY(i,r) = VOM(i,r) / [VDM(i,r) + sum{s,REG, VIMS(i,s,r)}];
-    349    
-    350   Zerodivide (zero_by_zero) off;
-    351   Zerodivide (NONZERO_BY_ZERO) off;
-    352    
-    353   !<
-    354       4. Sectors ( Comm x Reg )
-    355       -------------------------
-    356           NVFA
-    357           NVPA
-    358           NVGA
-    359    
-    360   >!
-    361    
-    362   Coefficient (all,i,DEMD)(all,j,PRODN)(all,r,REG)(all,d,DIR)
-    363       (all,k,PURCHVALUE)
-    364       NVFA(i,j,r,d,k) # Firm's expenditure on i by industry j #;
-    365   Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
-    366       NVFA(i,j,r,"domestic","mktexp") = VFM(i,j,r);
-    367   Formula (all,i,ENDW)(all,j,PRODN)(all,r,REG)
-    368       NVFA(i,j,r,"imported","mktexp") = 0;
-    369   Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
-    370       NVFA(i,j,s,"domestic","mktexp") = VDFM(i,j,s);
-    371   Formula (all,i,TRAD)(all,j,PRODN)(all,s,REG)
-    372       NVFA(i,j,s,"imported","mktexp") = VIFM(i,j,s);
-    373    
-    374   Coefficient (all,i,TRAD)(all,s,REG)(all,d,DIR)(all,k,PURCHVALUE)
-    375       NVPA(i,s,d,k) # Consumption expenditure on i by industry j #;
-    376   Formula (all,i,TRAD)(all,s,REG)
-    377       NVPA(i,s,"domestic","mktexp") = VDPM(i,s);
-    378   Formula (all,i,TRAD)(all,s,REG)
-    379       NVPA(i,s,"imported","mktexp") = VIPM(i,s);
-    380    
-    381    
-    382    
-    383   !<
-    384       -----------------------------------
-    385       Write statements of the Delivatives
-    386       -----------------------------------
-    387    
-    388       1. Macro variables ( Reg )
-    389       --------------------------
-    390   >!
-    391   Write GDPEXP to file GTAPVIEW header "AG01" longname
-    392       "GDPEXP = C + I + X - M, GDP from the expenditure side";
-    393   Write GDPSRC to file GTAPVIEW header "AG02" longname
-    394       "GDPSRC = NETFACTINC + NETAXES + VDEP, GDP from the sources side";
-    395   Write CAPITALACCT to file GTAPVIEW header "AG04" longname
-    396       "S - I = X - M: CAPITALACCT";
-    397   Write CURRENTACCT to file GTAPVIEW header "AG05" longname
-    398       "X - M = S - I: CURRENTACCT";
-    399    
-    400   !<
-    401       2.Trade, Transport and Protection ( Reg x Reg )
-    402       -----------------------------------------------
-    403   >!
-    404   Write VALIMPORTS to file GTAPVIEW header "BI02" longname
-    405       "Decomposition of imports at market prices: VIMS=VWLD+MTAX";
-    406    
-    407   !<
-    408       3. Commodities ( Comm x Reg )
-    409       -----------------------------
-    410   >!
-    411   Write OUTDISP to file GTAPVIEW header "CM01" longname
-    412       "Disposition of output - OUTDISP";
-    413   Write DOMSALESDISP to file GTAPVIEW header "CM02" longname
-    414       "Disposition of domestic goods - DOMSALESDISP";
-    415   Write IMPSALESDISP to file GTAPVIEW header "CM03" longname
-    416       "Disposition of imported goods - IMPSALESDISP";
-    417   Write SUFFICIENCY to file GTAPVIEW header "CM05" longname
-    418       "Self-sufficiency or domestic share in total use - SUFFICIENCY";
-    419    
-    420   !<
-    421       4. Sectors ( Comm x Reg )
-    422       -------------------------
-    423   >!
-    424   Write NVFA to file GTAPVIEW header "SF01" longname
-    425       "Cost structure of firms - VFA";
-    426   Write NVPA to file GTAPVIEW header "SF02" longname
-    427       "Cost structure of consumption - VPA";
-    428    
-    429   !<
-    430       --------------------------------
-    431       Computation of Initial Tax Rates
-    432       --------------------------------
+    345       1. Macro variables ( Reg )
+    346       --------------------------
+    347   >!
+    348   Write
+    349       GDPEXP to file GTAPVIEW header "AG01" longname
+    350       "GDPEXP = C + I + X - M, GDP from the expenditure side";
+    351       GDPSRC to file GTAPVIEW header "AG02" longname
+    352       "GDPSRC = NETFACTINC + NETAXES + VDEP, GDP from the sources side";
+    353       CAPITALACCT to file GTAPVIEW header "AG04" longname
+    354       "S - I = X - M: CAPITALACCT";
+    355       CURRENTACCT to file GTAPVIEW header "AG05" longname
+    356       "X - M = S - I: CURRENTACCT";
+    357    
+    358   !<
+    359       2.Trade, Transport and Protection ( Reg x Reg )
+    360       -----------------------------------------------
+    361   >!
+    362   Write
+    363       VALIMPORTS to file GTAPVIEW header "BI02" longname
+    364       "Decomposition of imports at market prices: VIMS=VWLD+MTAX";
+    365    
+    366   !<
+    367       3. Commodities ( Comm x Reg )
+    368       -----------------------------
+    369   >!
+    370   Write
+    371       OUTDISP to file GTAPVIEW header "CM01" longname
+    372       "Disposition of output - OUTDISP";
+    373       DOMSALESDISP to file GTAPVIEW header "CM02" longname
+    374       "Disposition of domestic goods - DOMSALESDISP";
+    375       IMPSALESDISP to file GTAPVIEW header "CM03" longname
+    376       "Disposition of imported goods - IMPSALESDISP";
+    377       SUFFICIENCY to file GTAPVIEW header "CM05" longname
+    378       "Self-sufficiency or domestic share in total use - SUFFICIENCY";
+    379    
+    380   !<
+    381       4. Sectors ( Comm x Reg )
+    382       -------------------------
+    383   >!
+    384   Write
+    385       NVFA to file GTAPVIEW header "SF01" longname
+    386       "Cost structure of firms - VFA";
+    387       NVPA to file GTAPVIEW header "SF02" longname
+    388       "Cost structure of consumption - VPA";
+    389    
+    390   !<
+    391       --------------------------------
+    392       Computation of Initial Tax Rates
+    393       --------------------------------
+    394    
+    395       Calculate initial distortions as percent ad valorem rates
+    396   >!
+    397    
+    398   Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
+    399       rTMS(i,s,r);
+    400    
+    401   Zerodivide default 1;
+    402   Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    403       rTMS(i,s,r) = 100*{[VIMS(i,s,r)/VWLD(i,s,r)]-1};
+    404   Zerodivide off;
+    405    
+    406   Write
+    407       rTMS to file TAXRATES header "rTMS" longname
+    408       "% ad valorem rate, import taxes, by source";
+    409    
+    410   ! addition jmh Mar 2008 !
+    411   Set
+    412       MORECOLS (hou,exp,lessTariff,lessImpCIF);
+    413       SUMCOLS = PRODN + MORECOLS;
+    414       SUMROWS = TRAD + ENDW;
+    415   Subset DEMD is subset of SUMROWS;
+    416    
+    417   Coefficient (all,q,SUMROWS)(all,c,SUMCOLS)(all,r,REG)
+    418       SUMMARY(q,c,r) # Summary producer price flows table #;
+    419   Formula (all,i,SUMROWS)(all,j,SUMCOLS)(all,r,REG)
+    420       SUMMARY(i,j,r) = 0;
+    421   Formula (all,i,DEMD)(all,j,PRODN)(all,r,REG)
+    422       SUMMARY(i,j,r) = VFM(i,j,r);
+    423   Formula (all,i,TRAD)(all,r,REG)
+    424       SUMMARY(i,"hou",r) = VPM(i,r);
+    425   Formula (all,i,TRAD)(all,r,REG)
+    426       SUMMARY(i,"exp",r) = sum{d,REG, VWLD(i,r,d)} ;
+    427   Formula (all,i,TRAD)(all,r,REG)
+    428       SUMMARY(i,"lessTariff",r) = -sum{s, REG, VIMS(i,s,r) - VWLD(i,s,r)};
+    429   Formula (all,i,TRAD)(all,r,REG)
+    430       SUMMARY(i,"lessImpCIF",r) = -VIPM(i,r) - sum{j,PRODN,  VIFM(i,j,r)}
+    431           - SUMMARY(i,"lessTariff",r);
+    432   Write SUMMARY to file GTAPVIEW header "SMRY";
     433    
-    434       Calculate initial distortions as percent ad valorem rates
-    435   >!
-    436    
-    437   Coefficient
-    438       (all,i,TRAD)(all,r,REG)(all,s,REG)       rTMS(i,r,s);
+    434   Coefficient (all,s,TRAD)(all,r,REG)
+    435       SUMBAL(s,r) # Summary balance -- should be tiny #;
+    436   Formula (all,s,TRAD)(all,r,REG)
+    437       SUMBAL(s,r) = sum{q,SUMROWS, SUMMARY(q,s,r)} - sum{j,SUMCOLS, SUMMARY(s,j,r)};
+    438   Write SUMBAL to file GTAPVIEW header "SBAL";
     439    
-    440   Zerodivide default 1;
-    441   Formula    (all,i,TRAD)(all,r,REG)(all,s,REG)
-    442       rTMS(i,r,s) = 100*{[VIMS(i,r,s)/VWLD(i,r,s)]-1};
-    443   Zerodivide off;
-    444    
-    445   Write
-    446       rTMS to file TAXRATES header "rTMS" longname
-    447       "% ad valorem rate, import taxes, by source";
-    448    
-    449   ! addition jmh Mar 2008 !
-    450   Set MORECOLS (hou,exp,lessTariff,lessImpCIF);
-    451   Set SUMCOLS = PRODN + MORECOLS;
-    452   Set SUMROWS = TRAD + ENDW;
-    453   Subset DEMD is subset of SUMROWS;
-    454    
-    455   Coefficient
-    456   (all,q,SUMROWS)(all,c,SUMCOLS)(all,r,REG) SUMMARY(q,c,r)
-    457    # Summary producer price flows table #;
-    458   Formula
-    459   (all,i,SUMROWS)(all,j,SUMCOLS)(all,r,REG) SUMMARY(i,j,r) = 0;
-    460   (all,i,DEMD)(all,j,PRODN)(all,r,REG) SUMMARY(i,j,r) = VFM(i,j,r);
-    461   (all,i,TRAD)(all,r,REG) SUMMARY(i,"hou",r) = VPM(i,r);
-    462   (all,i,TRAD)(all,r,REG) SUMMARY(i,"exp",r)
-    463                 = sum{s,REG, VWLD(i,r,s)} ;
-    464    
-    465   (all,i,TRAD)(all,r,REG) SUMMARY(i,"lessTariff",r) =
-    466     - sum{s,REG, VIMS(i,s,r) - VWLD(i,s,r)};
-    467    
-    468   (all,i,TRAD)(all,r,REG) SUMMARY(i,"lessImpCIF",r) =
-    469   -  VIPM(i,r)  ! imp hou !
-    470   -  sum{j,PRODN,  VIFM(i,j,r)} - SUMMARY(i,"lessTariff",r); ! imp ind+inv !
-    471    
-    472   Write SUMMARY to file GTAPVIEW header "SMRY";
-    473    
-    474   Coefficient
-    475   (all,s,TRAD)(all,r,REG) SUMBAL(s,r) # Summary balance -- should be tiny #;
-    476   Formula (all,s,TRAD)(all,r,REG) SUMBAL(s,r) =
-    477            sum{q,SUMROWS, SUMMARY(q,s,r)} - sum{j,SUMCOLS, SUMMARY(s,j,r)};
-    478   Write SUMBAL to file GTAPVIEW header "SBAL";
-    479    
-    480   ! Trade indexes !
-    481   Coefficient (all,r,REG)
-    482       GDP(r) # GDP #;
-    483   Formula (all,r,REG)
-    484       GDP(r) = sum(k,GDPSOURCE, GDPSRC(r,k));
-    485    
-    486   ! IO tables !
-    487   set DOM (d_) ;
-    488   set IMP (m_) ;
-    489   set PrivCons (priv) ;
-    490   set Invest (inv) ;
-    491   set Exports (export) ;
-    492   set ImpDuty (ImpDuty) ;
-    493    
-    494   set DTRAD = DOM x TRAD;
-    495   set MTRAD = IMP x TRAD;
-    496    
-    497   MAPPING (PROJECT) MAPD from DTRAD to TRAD ;
-    498   MAPPING (PROJECT) MAPM from MTRAD to TRAD ;
+    440   ! Trade indexes !
+    441   Coefficient (all,r,REG)
+    442       GDP(r) # GDP #;
+    443   Formula (all,r,REG)
+    444       GDP(r) = sum(k,GDPSOURCE, GDPSRC(r,k));
+    445    
+    446   ! IO tables !
+    447   set
+    448       DOM (d_) ;
+    449       IMP (m_) ;
+    450       PrivCons (priv) ;
+    451       Invest (inv) ;
+    452       Exports (export) ;
+    453       ImpDuty (ImpDuty) ;
+    454       DTRAD = DOM x TRAD;
+    455       MTRAD = IMP x TRAD;
+    456    
+    457   MAPPING (PROJECT) MAPD from DTRAD to TRAD ;
+    458   MAPPING (PROJECT) MAPM from MTRAD to TRAD ;
+    459    
+    460   set
+    461       ROWS = DTRAD + MTRAD + ENDW ;
+    462       COLS = TRAD + PrivCons + Invest + Exports + ImpDuty;
+    463    
+    464   Coefficient (all,o,ROWS)(all,c,COLS)(all,r,REG)
+    465       IOT(o,c,r) #IO tables by region# ;
+    466   Formula (all,o,ROWS)(all,c,COLS)(all,r,REG)
+    467       IOT(o,c,r) = 0;
+    468   Formula (all,o,ENDW)(all,c,TRAD)(all,r,REG)
+    469       IOT(o,c,r) = VFM(o,c,r);
+    470   Formula (all,o,DTRAD)(all,c,TRAD)(all,r,REG)
+    471       IOT(o,c,r) = VDFM(MAPD(o),c,r);
+    472   Formula (all,o,MTRAD)(all,c,TRAD)(all,r,REG)
+    473       IOT(o,c,r) = VIFM(MAPM(o),c,r);
+    474   Formula (all,o,DTRAD)(all,c,PrivCons)(all,r,REG)
+    475       IOT(o,c,r) = VDPM(MAPD(o),r);
+    476   Formula (all,o,MTRAD)(all,c,PrivCons)(all,r,REG)
+    477       IOT(o,c,r) = VIPM(MAPM(o),r);
+    478   Formula (all,o,DTRAD)(all,c,Invest)(all,r,REG)
+    479       IOT(o,c,r) = sum(j, CGDS, VDFM(MAPD(o),j,r));
+    480   Formula (all,o,MTRAD)(all,c,Invest)(all,r,REG)
+    481       IOT(o,c,r) = sum(j, CGDS, VIFM(MAPM(o),j,r));
+    482   Formula (all,o,DTRAD)(all,c,Exports)(all,r,REG)
+    483       IOT(o,c,r) = sum(d, REG, VWLD(MAPD(o),r,d));
+    484   Formula (all,o,MTRAD)(all,c,ImpDuty)(all,r,REG)
+    485       IOT(o,c,r) = (sum(s, REG, VWLD(MAPM(o),s,r) - VIMS(MAPM(o),s,r)));
+    486    
+    487   write IOT to file GTAPView header "IOT";
+    488    
+    489   ! Trade indexes !
+    490   Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
+    491       VXWD(i,s,r) # Exports by commodity i from region s to region r #;
+    492   Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
+    493       VXWD(i,s,r) = VWLD(i,s,r);
+    494    
+    495   Coefficient (all,i,TRAD)(all,r,REG)
+    496       EXPORTSir(i,r) # Exports by commodity i by region r #;
+    497   Formula (all,i,TRAD)(all,r,REG)
+    498       EXPORTSir(i,r) = sum(d, REG, VXWD(i,r,d));
     499    
-    500   set ROWS = DTRAD + MTRAD + ENDW ;
-    501   set COLS = TRAD + PrivCons + Invest + Exports + ImpDuty;
-    502    
-    503   Coefficient (all,o,ROWS)(all,c,COLS)(all,r,REG)
-    504       IOT(o,c,r) #IO tables by region# ;
-    505   Formula (all,o,ROWS)(all,c,COLS)(all,r,REG)
-    506       IOT(o,c,r) = 0;
-    507   Formula (all,o,ENDW)(all,c,TRAD)(all,r,REG)
-    508       IOT(o,c,r) = VFM(o,c,r);
-    509   Formula (all,o,DTRAD)(all,c,TRAD)(all,r,REG)
-    510       IOT(o,c,r) = VDFM(MAPD(o),c,r);
-    511   Formula (all,o,MTRAD)(all,c,TRAD)(all,r,REG)
-    512       IOT(o,c,r) = VIFM(MAPM(o),c,r);
-    513   Formula (all,o,DTRAD)(all,c,PrivCons)(all,r,REG)
-    514       IOT(o,c,r) = VDPM(MAPD(o),r);
-    515   Formula (all,o,MTRAD)(all,c,PrivCons)(all,r,REG)
-    516       IOT(o,c,r) = VIPM(MAPM(o),r);
-    517   Formula (all,o,DTRAD)(all,c,Invest)(all,r,REG)
-    518       IOT(o,c,r) = sum(j, CGDS, VDFM(MAPD(o),j,r));
-    519   Formula (all,o,MTRAD)(all,c,Invest)(all,r,REG)
-    520       IOT(o,c,r) = sum(j, CGDS, VIFM(MAPM(o),j,r));
-    521   Formula (all,o,DTRAD)(all,c,Exports)(all,r,REG)
-    522       IOT(o,c,r) = sum(s, REG, VWLD(MAPD(o),r,s));
-    523   Formula (all,o,MTRAD)(all,c,ImpDuty)(all,r,REG)
-    524       IOT(o,c,r) = (sum(s, REG, VWLD(MAPM(o),s,r) - VIMS(MAPM(o),s,r)));
-    525    
-    526   write IOT to file GTAPView header "IOT";
-    527    
-    528   ! Trade indexes !
-    529   Coefficient (all,i,TRAD)(all,s,REG)(all,r,REG)
-    530       VXWD(i,s,r) # Exports by commodity i from region s to region r #;
-    531   Formula (all,i,TRAD)(all,s,REG)(all,r,REG)
-    532       VXWD(i,s,r) = VWLD(i,s,r);
-    533    
-    534   Coefficient (all,i,TRAD)(all,r,REG)
-    535       EXPORTSir(i,r) # Exports by commodity i by region r #;
-    536   Formula (all,i,TRAD)(all,r,REG)
-    537       EXPORTSir(i,r) = sum(s, REG, VXWD(i,r,s));
-    538    
-    539   Coefficient (all,r,REG)(all,s,REG)
-    540       EXPORTSrs(r,s) # Exports from region r to region s #;
-    541   Formula (all,r,REG)(all,s,REG)
-    542       EXPORTSrs(r,s) = sum(i, TRAD, VXWD(i,r,s));
-    543    
-    544   Coefficient (all,r,REG)
-    545       EXPORTSr(r) # Exports by region r #;
-    546   Formula (all,r,REG)
-    547       EXPORTSr(r) = sum(i, TRAD, EXPORTSir(i,r));
-    548    
-    549   Coefficient (all,i,TRAD)
-    550       EXPORTSi(i) # Total Exports of commodity i #;
-    551   Formula (all,i,TRAD)
-    552       EXPORTSi(i) = sum(r, REG, EXPORTSir(i,r));
-    553    
-    554   Coefficient (all,s,REG)
-    555       EXPORTSs(s) # Exports to region s (i.e., imports) #;
-    556   Formula (all,s,REG)
-    557       EXPORTSs(s) = sum(i, TRAD, sum(r, REG, VXWD(i,r,s)));
-    558    
-    559   Coefficient
-    560       EXPORTS_wld # World Exports #;
-    561   Formula
-    562       EXPORTS_wld = sum(r, REG, sum(i, TRAD, EXPORTSir(i,r)));
-    563    
-    564   Coefficient (all,r,REG)
-    565       IMPORTSr(r) # Imports #;
-    566   Formula (all,r,REG)
-    567       IMPORTSr(r) = sum(i, TRAD, sum(rr, REG, VWLD(i,rr,r)));
+    500   Coefficient (all,s,REG)(all,r,REG)
+    501       EXPORTSsr(s,r) # Exports from region s to region r #;
+    502   Formula (all,s,REG)(all,r,REG)
+    503       EXPORTSsr(s,r) = sum(i, TRAD, VXWD(i,s,r));
+    504    
+    505   Coefficient (all,r,REG)
+    506       EXPORTSr(r) # Exports by region r #;
+    507   Formula (all,r,REG)
+    508       EXPORTSr(r) = sum(i, TRAD, EXPORTSir(i,r));
+    509    
+    510   Coefficient (all,i,TRAD)
+    511       EXPORTSi(i) # Total Exports of commodity i #;
+    512   Formula (all,i,TRAD)
+    513       EXPORTSi(i) = sum(r, REG, EXPORTSir(i,r));
+    514    
+    515   Coefficient (all,r,REG)
+    516       IMPORTSr(r) # Imports to region r at wld prices #;
+    517   Formula (all,r,REG)
+    518       IMPORTSr(r) = sum(i, TRAD, sum(s, REG, VXWD(i,s,r)));
+    519    
+    520   Coefficient
+    521       EXPORTS_wld # World Exports #;
+    522   Formula
+    523       EXPORTS_wld = sum(r, REG, sum(i, TRAD, EXPORTSir(i,r)));
+    524    
+    525   Coefficient (all,r,REG)
+    526       OPENNESS(r) # Openness #;
+    527   Formula (all,r,REG)
+    528       OPENNESS(r) = (EXPORTSr(r) + IMPORTSr(r))
+    529                  / GDP(r);
+    530    
+    531   Coefficient (all,i,TRAD)(all,r,REG)
+    532       ShrExp_ir(i,r) # Share of exports of commodity i country r's total exports  #;
+    533   Formula (all,i,TRAD)(all,r,REG)
+    534       ShrExp_ir(i,r) = (EXPORTSir(i,r) / EXPORTSr(r));
+    535    
+    536   Coefficient (all,i,TRAD)
+    537       ShrExp_wld(i) # share of commodity i in world exports #;
+    538   Formula (all,i,TRAD)
+    539       ShrExp_wld(i) = (EXPORTSi(i)/EXPORTS_wld) ;
+    540    
+    541   Coefficient (all,i,TRAD)(all,r,REG)
+    542       RCA(i,r) # Revealed comparative advantage #;
+    543   Formula (all,i,TRAD)(all,r,REG)
+    544       RCA(i,r) = (EXPORTSir(i,r) / EXPORTSr(r))/(EXPORTSi(i)/EXPORTS_wld) ;
+    545    
+    546   Coefficient (all,e,ENDW)(all,i,TRAD)(all,r,REG)
+    547       FactInt(e,i,r) # Factor Intensity of endowment e in production of commodity i in region r #;
+    548   Formula (all,e,ENDW)(all,i,TRAD)(all,r,REG)
+    549       FactInt(e,i,r) = VFM(e,i,r) / sum(ee, ENDW, VFM(ee,i,r));
+    550    
+    551   Coefficient (all,e,ENDW)(all,i,TRAD)
+    552       avFactInt(e,i) # average Factor Intensity of endowment e in production of commodity i #;
+    553   Formula (all,e,ENDW)(all,i,TRAD)
+    554       avFactInt(e,i) = sum(r, REG, VFM(e,i,r))
+    555               / sum(r, REG, sum(ee, ENDW, VFM(ee,i,r)));
+    556    
+    557   Coefficient (all,e,ENDW)(all,r,REG)
+    558       FactAb(e,r) # Factor Abundance of endowment e in region r #;
+    559   Formula (all,e,ENDW)(all,r,REG)
+    560       FactAb(e,r) = sum(i, TRAD, VFM(e,i,r))
+    561                    / sum(ee, ENDW, sum(i, TRAD, VFM(ee,i,r)));
+    562    
+    563   Coefficient (all,e,ENDW)
+    564       avFactAb(e) # average Factor abundance #;
+    565   Formula (all,e,ENDW)
+    566       avFactAb(e) = sum(r, REG, sum(i, TRAD, VFM(e,i,r)))
+    567               / sum(r, REG, sum(i, TRAD, sum(ee, ENDW, VFM(ee,i,r))));
     568    
-    569   Coefficient (all,r,REG)
-    570       OPENNESS(r) # Openness #;
-    571   Formula (all,r,REG)
-    572       OPENNESS(r) = (EXPORTSr(r) + IMPORTSr(r))
-    573                  / GDP(r);
-    574    
-    575   Coefficient (all,i,TRAD)(all,r,REG)
-    576       ShrExp_ir(i,r) # Share of exports of commodity i country r's total exports  #;
-    577   Formula (all,i,TRAD)(all,r,REG)
-    578       ShrExp_ir(i,r) = (EXPORTSir(i,r) / EXPORTSr(r));
+    569   set
+    570       RCAlabel (Exports,shrctry,shrwld,RCA) ;
+    571       WORLDav (wldav) ;
+    572       avENDW = WORLDav x ENDW;
+    573    
+    574   MAPPING (PROJECT) MAPAVENDW from avENDW to ENDW ;
+    575    
+    576   set
+    577       tdindexes0 = RCAlabel + ENDW;
+    578       tdindexes1 = tdindexes0 + avENDW;
     579    
-    580   Coefficient (all,i,TRAD)
-    581       ShrExp_wld(i) # share of commodity i in world exports #;
-    582   Formula (all,i,TRAD)
-    583       ShrExp_wld(i) = (EXPORTSi(i)/EXPORTS_wld) ;
-    584    
-    585   Coefficient (all,i,TRAD)(all,r,REG)
-    586       RCA(i,r) # Revealed comparative advantage #;
-    587   Formula (all,i,TRAD)(all,r,REG)
-    588       RCA(i,r) = (EXPORTSir(i,r) / EXPORTSr(r))/(EXPORTSi(i)/EXPORTS_wld) ;
-    589    
-    590   Coefficient (all,e,ENDW)(all,i,TRAD)(all,r,REG)
-    591       FactInt(e,i,r) # Factor Intensity of endowment e in production of commodity i in region r #;
-    592   Formula (all,e,ENDW)(all,i,TRAD)(all,r,REG)
-    593       FactInt(e,i,r) = VFM(e,i,r) / sum(ee, ENDW, VFM(ee,i,r));
+    580   Coefficient (all,i,TRAD)(all,r,REG)(all,k,tdindexes1)
+    581       TRAD_INDEXES(i,r,k) # RCA and factor intensity table #;
+    582   Formula (all,i,TRAD)(all,r,REG)
+    583       TRAD_INDEXES(i,r,"Exports") = EXPORTSir(i,r);
+    584   Formula (all,i,TRAD)(all,r,REG)
+    585       TRAD_INDEXES(i,r,"shrctry") = ShrExp_ir(i,r);
+    586   Formula (all,i,TRAD)(all,r,REG)
+    587       TRAD_INDEXES(i,r,"shrwld") = ShrExp_wld(i);
+    588   Formula (all,i,TRAD)(all,r,REG)
+    589       TRAD_INDEXES(i,r,"RCA") = RCA(i,r);
+    590   Formula (all,i,TRAD)(all,r,REG)(all,e,ENDW)
+    591       TRAD_INDEXES(i,r,e) = FactInt(e,i,r);
+    592   Formula (all,i,TRAD)(all,r,REG)(all,e,avENDW)
+    593       TRAD_INDEXES(i,r,e) = avFactInt(MAPAVENDW(e),i);
     594    
-    595   Coefficient (all,e,ENDW)(all,i,TRAD)
-    596       avFactInt(e,i) # average Factor Intensity of endowment e in production of commodity i #;
-    597   Formula (all,e,ENDW)(all,i,TRAD)
-    598       avFactInt(e,i) = sum(r, REG, VFM(e,i,r))
-    599               / sum(r, REG, sum(ee, ENDW, VFM(ee,i,r)));
-    600    
-    601   Coefficient (all,e,ENDW)(all,r,REG)
-    602       FactAb(e,r) # Factor Abundance of endowment e in region r #;
-    603   Formula (all,e,ENDW)(all,r,REG)
-    604       FactAb(e,r) = sum(i, TRAD, VFM(e,i,r))
-    605                    / sum(ee, ENDW, sum(i, TRAD, VFM(ee,i,r)));
-    606    
-    607   Coefficient (all,e,ENDW)
-    608       avFactAb(e) # average Factor abundance #;
-    609   Formula (all,e,ENDW)
-    610       avFactAb(e) = sum(r, REG, sum(i, TRAD, VFM(e,i,r)))
-    611               / sum(r, REG, sum(i, TRAD, sum(ee, ENDW, VFM(ee,i,r))));
-    612    
-    613   set RCAlabel (Exports,shrctry,shrwld,RCA) ;
-    614   set WORLDav (wldav) ;
-    615   set avENDW = WORLDav x ENDW;
-    616   MAPPING (PROJECT) MAPAVENDW from avENDW to ENDW ;
-    617    
-    618   set tdindexes0 = RCAlabel + ENDW;
-    619   set tdindexes1 = tdindexes0 + avENDW;
-    620    
-    621   Coefficient (all,i,TRAD)(all,r,REG)(all,k,tdindexes1)
-    622       TRAD_INDEXES(i,r,k) # RCA and factor intensity table #;
-    623   Formula (all,i,TRAD)(all,r,REG)
-    624       TRAD_INDEXES(i,r,"Exports") = EXPORTSir(i,r);
-    625   Formula (all,i,TRAD)(all,r,REG)
-    626       TRAD_INDEXES(i,r,"shrctry") = ShrExp_ir(i,r);
-    627   Formula (all,i,TRAD)(all,r,REG)
-    628       TRAD_INDEXES(i,r,"shrwld") = ShrExp_wld(i);
-    629   Formula (all,i,TRAD)(all,r,REG)
-    630       TRAD_INDEXES(i,r,"RCA") = RCA(i,r);
-    631    Formula (all,i,TRAD)(all,r,REG)(all,e,ENDW)
-    632       TRAD_INDEXES(i,r,e) = FactInt(e,i,r);
-    633    Formula (all,i,TRAD)(all,r,REG)(all,e,avENDW)
-    634       TRAD_INDEXES(i,r,e) = avFactInt(MAPAVENDW(e),i);
-    635    
-    636   set REGG = REG + WORLDav ;
-    637    
-    638   Coefficient (all,e,ENDW)(all,r,REGG)
-    639       ABUND(e,r) # Factor abundance #;
-    640   Formula (all,e,ENDW)(all,r,REG)
-    641       ABUND(e,r) = FactAb(e,r);
-    642   Formula (all,e,ENDW)(all,r,WORLDav)
-    643       ABUND(e,r) = avFactAb(e);
-    644    
-    645   set INTlabel (Exports,shrctry,shrwld,INT) ;
-    646    
-    647   Coefficient (all,r,REG)(all,s,REG)(all,k,INTlabel)
-    648       TRAD_INTENS(r,s,k) # Trade intensities between partner countries #;
-    649   Formula (all,r,REG)(all,s,REG)(all,k,INTlabel)
-    650       TRAD_INTENS(r,s,k) = 0;
-    651   Formula (all,r,REG)(all,s,REG)
-    652       TRAD_INTENS(r,s,"Exports") = EXPORTSrs(r,s) ;
-    653   Formula (all,r,REG)(all,s,REG)
-    654       TRAD_INTENS(r,s,"shrctry") = (EXPORTSrs(r,s) / EXPORTSr(r)) ;
-    655   Formula (all,r,REG)(all,s,REG)
-    656       TRAD_INTENS(r,s,"shrwld") = (EXPORTSs(s)/EXPORTS_wld) ;
-    657   Formula (all,r,REG)(all,s,REG)
-    658       TRAD_INTENS(r,s,"INT") = (EXPORTSrs(r,s) / EXPORTSr(r))
-    659                                   /(EXPORTSs(s)/EXPORTS_wld) ;
-    660    
-    661   write OPENNESS to file GTAPView header "OPEN";
-    662   write TRAD_INDEXES to file GTAPView header "RCA";
-    663   write ABUND to file GTAPView header "FABD";
-    664   write TRAD_INTENS to file GTAPView header "TINT";
-    665    
-    666   !<
-    667       ------------------------
-    668       End of GTAPVIEW.TAB file
-    669       ------------------------
-    670   >!
-    671    
+    595   set
+    596       REGG = REG + WORLDav ;
+    597       INTlabel (Exports,shrctry,shrwld,INT) ;
+    598    
+    599   Coefficient (all,e,ENDW)(all,r,REGG)
+    600       ABUND(e,r) # Factor abundance #;
+    601   Formula (all,e,ENDW)(all,r,REG)
+    602       ABUND(e,r) = FactAb(e,r);
+    603   Formula (all,e,ENDW)(all,r,WORLDav)
+    604       ABUND(e,r) = avFactAb(e);
+    605    
+    606   Coefficient (all,s,REG)(all,r,REG)(all,k,INTlabel)
+    607       TRAD_INTENS(s,r,k) # Trade intensities between partner countries #;
+    608   Formula (all,s,REG)(all,r,REG)(all,k,INTlabel)
+    609       TRAD_INTENS(s,r,k) = 0;
+    610   Formula (all,s,REG)(all,r,REG)
+    611       TRAD_INTENS(s,r,"Exports") = EXPORTSsr(s,r) ;
+    612   Formula (all,s,REG)(all,r,REG)
+    613       TRAD_INTENS(s,r,"shrctry") = (EXPORTSsr(s,r) / EXPORTSr(s)) ;
+    614   Formula (all,s,REG)(all,r,REG)
+    615       TRAD_INTENS(s,r,"shrwld") = (IMPORTSr(r)/EXPORTS_wld) ;
+    616   Formula (all,s,REG)(all,r,REG)
+    617       TRAD_INTENS(s,r,"INT") = (EXPORTSsr(s,r) / EXPORTSr(s))
+    618                                   /(IMPORTSr(r)/EXPORTS_wld) ;
+    619    
+    620   write
+    621       OPENNESS to file GTAPView header "OPEN";
+    622       TRAD_INDEXES to file GTAPView header "RCA";
+    623       ABUND to file GTAPView header "FABD";
+    624       TRAD_INTENS to file GTAPView header "TINT";
+    625    
+    626   !<
+    627       ------------------------
+    628       End of GTAPVIEW.TAB file
+    629       ------------------------
+    630   >!
+    631    
 
  %%INFORMATION. TABLO has created 8 new sets as follows:
   S@hou # Set with one element hou, a subset of SUMCOLS #
@@ -765,277 +725,275 @@
           Starts   Syntax  Semantic
   Number  at line  Error?   Error?            Description
   ------------------------------------------------------------
-     1        49     no       no      FILE 'GTAPDATA'                         
-     2        51     no       no      FILE 'GTAPSETS'                         
-     3        53     no       no      FILE 'GTAPPARM'                         
-     4        56     no       no      FILE 'GTAPVIEW'                         
-     5        58     no       no      FILE 'TAXRATES'                         
+     1        54     no       no      FILE 'GTAPDATA'                         
+     2        56     no       no      FILE 'GTAPSETS'                         
+     3        57     no       no      FILE 'GTAPPARM'                         
+     4        58     no       no      FILE 'GTAPVIEW'                         
+     5        59     no       no      FILE 'TAXRATES'                         
      6        67     no       no      SET 'REG'                               
-     7        70     no       no      SET 'TRAD'                              
-     8        73     no       no      SET 'CGDS'                              
-     9        76     no       no      SET 'ENDW'                              
-    10        79     no       no      SET 'ENDWC'                             
-    11        81     no       no      SET 'PRODN'                             
-    12        81     no       no      SUBSET 1 'TRAD' of 'PRODN'              
-    13        81     no       no      SUBSET 2 'CGDS' of 'PRODN'              
-    14        83     no       no      SET 'DEMD'                              
-    15        83     no       no      SUBSET 3 'ENDW' of 'DEMD'               
-    16        83     no       no      SUBSET 4 'TRAD' of 'DEMD'               
-    17        85     no       no      SET 'NSAV'                              
-    18        85     no       no      SUBSET 5 'DEMD' of 'NSAV'               
-    19        85     no       no      SUBSET 6 'CGDS' of 'NSAV'               
-    20        85     no       no      SUBSET 7 'TRAD' of 'NSAV'               
-    21        85     no       no      SUBSET 8 'ENDW' of 'NSAV'               
-    22        87     no       no      SUBSET 9 'PRODN' of 'NSAV'              
-    23        89     no       no      SUBSET 10 'ENDWC' of 'NSAV'             
-    24        97     no       no      SET 'GDPEXPEND'                         
-    25        98     no       no      SET 'GDPSOURCE'                         
-    26        99     no       no      SET 'CAPACCT'                           
-    27       100     no       no      SET 'CURACCT'                           
-    28       101     no       no      SET 'OUT'                               
-    29       105     no       no      SET 'SALES'                             
-    30       106     no       no      SET 'DIR'                               
-    31       107     no       no      SET 'PURCHVALUE'                        
-    32       108     no       no      SET 'IMPVALUE'                          
-    33       119     no       no      COEFFICIENT 'SAVE'                      
-    34       121     no       no      READ into 'SAVE'                        
-    35       124     no       no      COEFFICIENT 'VDEP'                      
-    36       126     no       no      READ into 'VDEP'                        
-    37       134     no       no      COEFFICIENT 'EVFM'                      
-    38       136     no       no      READ into 'EVFM'                        
-    39       139     no       no      COEFFICIENT 'VIFM'                      
-    40       141     no       no      READ into 'VIFM'                        
-    41       144     no       no      COEFFICIENT 'VDFM'                      
-    42       146     no       no      READ into 'VDFM'                        
-    43       149     no       no      COEFFICIENT 'VIPM'                      
-    44       151     no       no      READ into 'VIPM'                        
-    45       154     no       no      COEFFICIENT 'VDPM'                      
-    46       156     no       no      READ into 'VDPM'                        
-    47       159     no       no      COEFFICIENT 'VIMS'                      
-    48       161     no       no      READ into 'VIMS'                        
-    49       164     no       no      COEFFICIENT 'VWLD'                      
-    50       166     no       no      READ into 'VWLD'                        
-    51       183     no       no      COEFFICIENT 'VPM'                       
-    52       185     no       no      Formula for 'VPM'                       
-    53       187     no       no      COEFFICIENT 'PRIVEXP'                   
-    54       189     no       no      Formula for 'PRIVEXP'                   
-    55       192     no       no      COEFFICIENT 'VFM'                       
-    56       194     no       no      Formula for 'VFM'                       
-    57       196     no       no      Formula for 'VFM'                       
-    58       198     no       no      COEFFICIENT 'VOM'                       
-    59       200     no       no      Formula for 'VOM'                       
-    60       202     no       no      Formula for 'VOM'                       
-    61       204     no       no      COEFFICIENT 'REGINV'                    
-    62       206     no       no      Formula for 'REGINV'                    
-    63       209     no       no      COEFFICIENT 'VEXPORTS'                  
-    64       212     no       no      Formula for 'VEXPORTS'                  
-    65       216     no       no      COEFFICIENT 'VIMPORTS'                  
-    66       219     no       no      Formula for 'VIMPORTS'                  
-    67       222     no       no      COEFFICIENT 'GDPEXP'                    
-    68       224     no       no      Formula for 'GDPEXP'                    
-    69       226     no       no      Formula for 'GDPEXP'                    
-    70       228     no       no      Formula for 'GDPEXP'                    
-    71       230     no       no      Formula for 'GDPEXP'                    
-    72       233     no       no      COEFFICIENT 'NETFACTINC'                
-    73       235     no       no      Formula for 'NETFACTINC'                
-    74       238     no       no      COEFFICIENT 'VDM'                       
-    75       240     no       no      Formula for 'VDM'                       
-    76       243     no       no      COEFFICIENT 'NETAXES'                   
-    77       245     no       no      Formula for 'NETAXES'                   
-    78       249     no       no      COEFFICIENT 'GDPSRC'                    
-    79       251     no       no      Formula for 'GDPSRC'                    
-    80       253     no       no      Formula for 'GDPSRC'                    
-    81       255     no       no      Formula for 'GDPSRC'                    
-    82       258     no       no      COEFFICIENT 'NETINV'                    
-    83       260     no       no      Formula for 'NETINV'                    
-    84       263     no       no      COEFFICIENT 'CAPITALACCT'               
-    85       265     no       no      Formula for 'CAPITALACCT'               
-    86       267     no       no      Formula for 'CAPITALACCT'               
-    87       270     no       no      COEFFICIENT 'CURRENTACCT'               
-    88       272     no       no      Formula for 'CURRENTACCT'               
-    89       274     no       no      Formula for 'CURRENTACCT'               
-    90       286     no       no      COEFFICIENT 'VALIMPORTS'                
-    91       288     no       no      Formula for 'VALIMPORTS'                
-    92       290     no       no      Formula for 'VALIMPORTS'                
-    93       304     no       no      COEFFICIENT 'OUTDISP'                   
-    94       307     no       no      Formula for 'OUTDISP'                   
-    95       309     no       no      Formula for 'OUTDISP'                   
-    96       311     no       no      Formula for 'OUTDISP'                   
-    97       314     no       no      COEFFICIENT 'DOMSALESDISP'              
-    98       320     no       no      Formula for 'DOMSALESDISP'              
-    99       322     no       no      Formula for 'DOMSALESDISP'              
-   100       325     no       no      COEFFICIENT 'IMPSALESDISP'              
-   101       331     no       no      Formula for 'IMPSALESDISP'              
-   102       333     no       no      Formula for 'IMPSALESDISP'              
-   103       342     no       no      ZERODIVIDE instruction                  
-   104       343     no       no      ZERODIVIDE instruction                  
-   105       345     no       no      COEFFICIENT 'SUFFICIENCY'               
-   106       347     no       no      Formula for 'SUFFICIENCY'               
-   107       350     no       no      ZERODIVIDE instruction                  
-   108       351     no       no      ZERODIVIDE instruction                  
-   109       362     no       no      COEFFICIENT 'NVFA'                      
-   110       365     no       no      Formula for 'NVFA'                      
-   111       367     no       no      Formula for 'NVFA'                      
-   112       369     no       no      Formula for 'NVFA'                      
-   113       371     no       no      Formula for 'NVFA'                      
-   114       374     no       no      COEFFICIENT 'NVPA'                      
-   115       376     no       no      Formula for 'NVPA'                      
-   116       378     no       no      Formula for 'NVPA'                      
-   117       391     no       no      WRITE from 'GDPEXP'                     
-   118       393     no       no      WRITE from 'GDPSRC'                     
-   119       395     no       no      WRITE from 'CAPITALACCT'                
-   120       397     no       no      WRITE from 'CURRENTACCT'                
-   121       404     no       no      WRITE from 'VALIMPORTS'                 
-   122       411     no       no      WRITE from 'OUTDISP'                    
-   123       413     no       no      WRITE from 'DOMSALESDISP'               
-   124       415     no       no      WRITE from 'IMPSALESDISP'               
-   125       417     no       no      WRITE from 'SUFFICIENCY'                
-   126       424     no       no      WRITE from 'NVFA'                       
-   127       426     no       no      WRITE from 'NVPA'                       
-   128       437     no       no      COEFFICIENT 'rTMS'                      
-   129       440     no       no      ZERODIVIDE instruction                  
-   130       441     no       no      Formula for 'rTMS'                      
-   131       443     no       no      ZERODIVIDE instruction                  
-   132       445     no       no      WRITE from 'rTMS'                       
-   133       450     no       no      SET 'MORECOLS'                          
-   134       451     no       no      SET 'SUMCOLS'                           
-   135       451     no       no      SUBSET 11 'PRODN' of 'SUMCOLS'          
-   136       451     no       no      SUBSET 12 'MORECOLS' of 'SUMCOLS'       
-   137       451     no       no      SUBSET 13 'TRAD' of 'SUMCOLS'           
-   138       451     no       no      SUBSET 14 'CGDS' of 'SUMCOLS'           
-   139       452     no       no      SET 'SUMROWS'                           
-   140       452     no       no      SUBSET 15 'TRAD' of 'SUMROWS'           
-   141       452     no       no      SUBSET 16 'ENDW' of 'SUMROWS'           
-   142       453     no       no      SUBSET 17 'DEMD' of 'SUMROWS'           
-   143       455     no       no      COEFFICIENT 'SUMMARY'                   
-   144       458     no       no      Formula for 'SUMMARY'                   
-   145       460     no       no      Formula for 'SUMMARY'                   
-   146       461     no       no      SET 'S@hou'                             
-   147       461     no       no      SUBSET 18 'S@hou' of 'SUMCOLS'          
-   148       461     no       no      Formula for 'SUMMARY'                   
-   149       462     no       no      SET 'S@exp'                             
-   150       462     no       no      SUBSET 19 'S@exp' of 'SUMCOLS'          
-   151       462     no       no      Formula for 'SUMMARY'                   
-   152       465     no       no      SET 'S@lessTariff'                      
-   153       465     no       no      SUBSET 20 'S@lessTariff' of 'SUMCOLS'   
-   154       465     no       no      Formula for 'SUMMARY'                   
-   155       468     no       no      SET 'S@lessImpCIF'                      
-   156       468     no       no      SUBSET 21 'S@lessImpCIF' of 'SUMCOLS'   
-   157       468     no       no      Formula for 'SUMMARY'                   
-   158       472     no       no      WRITE from 'SUMMARY'                    
-   159       474     no       no      COEFFICIENT 'SUMBAL'                    
-   160       476     no       no      Formula for 'SUMBAL'                    
-   161       478     no       no      WRITE from 'SUMBAL'                     
-   162       481     no       no      COEFFICIENT 'GDP'                       
-   163       483     no       no      Formula for 'GDP'                       
-   164       487     no       no      SET 'DOM'                               
-   165       488     no       no      SET 'IMP'                               
-   166       489     no       no      SET 'PrivCons'                          
-   167       490     no       no      SET 'Invest'                            
-   168       491     no       no      SET 'Exports'                           
-   169       492     no       no      SET 'ImpDuty'                           
-   170       494     no       no      SET 'DTRAD'                             
-   171       495     no       no      SET 'MTRAD'                             
-   172       497     no       no      MAPPING 'MAPD'                          
-   173       498     no       no      MAPPING 'MAPM'                          
-   174       500     no       no      SET 'ROWS'                              
-   175       500     no       no      SUBSET 22 'DTRAD' of 'ROWS'             
-   176       500     no       no      SUBSET 23 'MTRAD' of 'ROWS'             
-   177       500     no       no      SUBSET 24 'ENDW' of 'ROWS'              
-   178       501     no       no      SET 'COLS'                              
-   179       501     no       no      SUBSET 25 'TRAD' of 'COLS'              
-   180       501     no       no      SUBSET 26 'PrivCons' of 'COLS'          
-   181       501     no       no      SUBSET 27 'Invest' of 'COLS'            
-   182       501     no       no      SUBSET 28 'Exports' of 'COLS'           
-   183       501     no       no      SUBSET 29 'ImpDuty' of 'COLS'           
-   184       503     no       no      COEFFICIENT 'IOT'                       
-   185       505     no       no      Formula for 'IOT'                       
-   186       507     no       no      Formula for 'IOT'                       
-   187       509     no       no      Formula for 'IOT'                       
-   188       511     no       no      Formula for 'IOT'                       
-   189       513     no       no      Formula for 'IOT'                       
-   190       515     no       no      Formula for 'IOT'                       
-   191       517     no       no      Formula for 'IOT'                       
-   192       519     no       no      Formula for 'IOT'                       
-   193       521     no       no      Formula for 'IOT'                       
-   194       523     no       no      Formula for 'IOT'                       
-   195       526     no       no      WRITE from 'IOT'                        
-   196       529     no       no      COEFFICIENT 'VXWD'                      
-   197       531     no       no      Formula for 'VXWD'                      
-   198       534     no       no      COEFFICIENT 'EXPORTSir'                 
-   199       536     no       no      Formula for 'EXPORTSir'                 
-   200       539     no       no      COEFFICIENT 'EXPORTSrs'                 
-   201       541     no       no      Formula for 'EXPORTSrs'                 
-   202       544     no       no      COEFFICIENT 'EXPORTSr'                  
-   203       546     no       no      Formula for 'EXPORTSr'                  
-   204       549     no       no      COEFFICIENT 'EXPORTSi'                  
-   205       551     no       no      Formula for 'EXPORTSi'                  
-   206       554     no       no      COEFFICIENT 'EXPORTSs'                  
-   207       556     no       no      Formula for 'EXPORTSs'                  
-   208       559     no       no      COEFFICIENT 'EXPORTS_wld'               
-   209       561     no       no      Formula for 'EXPORTS_wld'               
-   210       564     no       no      COEFFICIENT 'IMPORTSr'                  
-   211       566     no       no      Formula for 'IMPORTSr'                  
-   212       569     no       no      COEFFICIENT 'OPENNESS'                  
-   213       571     no       no      Formula for 'OPENNESS'                  
-   214       575     no       no      COEFFICIENT 'ShrExp_ir'                 
-   215       577     no       no      Formula for 'ShrExp_ir'                 
-   216       580     no       no      COEFFICIENT 'ShrExp_wld'                
-   217       582     no       no      Formula for 'ShrExp_wld'                
-   218       585     no       no      COEFFICIENT 'RCA'                       
-   219       587     no       no      Formula for 'RCA'                       
-   220       590     no       no      COEFFICIENT 'FactInt'                   
-   221       592     no       no      Formula for 'FactInt'                   
-   222       595     no       no      COEFFICIENT 'avFactInt'                 
-   223       597     no       no      Formula for 'avFactInt'                 
-   224       601     no       no      COEFFICIENT 'FactAb'                    
-   225       603     no       no      Formula for 'FactAb'                    
-   226       607     no       no      COEFFICIENT 'avFactAb'                  
-   227       609     no       no      Formula for 'avFactAb'                  
-   228       613     no       no      SET 'RCAlabel'                          
-   229       614     no       no      SET 'WORLDav'                           
-   230       615     no       no      SET 'avENDW'                            
-   231       616     no       no      MAPPING 'MAPAVENDW'                     
-   232       618     no       no      SET 'tdindexes0'                        
-   233       618     no       no      SUBSET 30 'RCAlabel' of 'tdindexes0'    
-   234       618     no       no      SUBSET 31 'ENDW' of 'tdindexes0'        
-   235       619     no       no      SET 'tdindexes1'                        
-   236       619     no       no      SUBSET 32 'tdindexes0' of 'tdindexes1'  
-   237       619     no       no      SUBSET 33 'avENDW' of 'tdindexes1'      
-   238       619     no       no      SUBSET 34 'ENDW' of 'tdindexes1'        
-   239       619     no       no      SUBSET 35 'RCAlabel' of 'tdindexes1'    
-   240       621     no       no      COEFFICIENT 'TRAD_INDEXES'              
-   241       623     no       no      SET 'S@Exports'                         
-   242       623     no       no      SUBSET 36 'S@Exports' of 'tdindexes1'   
-   243       623     no       no      Formula for 'TRAD_INDEXES'              
-   244       625     no       no      SET 'S@shrctry'                         
-   245       625     no       no      SUBSET 37 'S@shrctry' of 'tdindexes1'   
-   246       625     no       no      Formula for 'TRAD_INDEXES'              
-   247       627     no       no      SET 'S@shrwld'                          
-   248       627     no       no      SUBSET 38 'S@shrwld' of 'tdindexes1'    
-   249       627     no       no      Formula for 'TRAD_INDEXES'              
-   250       629     no       no      SET 'S@RCA'                             
-   251       629     no       no      SUBSET 39 'S@RCA' of 'tdindexes1'       
-   252       629     no       no      Formula for 'TRAD_INDEXES'              
-   253       631     no       no      Formula for 'TRAD_INDEXES'              
-   254       633     no       no      Formula for 'TRAD_INDEXES'              
-   255       636     no       no      SET 'REGG'                              
-   256       636     no       no      SUBSET 40 'REG' of 'REGG'               
-   257       636     no       no      SUBSET 41 'WORLDav' of 'REGG'           
-   258       638     no       no      COEFFICIENT 'ABUND'                     
-   259       640     no       no      Formula for 'ABUND'                     
-   260       642     no       no      Formula for 'ABUND'                     
-   261       645     no       no      SET 'INTlabel'                          
-   262       647     no       no      COEFFICIENT 'TRAD_INTENS'               
-   263       649     no       no      Formula for 'TRAD_INTENS'               
-   264       651     no       no      Formula for 'TRAD_INTENS'               
-   265       653     no       no      Formula for 'TRAD_INTENS'               
-   266       655     no       no      Formula for 'TRAD_INTENS'               
-   267       657     no       no      Formula for 'TRAD_INTENS'               
-   268       661     no       no      WRITE from 'OPENNESS'                   
-   269       662     no       no      WRITE from 'TRAD_INDEXES'               
-   270       663     no       no      WRITE from 'ABUND'                      
-   271       664     no       no      WRITE from 'TRAD_INTENS'                
+     7        69     no       no      SET 'TRAD'                              
+     8        70     no       no      SET 'CGDS'                              
+     9        71     no       no      SET 'ENDW'                              
+    10        72     no       no      SET 'ENDWC'                             
+    11        73     no       no      SET 'PRODN'                             
+    12        73     no       no      SUBSET 1 'TRAD' of 'PRODN'              
+    13        73     no       no      SUBSET 2 'CGDS' of 'PRODN'              
+    14        74     no       no      SET 'DEMD'                              
+    15        74     no       no      SUBSET 3 'ENDW' of 'DEMD'               
+    16        74     no       no      SUBSET 4 'TRAD' of 'DEMD'               
+    17        75     no       no      SET 'NSAV'                              
+    18        75     no       no      SUBSET 5 'DEMD' of 'NSAV'               
+    19        75     no       no      SUBSET 6 'CGDS' of 'NSAV'               
+    20        75     no       no      SUBSET 7 'TRAD' of 'NSAV'               
+    21        75     no       no      SUBSET 8 'ENDW' of 'NSAV'               
+    22        76     no       no      SUBSET 9 'PRODN' of 'NSAV'              
+    23        78     no       no      SUBSET 10 'ENDWC' of 'NSAV'             
+    24        85     no       no      SET 'GDPEXPEND'                         
+    25        87     no       no      SET 'GDPSOURCE'                         
+    26        88     no       no      SET 'CAPACCT'                           
+    27        89     no       no      SET 'CURACCT'                           
+    28        90     no       no      SET 'OUT'                               
+    29        91     no       no      SET 'SALES'                             
+    30        92     no       no      SET 'DIR'                               
+    31        93     no       no      SET 'PURCHVALUE'                        
+    32        94     no       no      SET 'IMPVALUE'                          
+    33       105     no       no      COEFFICIENT 'SAVE'                      
+    34       107     no       no      READ into 'SAVE'                        
+    35       109     no       no      COEFFICIENT 'VDEP'                      
+    36       111     no       no      READ into 'VDEP'                        
+    37       118     no       no      COEFFICIENT 'EVFM'                      
+    38       120     no       no      READ into 'EVFM'                        
+    39       122     no       no      COEFFICIENT 'VIFM'                      
+    40       124     no       no      READ into 'VIFM'                        
+    41       126     no       no      COEFFICIENT 'VDFM'                      
+    42       128     no       no      READ into 'VDFM'                        
+    43       130     no       no      COEFFICIENT 'VIPM'                      
+    44       132     no       no      READ into 'VIPM'                        
+    45       134     no       no      COEFFICIENT 'VDPM'                      
+    46       136     no       no      READ into 'VDPM'                        
+    47       138     no       no      COEFFICIENT 'VIMS'                      
+    48       140     no       no      READ into 'VIMS'                        
+    49       142     no       no      COEFFICIENT 'VWLD'                      
+    50       144     no       no      READ into 'VWLD'                        
+    51       160     no       no      COEFFICIENT 'VPM'                       
+    52       162     no       no      Formula for 'VPM'                       
+    53       164     no       no      COEFFICIENT 'PRIVEXP'                   
+    54       166     no       no      Formula for 'PRIVEXP'                   
+    55       169     no       no      COEFFICIENT 'VFM'                       
+    56       171     no       no      Formula for 'VFM'                       
+    57       173     no       no      Formula for 'VFM'                       
+    58       176     no       no      COEFFICIENT 'VOM'                       
+    59       178     no       no      Formula for 'VOM'                       
+    60       180     no       no      Formula for 'VOM'                       
+    61       183     no       no      COEFFICIENT 'REGINV'                    
+    62       185     no       no      Formula for 'REGINV'                    
+    63       188     no       no      COEFFICIENT 'VEXPORTS'                  
+    64       190     no       no      Formula for 'VEXPORTS'                  
+    65       193     no       no      COEFFICIENT 'VIMPORTS'                  
+    66       195     no       no      Formula for 'VIMPORTS'                  
+    67       198     no       no      COEFFICIENT 'GDPEXP'                    
+    68       200     no       no      Formula for 'GDPEXP'                    
+    69       202     no       no      Formula for 'GDPEXP'                    
+    70       204     no       no      Formula for 'GDPEXP'                    
+    71       206     no       no      Formula for 'GDPEXP'                    
+    72       209     no       no      COEFFICIENT 'NETFACTINC'                
+    73       211     no       no      Formula for 'NETFACTINC'                
+    74       214     no       no      COEFFICIENT 'VDM'                       
+    75       216     no       no      Formula for 'VDM'                       
+    76       219     no       no      COEFFICIENT 'NETAXES'                   
+    77       221     no       no      Formula for 'NETAXES'                   
+    78       224     no       no      COEFFICIENT 'GDPSRC'                    
+    79       226     no       no      Formula for 'GDPSRC'                    
+    80       228     no       no      Formula for 'GDPSRC'                    
+    81       230     no       no      Formula for 'GDPSRC'                    
+    82       233     no       no      COEFFICIENT 'NETINV'                    
+    83       235     no       no      Formula for 'NETINV'                    
+    84       238     no       no      COEFFICIENT 'CAPITALACCT'               
+    85       240     no       no      Formula for 'CAPITALACCT'               
+    86       242     no       no      Formula for 'CAPITALACCT'               
+    87       245     no       no      COEFFICIENT 'CURRENTACCT'               
+    88       247     no       no      Formula for 'CURRENTACCT'               
+    89       249     no       no      Formula for 'CURRENTACCT'               
+    90       261     no       no      COEFFICIENT 'VALIMPORTS'                
+    91       263     no       no      Formula for 'VALIMPORTS'                
+    92       265     no       no      Formula for 'VALIMPORTS'                
+    93       279     no       no      COEFFICIENT 'OUTDISP'                   
+    94       281     no       no      Formula for 'OUTDISP'                   
+    95       283     no       no      Formula for 'OUTDISP'                   
+    96       285     no       no      Formula for 'OUTDISP'                   
+    97       288     no       no      COEFFICIENT 'DOMSALESDISP'              
+    98       290     no       no      Formula for 'DOMSALESDISP'              
+    99       292     no       no      Formula for 'DOMSALESDISP'              
+   100       295     no       no      COEFFICIENT 'IMPSALESDISP'              
+   101       297     no       no      Formula for 'IMPSALESDISP'              
+   102       299     no       no      Formula for 'IMPSALESDISP'              
+   103       302     no       no      ZERODIVIDE instruction                  
+   104       303     no       no      ZERODIVIDE instruction                  
+   105       305     no       no      COEFFICIENT 'SUFFICIENCY'               
+   106       307     no       no      Formula for 'SUFFICIENCY'               
+   107       310     no       no      ZERODIVIDE instruction                  
+   108       311     no       no      ZERODIVIDE instruction                  
+   109       322     no       no      COEFFICIENT 'NVFA'                      
+   110       324     no       no      Formula for 'NVFA'                      
+   111       326     no       no      Formula for 'NVFA'                      
+   112       328     no       no      Formula for 'NVFA'                      
+   113       330     no       no      Formula for 'NVFA'                      
+   114       333     no       no      COEFFICIENT 'NVPA'                      
+   115       335     no       no      Formula for 'NVPA'                      
+   116       337     no       no      Formula for 'NVPA'                      
+   117       348     no       no      WRITE from 'GDPEXP'                     
+   118       351     no       no      WRITE from 'GDPSRC'                     
+   119       353     no       no      WRITE from 'CAPITALACCT'                
+   120       355     no       no      WRITE from 'CURRENTACCT'                
+   121       362     no       no      WRITE from 'VALIMPORTS'                 
+   122       370     no       no      WRITE from 'OUTDISP'                    
+   123       373     no       no      WRITE from 'DOMSALESDISP'               
+   124       375     no       no      WRITE from 'IMPSALESDISP'               
+   125       377     no       no      WRITE from 'SUFFICIENCY'                
+   126       384     no       no      WRITE from 'NVFA'                       
+   127       387     no       no      WRITE from 'NVPA'                       
+   128       398     no       no      COEFFICIENT 'rTMS'                      
+   129       401     no       no      ZERODIVIDE instruction                  
+   130       402     no       no      Formula for 'rTMS'                      
+   131       404     no       no      ZERODIVIDE instruction                  
+   132       406     no       no      WRITE from 'rTMS'                       
+   133       411     no       no      SET 'MORECOLS'                          
+   134       413     no       no      SET 'SUMCOLS'                           
+   135       413     no       no      SUBSET 11 'PRODN' of 'SUMCOLS'          
+   136       413     no       no      SUBSET 12 'MORECOLS' of 'SUMCOLS'       
+   137       413     no       no      SUBSET 13 'TRAD' of 'SUMCOLS'           
+   138       413     no       no      SUBSET 14 'CGDS' of 'SUMCOLS'           
+   139       414     no       no      SET 'SUMROWS'                           
+   140       414     no       no      SUBSET 15 'TRAD' of 'SUMROWS'           
+   141       414     no       no      SUBSET 16 'ENDW' of 'SUMROWS'           
+   142       415     no       no      SUBSET 17 'DEMD' of 'SUMROWS'           
+   143       417     no       no      COEFFICIENT 'SUMMARY'                   
+   144       419     no       no      Formula for 'SUMMARY'                   
+   145       421     no       no      Formula for 'SUMMARY'                   
+   146       423     no       no      SET 'S@hou'                             
+   147       423     no       no      SUBSET 18 'S@hou' of 'SUMCOLS'          
+   148       423     no       no      Formula for 'SUMMARY'                   
+   149       425     no       no      SET 'S@exp'                             
+   150       425     no       no      SUBSET 19 'S@exp' of 'SUMCOLS'          
+   151       425     no       no      Formula for 'SUMMARY'                   
+   152       427     no       no      SET 'S@lessTariff'                      
+   153       427     no       no      SUBSET 20 'S@lessTariff' of 'SUMCOLS'   
+   154       427     no       no      Formula for 'SUMMARY'                   
+   155       429     no       no      SET 'S@lessImpCIF'                      
+   156       429     no       no      SUBSET 21 'S@lessImpCIF' of 'SUMCOLS'   
+   157       429     no       no      Formula for 'SUMMARY'                   
+   158       432     no       no      WRITE from 'SUMMARY'                    
+   159       434     no       no      COEFFICIENT 'SUMBAL'                    
+   160       436     no       no      Formula for 'SUMBAL'                    
+   161       438     no       no      WRITE from 'SUMBAL'                     
+   162       441     no       no      COEFFICIENT 'GDP'                       
+   163       443     no       no      Formula for 'GDP'                       
+   164       447     no       no      SET 'DOM'                               
+   165       449     no       no      SET 'IMP'                               
+   166       450     no       no      SET 'PrivCons'                          
+   167       451     no       no      SET 'Invest'                            
+   168       452     no       no      SET 'Exports'                           
+   169       453     no       no      SET 'ImpDuty'                           
+   170       454     no       no      SET 'DTRAD'                             
+   171       455     no       no      SET 'MTRAD'                             
+   172       457     no       no      MAPPING 'MAPD'                          
+   173       458     no       no      MAPPING 'MAPM'                          
+   174       460     no       no      SET 'ROWS'                              
+   175       460     no       no      SUBSET 22 'DTRAD' of 'ROWS'             
+   176       460     no       no      SUBSET 23 'MTRAD' of 'ROWS'             
+   177       460     no       no      SUBSET 24 'ENDW' of 'ROWS'              
+   178       462     no       no      SET 'COLS'                              
+   179       462     no       no      SUBSET 25 'TRAD' of 'COLS'              
+   180       462     no       no      SUBSET 26 'PrivCons' of 'COLS'          
+   181       462     no       no      SUBSET 27 'Invest' of 'COLS'            
+   182       462     no       no      SUBSET 28 'Exports' of 'COLS'           
+   183       462     no       no      SUBSET 29 'ImpDuty' of 'COLS'           
+   184       464     no       no      COEFFICIENT 'IOT'                       
+   185       466     no       no      Formula for 'IOT'                       
+   186       468     no       no      Formula for 'IOT'                       
+   187       470     no       no      Formula for 'IOT'                       
+   188       472     no       no      Formula for 'IOT'                       
+   189       474     no       no      Formula for 'IOT'                       
+   190       476     no       no      Formula for 'IOT'                       
+   191       478     no       no      Formula for 'IOT'                       
+   192       480     no       no      Formula for 'IOT'                       
+   193       482     no       no      Formula for 'IOT'                       
+   194       484     no       no      Formula for 'IOT'                       
+   195       487     no       no      WRITE from 'IOT'                        
+   196       490     no       no      COEFFICIENT 'VXWD'                      
+   197       492     no       no      Formula for 'VXWD'                      
+   198       495     no       no      COEFFICIENT 'EXPORTSir'                 
+   199       497     no       no      Formula for 'EXPORTSir'                 
+   200       500     no       no      COEFFICIENT 'EXPORTSsr'                 
+   201       502     no       no      Formula for 'EXPORTSsr'                 
+   202       505     no       no      COEFFICIENT 'EXPORTSr'                  
+   203       507     no       no      Formula for 'EXPORTSr'                  
+   204       510     no       no      COEFFICIENT 'EXPORTSi'                  
+   205       512     no       no      Formula for 'EXPORTSi'                  
+   206       515     no       no      COEFFICIENT 'IMPORTSr'                  
+   207       517     no       no      Formula for 'IMPORTSr'                  
+   208       520     no       no      COEFFICIENT 'EXPORTS_wld'               
+   209       522     no       no      Formula for 'EXPORTS_wld'               
+   210       525     no       no      COEFFICIENT 'OPENNESS'                  
+   211       527     no       no      Formula for 'OPENNESS'                  
+   212       531     no       no      COEFFICIENT 'ShrExp_ir'                 
+   213       533     no       no      Formula for 'ShrExp_ir'                 
+   214       536     no       no      COEFFICIENT 'ShrExp_wld'                
+   215       538     no       no      Formula for 'ShrExp_wld'                
+   216       541     no       no      COEFFICIENT 'RCA'                       
+   217       543     no       no      Formula for 'RCA'                       
+   218       546     no       no      COEFFICIENT 'FactInt'                   
+   219       548     no       no      Formula for 'FactInt'                   
+   220       551     no       no      COEFFICIENT 'avFactInt'                 
+   221       553     no       no      Formula for 'avFactInt'                 
+   222       557     no       no      COEFFICIENT 'FactAb'                    
+   223       559     no       no      Formula for 'FactAb'                    
+   224       563     no       no      COEFFICIENT 'avFactAb'                  
+   225       565     no       no      Formula for 'avFactAb'                  
+   226       569     no       no      SET 'RCAlabel'                          
+   227       571     no       no      SET 'WORLDav'                           
+   228       572     no       no      SET 'avENDW'                            
+   229       574     no       no      MAPPING 'MAPAVENDW'                     
+   230       576     no       no      SET 'tdindexes0'                        
+   231       576     no       no      SUBSET 30 'RCAlabel' of 'tdindexes0'    
+   232       576     no       no      SUBSET 31 'ENDW' of 'tdindexes0'        
+   233       578     no       no      SET 'tdindexes1'                        
+   234       578     no       no      SUBSET 32 'tdindexes0' of 'tdindexes1'  
+   235       578     no       no      SUBSET 33 'avENDW' of 'tdindexes1'      
+   236       578     no       no      SUBSET 34 'ENDW' of 'tdindexes1'        
+   237       578     no       no      SUBSET 35 'RCAlabel' of 'tdindexes1'    
+   238       580     no       no      COEFFICIENT 'TRAD_INDEXES'              
+   239       582     no       no      SET 'S@Exports'                         
+   240       582     no       no      SUBSET 36 'S@Exports' of 'tdindexes1'   
+   241       582     no       no      Formula for 'TRAD_INDEXES'              
+   242       584     no       no      SET 'S@shrctry'                         
+   243       584     no       no      SUBSET 37 'S@shrctry' of 'tdindexes1'   
+   244       584     no       no      Formula for 'TRAD_INDEXES'              
+   245       586     no       no      SET 'S@shrwld'                          
+   246       586     no       no      SUBSET 38 'S@shrwld' of 'tdindexes1'    
+   247       586     no       no      Formula for 'TRAD_INDEXES'              
+   248       588     no       no      SET 'S@RCA'                             
+   249       588     no       no      SUBSET 39 'S@RCA' of 'tdindexes1'       
+   250       588     no       no      Formula for 'TRAD_INDEXES'              
+   251       590     no       no      Formula for 'TRAD_INDEXES'              
+   252       592     no       no      Formula for 'TRAD_INDEXES'              
+   253       595     no       no      SET 'REGG'                              
+   254       595     no       no      SUBSET 40 'REG' of 'REGG'               
+   255       595     no       no      SUBSET 41 'WORLDav' of 'REGG'           
+   256       597     no       no      SET 'INTlabel'                          
+   257       599     no       no      COEFFICIENT 'ABUND'                     
+   258       601     no       no      Formula for 'ABUND'                     
+   259       603     no       no      Formula for 'ABUND'                     
+   260       606     no       no      COEFFICIENT 'TRAD_INTENS'               
+   261       608     no       no      Formula for 'TRAD_INTENS'               
+   262       610     no       no      Formula for 'TRAD_INTENS'               
+   263       612     no       no      Formula for 'TRAD_INTENS'               
+   264       614     no       no      Formula for 'TRAD_INTENS'               
+   265       616     no       no      Formula for 'TRAD_INTENS'               
+   266       620     no       no      WRITE from 'OPENNESS'                   
+   267       622     no       no      WRITE from 'TRAD_INDEXES'               
+   268       623     no       no      WRITE from 'ABUND'                      
+   269       624     no       no      WRITE from 'TRAD_INTENS'                
 
 
 
@@ -1047,53 +1005,53 @@
                     Defined   [Max] Inter             Set numbers this
   Number    Name    at line    Size temp? Elements    is subset of
   ---------------------------------------------------------------------
-     1  REG            67 [      10]  no   read     44
-     2  TRAD           70 [      10]  no   read      6     7     8    19
+     1  REG            67 [       0]  no   read     44
+     2  TRAD           69 [       0]  no   read      6     7     8    19
                                                      20    34
-     3  CGDS           73 [       1]  no   read      6     8    19
-     4  ENDW           76 [       5]  no   read      7     8    20    33
+     3  CGDS           70 [       0]  no   read      6     8    19
+     4  ENDW           71 [       0]  no   read      7     8    20    33
                                                      38    39
-     5  ENDWC          79         1   no   fixed     8
-     6  PRODN          81 [       0]  no   other     8    19
-     7  DEMD           83 [       0]  no   other     8    20
-     8  NSAV           85 [       0]  no   other
-     9  GDPEXPEND      97         4   no   fixed
-    10  GDPSOURCE      98         3   no   fixed
-    11  CAPACCT        99         2   no   fixed
-    12  CURACCT       100         2   no   fixed
-    13  OUT           101         2   no   fixed
-    14  SALES         105         2   no   fixed
-    15  DIR           106         2   no   fixed
-    16  PURCHVALUE    107         2   no   fixed
-    17  IMPVALUE      108         2   no   fixed
-    18  MORECOLS      450         4   no   fixed    19
-    19  SUMCOLS       451 [       0]  no   other
-    20  SUMROWS       452 [       0]  no   other
-    21  S@hou         461         1   no   fixed    19
-    22  S@exp         462         1   no   fixed    19
-    23  S@lessTariff  465         1   no   fixed    19
-    24  S@lessImpCIF  468         1   no   fixed    19
-    25  DOM           487         1   no   fixed
-    26  IMP           488         1   no   fixed
-    27  PrivCons      489         1   no   fixed    34
-    28  Invest        490         1   no   fixed    34
-    29  Exports       491         1   no   fixed    34
-    30  ImpDuty       492         1   no   fixed    34
-    31  DTRAD         494 [      10]  no   other    33
-    32  MTRAD         495 [      10]  no   other    33
-    33  ROWS          500 [       0]  no   other
-    34  COLS          501 [       0]  no   other
-    35  RCAlabel      613         4   no   fixed    38    39
-    36  WORLDav       614         1   no   fixed    44
-    37  avENDW        615 [       5]  no   other    39
-    38  tdindexes0    618 [       0]  no   other    39
-    39  tdindexes1    619 [       0]  no   other
-    40  S@Exports     623         1   no   fixed    39
-    41  S@shrctry     625         1   no   fixed    39
-    42  S@shrwld      627         1   no   fixed    39
-    43  S@RCA         629         1   no   fixed    39
-    44  REGG          636 [       0]  no   other
-    45  INTlabel      645         4   no   fixed
+     5  ENDWC          72 [       0]  no   read      8
+     6  PRODN          73 [       0]  no   other     8    19
+     7  DEMD           74 [       0]  no   other     8    20
+     8  NSAV           75 [       0]  no   other
+     9  GDPEXPEND      85         4   no   fixed
+    10  GDPSOURCE      87         3   no   fixed
+    11  CAPACCT        88         2   no   fixed
+    12  CURACCT        89         2   no   fixed
+    13  OUT            90         2   no   fixed
+    14  SALES          91         2   no   fixed
+    15  DIR            92         2   no   fixed
+    16  PURCHVALUE     93         2   no   fixed
+    17  IMPVALUE       94         2   no   fixed
+    18  MORECOLS      411         4   no   fixed    19
+    19  SUMCOLS       413 [       0]  no   other
+    20  SUMROWS       414 [       0]  no   other
+    21  S@hou         423         1   no   fixed    19
+    22  S@exp         425         1   no   fixed    19
+    23  S@lessTariff  427         1   no   fixed    19
+    24  S@lessImpCIF  429         1   no   fixed    19
+    25  DOM           447         1   no   fixed
+    26  IMP           449         1   no   fixed
+    27  PrivCons      450         1   no   fixed    34
+    28  Invest        451         1   no   fixed    34
+    29  Exports       452         1   no   fixed    34
+    30  ImpDuty       453         1   no   fixed    34
+    31  DTRAD         454 [       0]  no   other    33
+    32  MTRAD         455 [       0]  no   other    33
+    33  ROWS          460 [       0]  no   other
+    34  COLS          462 [       0]  no   other
+    35  RCAlabel      569         4   no   fixed    38    39
+    36  WORLDav       571         1   no   fixed    44
+    37  avENDW        572 [       0]  no   other    39
+    38  tdindexes0    576 [       0]  no   other    39
+    39  tdindexes1    578 [       0]  no   other
+    40  S@Exports     582         1   no   fixed    39
+    41  S@shrctry     584         1   no   fixed    39
+    42  S@shrwld      586         1   no   fixed    39
+    43  S@RCA         588         1   no   fixed    39
+    44  REGG          595 [       0]  no   other
+    45  INTlabel      597         4   no   fixed
 
 
 
@@ -1157,11 +1115,11 @@
          Logical            Defined  File  File
   Number  Name              at line  Type  Form  Actual name (if given)
   --------------------------------------------------------------------
-     1  GTAPDATA                49    old  head
-     2  GTAPSETS                51    old  head
-     3  GTAPPARM                53    old  head
-     4  GTAPVIEW                56    new  head
-     5  TAXRATES                58    new  head
+     1  GTAPDATA                54    old  head
+     2  GTAPSETS                56    old  head
+     3  GTAPPARM                57    old  head
+     4  GTAPVIEW                58    new  head
+     5  TAXRATES                59    new  head
 
 
 
@@ -1173,65 +1131,64 @@
                         Defined  No            Arguments range
   Number    Name        at line  Args Type     over sets numbered
   ------------------------------------------------------------
-     1    SAVE             119     1  real       1
-     2    VDEP             124     1  real       1
-     3    EVFM             134     3  real       4     6     1
-     4    VIFM             139     3  real       2     6     1
-     5    VDFM             144     3  real       2     6     1
-     6    VIPM             149     2  real       2     1
-     7    VDPM             154     2  real       2     1
-     8    VIMS             159     3  real       2     1     1
-     9    VWLD             164     3  real       2     1     1
-    10    VPM              183     2  real       2     1
-    11    PRIVEXP          187     1  real       1
-    12    VFM              192     3  real       7     6     1
-    13    VOM              198     2  real       8     1
-    14    REGINV           204     1  real       1
-    15    VEXPORTS         209     1  real       1
-    16    VIMPORTS         216     1  real       1
-    17    GDPEXP           222     2  real       1     9
-    18    NETFACTINC       233     1  real       1
-    19    VDM              238     2  real       2     1
-    20    NETAXES          243     1  real       1
-    21    GDPSRC           249     2  real       1    10
-    22    NETINV           258     1  real       1
-    23    CAPITALACCT      263     2  real       1    11
-    24    CURRENTACCT      270     3  real       1    12     2
-    25    VALIMPORTS       286     4  real       2     1     1    17
-    26    OUTDISP          304     3  real       2    13     1
-    27    DOMSALESDISP     314     3  real       2    14     1
-    28    IMPSALESDISP     325     3  real       2    14     1
-    29    SUFFICIENCY      345     2  real       2     1
-    30    NVFA             362     5  real       7     6     1    15    16
+     1    SAVE             105     1  real       1
+     2    VDEP             109     1  real       1
+     3    EVFM             118     3  real       4     6     1
+     4    VIFM             122     3  real       2     6     1
+     5    VDFM             126     3  real       2     6     1
+     6    VIPM             130     2  real       2     1
+     7    VDPM             134     2  real       2     1
+     8    VIMS             138     3  real       2     1     1
+     9    VWLD             142     3  real       2     1     1
+    10    VPM              160     2  real       2     1
+    11    PRIVEXP          164     1  real       1
+    12    VFM              169     3  real       7     6     1
+    13    VOM              176     2  real       8     1
+    14    REGINV           183     1  real       1
+    15    VEXPORTS         188     1  real       1
+    16    VIMPORTS         193     1  real       1
+    17    GDPEXP           198     2  real       1     9
+    18    NETFACTINC       209     1  real       1
+    19    VDM              214     2  real       2     1
+    20    NETAXES          219     1  real       1
+    21    GDPSRC           224     2  real       1    10
+    22    NETINV           233     1  real       1
+    23    CAPITALACCT      238     2  real       1    11
+    24    CURRENTACCT      245     3  real       1    12     2
+    25    VALIMPORTS       261     4  real       2     1     1    17
+    26    OUTDISP          279     3  real       2    13     1
+    27    DOMSALESDISP     288     3  real       2    14     1
+    28    IMPSALESDISP     295     3  real       2    14     1
+    29    SUFFICIENCY      305     2  real       2     1
+    30    NVFA             322     5  real       7     6     1    15    16
 
-    31    NVPA             374     4  real       2     1    15    16
-    32    rTMS             437     3  real       2     1     1
-    33    SUMMARY          455     3  real      20    19     1
-    34    SUMBAL           474     2  real       2     1
-    35    GDP              481     1  real       1
-    36    MAPD             497     1  int       31
-    37    MAPM             498     1  int       32
-    38    IOT              503     3  real      33    34     1
-    39    VXWD             529     3  real       2     1     1
-    40    EXPORTSir        534     2  real       2     1
-    41    EXPORTSrs        539     2  real       1     1
-    42    EXPORTSr         544     1  real       1
-    43    EXPORTSi         549     1  real       2
-    44    EXPORTSs         554     1  real       1
-    45    EXPORTS_wld      559     0  real
-    46    IMPORTSr         564     1  real       1
-    47    OPENNESS         569     1  real       1
-    48    ShrExp_ir        575     2  real       2     1
-    49    ShrExp_wld       580     1  real       2
-    50    RCA              585     2  real       2     1
-    51    FactInt          590     3  real       4     2     1
-    52    avFactInt        595     2  real       4     2
-    53    FactAb           601     2  real       4     1
-    54    avFactAb         607     1  real       4
-    55    MAPAVENDW        616     1  int       37
-    56    TRAD_INDEXES     621     3  real       2     1    39
-    57    ABUND            638     2  real       4    44
-    58    TRAD_INTENS      647     3  real       1     1    45
+    31    NVPA             333     4  real       2     1    15    16
+    32    rTMS             398     3  real       2     1     1
+    33    SUMMARY          417     3  real      20    19     1
+    34    SUMBAL           434     2  real       2     1
+    35    GDP              441     1  real       1
+    36    MAPD             457     1  int       31
+    37    MAPM             458     1  int       32
+    38    IOT              464     3  real      33    34     1
+    39    VXWD             490     3  real       2     1     1
+    40    EXPORTSir        495     2  real       2     1
+    41    EXPORTSsr        500     2  real       1     1
+    42    EXPORTSr         505     1  real       1
+    43    EXPORTSi         510     1  real       2
+    44    IMPORTSr         515     1  real       1
+    45    EXPORTS_wld      520     0  real
+    46    OPENNESS         525     1  real       1
+    47    ShrExp_ir        531     2  real       2     1
+    48    ShrExp_wld       536     1  real       2
+    49    RCA              541     2  real       2     1
+    50    FactInt          546     3  real       4     2     1
+    51    avFactInt        551     2  real       4     2
+    52    FactAb           557     2  real       4     1
+    53    avFactAb         563     1  real       4
+    54    MAPAVENDW        574     1  int       37
+    55    TRAD_INDEXES     580     3  real       2     1    39
+    56    ABUND            599     2  real       4    44
+    57    TRAD_INTENS      606     3  real       1     1    45
 
 
 
@@ -1243,94 +1200,93 @@
            Defined   Semantic      LHS                RHS
   Number   at line    Error?    coefficient       coefficient numbers
   -------------------------------------------------------------------
-     1         185     no      VPM                7     6
-     2         189     no      PRIVEXP           10
-     3         194     no      VFM                3
-     4         196     no      VFM                5     4
-     5         200     no      VOM               12
-     6         202     no      VOM               12
-     7         206     no      REGINV            13
-     8         212     no      VEXPORTS           9
-     9         219     no      VIMPORTS           9
-    10         224     no      GDPEXP            11
-    11         226     no      GDPEXP            14
-    12         228     no      GDPEXP            15
-    13         230     no      GDPEXP            16
-    14         235     no      NETFACTINC        13     2
-    15         240     no      VDM                7     5
-    16         245     no      NETAXES            8     9
-    17         251     no      GDPSRC            18
-    18         253     no      GDPSRC            20
-    19         255     no      GDPSRC             2
-    20         260     no      NETINV            14     2
-    21         265     no      CAPITALACCT        1
-    22         267     no      CAPITALACCT       22
-    23         272     no      CURRENTACCT        9
-    24         274     no      CURRENTACCT        9
-    25         288     no      VALIMPORTS         9
-    26         290     no      VALIMPORTS         8     9
-    27         307     no      OUTDISP     
-    28         309     no      OUTDISP           19
-    29         311     no      OUTDISP            9
-    30         320     no      DOMSALESDISP       5
-    31         322     no      DOMSALESDISP       7
-    32         331     no      IMPSALESDISP       4
-    33         333     no      IMPSALESDISP       6
-    34         347     no      SUFFICIENCY       13    19     8
-    35         365     no      NVFA              12
-    36         367     no      NVFA        
-    37         369     no      NVFA               5
-    38         371     no      NVFA               4
-    39         376     no      NVPA               7
-    40         378     no      NVPA               6
-    41         441     no      rTMS               8     9
-    42         458     no      SUMMARY     
-    43         460     no      SUMMARY           12
-    44         461     no      SUMMARY           10
-    45         462     no      SUMMARY            9
-    46         465     no      SUMMARY            8     9
-    47         468     no      SUMMARY            6     4    33
-    48         476     no      SUMBAL            33
-    49         483     no      GDP               21
-    50         505     no      IOT         
-    51         507     no      IOT               12
-    52         509     no      IOT                5    36
-    53         511     no      IOT                4    37
-    54         513     no      IOT                7    36
-    55         515     no      IOT                6    37
-    56         517     no      IOT                5    36
-    57         519     no      IOT                4    37
-    58         521     no      IOT                9    36
-    59         523     no      IOT                9    37     8
-    60         531     no      VXWD               9
-    61         536     no      EXPORTSir         39
-    62         541     no      EXPORTSrs         39
-    63         546     no      EXPORTSr          40
-    64         551     no      EXPORTSi          40
-    65         556     no      EXPORTSs          39
-    66         561     no      EXPORTS_wld       40
-    67         566     no      IMPORTSr           9
-    68         571     no      OPENNESS          42    46    35
-    69         577     no      ShrExp_ir         40    42
-    70         582     no      ShrExp_wld        43    45
-    71         587     no      RCA               40    42    43    45
-    72         592     no      FactInt           12
-    73         597     no      avFactInt         12
-    74         603     no      FactAb            12
-    75         609     no      avFactAb          12
-    76         623     no      TRAD_INDEXES      40
-    77         625     no      TRAD_INDEXES      48
-    78         627     no      TRAD_INDEXES      49
-    79         629     no      TRAD_INDEXES      50
-    80         631     no      TRAD_INDEXES      51
-    81         633     no      TRAD_INDEXES      52    55
-    82         640     no      ABUND             53
-    83         642     no      ABUND             54
-    84         649     no      TRAD_INTENS 
-    85         651     no      TRAD_INTENS       41
-    86         653     no      TRAD_INTENS       41    42
-    87         655     no      TRAD_INTENS       44    45
-    88         657     no      TRAD_INTENS       41    42    44    45
+     1         162     no      VPM                7     6
+     2         166     no      PRIVEXP           10
+     3         171     no      VFM                3
+     4         173     no      VFM                5     4
+     5         178     no      VOM               12
+     6         180     no      VOM               12
+     7         185     no      REGINV            13
+     8         190     no      VEXPORTS           9
+     9         195     no      VIMPORTS           9
+    10         200     no      GDPEXP            11
+    11         202     no      GDPEXP            14
+    12         204     no      GDPEXP            15
+    13         206     no      GDPEXP            16
+    14         211     no      NETFACTINC        13     2
+    15         216     no      VDM                7     5
+    16         221     no      NETAXES            8     9
+    17         226     no      GDPSRC            18
+    18         228     no      GDPSRC            20
+    19         230     no      GDPSRC             2
+    20         235     no      NETINV            14     2
+    21         240     no      CAPITALACCT        1
+    22         242     no      CAPITALACCT       22
+    23         247     no      CURRENTACCT        9
+    24         249     no      CURRENTACCT        9
+    25         263     no      VALIMPORTS         9
+    26         265     no      VALIMPORTS         8     9
+    27         281     no      OUTDISP     
+    28         283     no      OUTDISP           19
+    29         285     no      OUTDISP            9
+    30         290     no      DOMSALESDISP       5
+    31         292     no      DOMSALESDISP       7
+    32         297     no      IMPSALESDISP       4
+    33         299     no      IMPSALESDISP       6
+    34         307     no      SUFFICIENCY       13    19     8
+    35         324     no      NVFA              12
+    36         326     no      NVFA        
+    37         328     no      NVFA               5
+    38         330     no      NVFA               4
+    39         335     no      NVPA               7
+    40         337     no      NVPA               6
+    41         402     no      rTMS               8     9
+    42         419     no      SUMMARY     
+    43         421     no      SUMMARY           12
+    44         423     no      SUMMARY           10
+    45         425     no      SUMMARY            9
+    46         427     no      SUMMARY            8     9
+    47         429     no      SUMMARY            6     4    33
+    48         436     no      SUMBAL            33
+    49         443     no      GDP               21
+    50         466     no      IOT         
+    51         468     no      IOT               12
+    52         470     no      IOT                5    36
+    53         472     no      IOT                4    37
+    54         474     no      IOT                7    36
+    55         476     no      IOT                6    37
+    56         478     no      IOT                5    36
+    57         480     no      IOT                4    37
+    58         482     no      IOT                9    36
+    59         484     no      IOT                9    37     8
+    60         492     no      VXWD               9
+    61         497     no      EXPORTSir         39
+    62         502     no      EXPORTSsr         39
+    63         507     no      EXPORTSr          40
+    64         512     no      EXPORTSi          40
+    65         517     no      IMPORTSr          39
+    66         522     no      EXPORTS_wld       40
+    67         527     no      OPENNESS          42    44    35
+    68         533     no      ShrExp_ir         40    42
+    69         538     no      ShrExp_wld        43    45
+    70         543     no      RCA               40    42    43    45
+    71         548     no      FactInt           12
+    72         553     no      avFactInt         12
+    73         559     no      FactAb            12
+    74         565     no      avFactAb          12
+    75         582     no      TRAD_INDEXES      40
+    76         584     no      TRAD_INDEXES      47
+    77         586     no      TRAD_INDEXES      48
+    78         588     no      TRAD_INDEXES      49
+    79         590     no      TRAD_INDEXES      50
+    80         592     no      TRAD_INDEXES      51    54
+    81         601     no      ABUND             52
+    82         603     no      ABUND             53
+    83         608     no      TRAD_INTENS 
+    84         610     no      TRAD_INTENS       41
+    85         612     no      TRAD_INTENS       41    42
+    86         614     no      TRAD_INTENS       44    45
+    87         616     no      TRAD_INTENS       41    42    44    45
 
 
 
@@ -1342,15 +1298,15 @@
            Defined    Semantic  Coefficient   File number
   Number   at line     Error?    read into     read from   Header
   ---------------------------------------------------------------
-     1        121       no      SAVE                1       SAVE
-     2        126       no      VDEP                1       VDEP
-     3        136       no      EVFM                1       EVFM
-     4        141       no      VIFM                1       VIFM
-     5        146       no      VDFM                1       VDFM
-     6        151       no      VIPM                1       VIPM
-     7        156       no      VDPM                1       VDPM
-     8        161       no      VIMS                1       VIMS
-     9        166       no      VWLD                1       VWLD
+     1        107       no      SAVE                1       SAVE
+     2        111       no      VDEP                1       VDEP
+     3        120       no      EVFM                1       EVFM
+     4        124       no      VIFM                1       VIFM
+     5        128       no      VDFM                1       VDFM
+     6        132       no      VIPM                1       VIPM
+     7        136       no      VDPM                1       VDPM
+     8        140       no      VIMS                1       VIMS
+     9        144       no      VWLD                1       VWLD
 
 
 
@@ -1362,41 +1318,41 @@
         Defined   Sem     Coeff/Var     Write
  Number at line  Error?   written       file   Header     Long Name
  --------------------------------------------------------------------------------
-     1      391   no      GDPEXP            4  AG01   "GDPEXP = C + I + X - M, 
+     1      348   no      GDPEXP            4  AG01   "GDPEXP = C + I + X - M, 
                                                        GDP from the expenditure
                                                         side"
-     2      393   no      GDPSRC            4  AG02   "GDPSRC = NETFACTINC + NE
+     2      351   no      GDPSRC            4  AG02   "GDPSRC = NETFACTINC + NE
                                                        TAXES + VDEP, GDP from t
                                                        he sources side"
-     3      395   no      CAPITALACCT       4  AG04   "S - I = X - M: CAPITALAC
+     3      353   no      CAPITALACCT       4  AG04   "S - I = X - M: CAPITALAC
                                                        CT"
-     4      397   no      CURRENTACCT       4  AG05   "X - M = S - I: CURRENTAC
+     4      355   no      CURRENTACCT       4  AG05   "X - M = S - I: CURRENTAC
                                                        CT"
-     5      404   no      VALIMPORTS        4  BI02   "Decomposition of imports
+     5      362   no      VALIMPORTS        4  BI02   "Decomposition of imports
                                                         at market prices: VIMS=
                                                        VWLD+MTAX"
-     6      411   no      OUTDISP           4  CM01   "Disposition of output - 
+     6      370   no      OUTDISP           4  CM01   "Disposition of output - 
                                                        OUTDISP"
-     7      413   no      DOMSALESDISP      4  CM02   "Disposition of domestic 
+     7      373   no      DOMSALESDISP      4  CM02   "Disposition of domestic 
                                                        goods - DOMSALESDISP"
-     8      415   no      IMPSALESDISP      4  CM03   "Disposition of imported 
+     8      375   no      IMPSALESDISP      4  CM03   "Disposition of imported 
                                                        goods - IMPSALESDISP"
-     9      417   no      SUFFICIENCY       4  CM05   "Self-sufficiency or dome
+     9      377   no      SUFFICIENCY       4  CM05   "Self-sufficiency or dome
                                                        stic share in total use 
                                                        - SUFFICIENCY"
-    10      424   no      NVFA              4  SF01   "Cost structure of firms 
+    10      384   no      NVFA              4  SF01   "Cost structure of firms 
                                                        - VFA"
-    11      426   no      NVPA              4  SF02   "Cost structure of consum
+    11      387   no      NVPA              4  SF02   "Cost structure of consum
                                                        ption - VPA"
-    12      445   no      rTMS              5  rTMS   "% ad valorem rate, impor
+    12      406   no      rTMS              5  rTMS   "% ad valorem rate, impor
                                                        t taxes, by source"
-    13      472   no      SUMMARY           4  SMRY    Not defined by the user
-    14      478   no      SUMBAL            4  SBAL    Not defined by the user
-    15      526   no      IOT               4  IOT     Not defined by the user
-    16      661   no      OPENNESS          4  OPEN    Not defined by the user
-    17      662   no      TRAD_INDEXES      4  RCA     Not defined by the user
-    18      663   no      ABUND             4  FABD    Not defined by the user
-    19      664   no      TRAD_INTENS       4  TINT    Not defined by the user
+    13      432   no      SUMMARY           4  SMRY    Not defined by the user
+    14      438   no      SUMBAL            4  SBAL    Not defined by the user
+    15      487   no      IOT               4  IOT     Not defined by the user
+    16      620   no      OPENNESS          4  OPEN    Not defined by the user
+    17      622   no      TRAD_INDEXES      4  RCA     Not defined by the user
+    18      623   no      ABUND             4  FABD    Not defined by the user
+    19      624   no      TRAD_INTENS       4  TINT    Not defined by the user
 
 
 
@@ -1408,12 +1364,12 @@
            Defined          Coefficient or
   Number   at line   Type   real value specified
   -----------------------------------------------
-     1        342     ZDZ   0                   
-     2        343     NDZ   0                   
-     3        350     ZDZ   (Turned OFF)
-     4        351     NDZ   (Turned OFF)
-     5        440     ZDZ   1                   
-     6        443     ZDZ   (Turned OFF)
+     1        302     ZDZ   0                   
+     2        303     NDZ   0                   
+     3        310     ZDZ   (Turned OFF)
+     4        311     NDZ   (Turned OFF)
+     5        401     ZDZ   1                   
+     6        404     ZDZ   (Turned OFF)
 
 
    
@@ -1421,7 +1377,7 @@
  ++ INPUT CHECK SUMMARY
  ======================
 
- Total number of statements is 271.
+ Total number of statements is 269.
  There are NO syntax errors or semantic problems.
 
 
@@ -1461,7 +1417,7 @@
   --------------------------
   
 ! ( Program is 'gtpvew.for'.)
- (Total number of lines of code is 18713.)
+ (Total number of lines of code is 18512.)
 
  This program
      o can carry out 19 WRITEs

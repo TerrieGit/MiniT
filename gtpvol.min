@@ -14,20 +14,19 @@ OUTFILE               Out    n  HAR
 #TABFILE
 gtpvol.tab
 #TMDATE
-at 13:59:36 on 02-DEC-2026
+at 17:09:18 on 12-DEC-2026
 #STIFILE
 TABmate.sif
 #SETS
     8
     1 REG                 -1  u Regions in the model
-    2 TRAD_COMM           -1  u TRADED COMMODITIES
-    3 CGDS_COMM           -1  u CAPITAL GOODS Commodities
-    4 ENDW_COMM           -1  u ENDOWMENT COMMODITIES
-    5 ENDWC_COMM           1  k Capital Endowment Commodity
-capital     
-    6 PROD_COMM           -1  u PRODUCED COMMODITIES
-    7 DEMD_COMM           -1  u DEMANDED COMMODITIES
-    8 NSAV_COMM           -1  u NON-SAVINGS COMMODITIES
+    2 TRAD                -1  u TRADED COMMODITIES
+    3 CGDS                -1  u CAPITAL GOODS Commodities
+    4 ENDW                -1  u ENDOWMENT COMMODITIES
+    5 ENDWC               -1  u Capital Endowment Commodity
+    6 PRODN               -1  u PRODUCED COMMODITIES
+    7 DEMD                -1  u DEMANDED COMMODITIES
+    8 NSAV                -1  u NON-SAVINGS COMMODITIES
 #VARIABLES
          0
 #SUBSETS
@@ -44,53 +43,53 @@ capital
     10     5     8
 #COEFFICIENTS
    24
-    1 VWLD            3 r y n
+    1 VWLD            3 r y n  exports of commodity i from s to r valued at market prices
     2    1    1
-    2 EVFM            3 r y n
+    2 EVFM            3 r y n  producer exp on i by j in r, valued at market prices
     4    6    1
-    3 VDFM            3 r y n
+    3 VDFM            3 r y n  purchases of domestic i r for use in j in region r
     2    6    1
-    4 VDPM            2 r y n
+    4 VDPM            2 r y n  private household expenditure on domestic i in r
     2    1
-    5 VIFM            3 r y n
+    5 VIFM            3 r y n  purchases of imports i for use in j in region r
     2    6    1
-    6 VIPM            2 r y n
+    6 VIPM            2 r y n  private household expenditure on imported i in r
     2    1
-    7 VDM             2 r n n
+    7 VDM             2 r n n  domestic sales of commodity i in r valued at market prices
     2    1
-    8 VXM             2 r n n
+    8 VXM             2 r n n  value of exports of commodity i in r at domestic market prices
     2    1
-    9 VOM             2 r n n
+    9 VOM             2 r n n  Value of commodity i output in region r.
     8    1
-   10 qxs             3 r y n
+   10 qxs             3 r y n  p.c. in exports of commodity i from region s to destination r
     2    1    1
-   11 qfe             3 r y n
+   11 qfe             3 r y n  p.c. in endowment demand i by industry j, in region r
     4    2    1
-   12 qfd             3 r y n
+   12 qfd             3 r y n  p.c. in imports of i for use in j in region r
     2    6    1
-   13 qpd             2 r y n
+   13 qpd             2 r y n  p.c. in private household demand for imports of i in r
     2    1
-   14 qfm             3 r y n
+   14 qfm             3 r y n  p.c. in imports of i for use in j in region r
     2    6    1
-   15 qpm             2 r y n
+   15 qpm             2 r y n  p.c. in private household demand for imports of i in r
     2    1
-   16 qo              2 r y n
+   16 qo              2 r y n  percentage change in output of i by in region r
     8    1
-   17 DQXS            3 r n n
+   17 DQXS            3 r n n exports of commodity i from region s to r, at market prices
     2    1    1
-   18 DQFE            3 r n n
+   18 DQFE            3 r n n endowment commodity i in j of region r at market prices
     4    2    1
-   19 DQFM            3 r n n
+   19 DQFM            3 r n n imported, intermed comm i in j of region r at market prices
     2    6    1
-   20 DQFD            3 r n n
+   20 DQFD            3 r n n domestic use of intermed comm i in j of region r at market prices
     2    6    1
-   21 DQPM            2 r n n
+   21 DQPM            2 r n n  private hhld imported comm i of region r at market prices
     2    1
-   22 DQPD            2 r n n
+   22 DQPD            2 r n n  private hhld domestic commodity i of region r at market prices
     2    1
-   23 DQO             2 r n n
+   23 DQO             2 r n n output of commodity i of region r at market prices
     2    1
-   24 DTOT            2 r n n
+   24 DTOT            2 r n n exports from region s to r, at market prices
     1    1
 #EQUATIONS
     0
@@ -123,99 +122,101 @@ capital
    13    13 qpd               3 GSLTOHAR             qpd  a h     2
      2     1
 #READ(EXTRA)
-    4
+    5
     1 el
  REG          GTAPSETS             H1  
     2 el
- TRAD_COMM    GTAPSETS             H2  
+ TRAD         GTAPSETS             H2  
     3 el
- CGDS_COMM    GTAPSETS             H9  
+ CGDS         GTAPSETS             H9  
     4 el
- ENDW_COMM    GTAPSETS             H6  
+ ENDW         GTAPSETS             H6  
+    5 el
+ ENDWC        GTAPSETS             ENDC
 #NCVARIABLES
     0
 #STATEMENTS
-      37   1 fl                                                 37  46    0 n
-      39   1 st REG                                             40  67    0 n
-      42   1 st TRAD_COMM                                       43  67    0 n
-      45   1 st CGDS_COMM                                       46  67    0 n
-      48   1 st ENDW_COMM                                       49  67    0 n
-      51   1 st ENDWC_COMM                                      51  58    0 n
-      53   1 st PROD_COMM                                       53  69    0 n
-      53   1 ss                                                 53  69    0 n
-      53   1 ss                                                 53  69    0 n
-      55   1 st DEMD_COMM                                       55  69    0 n
-      55   1 ss                                                 55  69    0 n
-      55   1 ss                                                 55  69    0 n
-      57   1 st NSAV_COMM                                       57  71    0 n
-      57   1 ss                                                 57  71    0 n
-      57   1 ss                                                 57  71    0 n
-      57   1 ss                                                 57  71    0 n
-      57   1 ss                                                 57  71    0 n
-      59   1 ss                                                 59  41    0 n
-      61   1 ss                                                 61  41    0 n
-      68   1 fl                                                 68  61    0 n
-      69   1 fl                                                 69  61    0 n
-      79   1 cs VWLD                                            82  34    0 n
-      84   1 cs EVFM                                            86  54    0 n
-      88   1 cs VDFM                                            89  68    0 n
-      91   1 cs VDPM                                            92  66    0 n
-      94   1 cs VIFM                                            95  65    0 n
-      97   1 cs VIPM                                            98  57    0 n
-     102   1 rd VWLD                 a                         103  51    0 n
-     105   1 rd EVFM                 a                         106  46    0 n
-     108   1 rd VIFM                 a                         109  46    0 n
-     111   1 rd VDFM                 a                         112  46    0 n
-     114   1 rd VIPM                 a                         115  46    0 n
-     117   1 rd VDPM                 a                         118  46    0 n
-     125   1 cs VDM                                            127  60    0 n
-     129   1 fm                                                131  50    0 n
-     133   1 cs VXM                                            135  43    0 n
-     137   1 fm                                                138  45    0 n
-     140   1 cs VOM                                            141  58    0 n
-     143   1 fm                                                144  50    0 n
-     146   1 fm                                                147  40    0 n
-     151   1 fm                                                152  22    0 n
-     159   1 cs qxs                                            161  29    0 n
-     163   1 cs qfe                                            165  29    0 n
-     167   1 cs qfd                                            168  63    0 n
-     170   1 cs qpd                                            171  72    0 n
-     173   1 cs qfm                                            174  63    0 n
-     176   1 cs qpm                                            177  72    0 n
-     179   1 cs qo                                             180  65    0 n
-     184   1 rd qo                   a                         185  44    0 n
-     187  10 rd qxs                  a                         188  44    0 n
-     190  10 rd qfe                  a                         191  44    0 n
-     193  10 rd qfm                  a                         194  44    0 n
-     196  10 rd qfd                  a                         197  44    0 n
-     199  10 rd qpm                  a                         200  44    0 n
-     202  10 rd qpd                  a                         203  44    0 n
-     207   1 cs DQXS                                           209  65    0 n
-     210   1 fm                                                211  55    0 n
-     213   1 cs DQFE                                           215  50    0 n
-     216   1 fm                                                217  55    0 n
-     219   1 cs DQFM                                           221  68    0 n
-     222   1 fm                                                223  55    0 n
-     225   1 cs DQFD                                           227  68    0 n
-     228   1 fm                                                229  55    0 n
-     231   1 cs DQPM                                           233  63    0 n
-     234   1 fm                                                235  49    0 n
-     237   1 cs DQPD                                           239  63    0 n
-     240   1 fm                                                241  49    0 n
-     243   1 cs DQO                                            245  63    0 n
-     246   1 fm                                                247  46    0 n
-     249   1 cs DTOT                                           251  65    0 n
-     252   1 fm                                                253  52    0 n
-     266   1 fl                                                266  51    0 n
-     268   1 wr DQXS                 a                         270  51    0 n
-     271   1 wr DQFE                 a                         272  62    0 n
-     273   1 wr DQFM                 a                         274  75    0 n
-     275   1 wr DQFD                 a                         276  75    0 n
-     277   1 wr DQPM                 a                         278  65    0 n
-     279   1 wr DQPD                 a                         280  65    0 n
-     281   1 wr DTOT                 a                         282  52    0 n
-     283   1 wr DQO                  a                         284  53    0 n
-     283   1 en DQO                  a                         284  53    0 n
+      40   1 fl                                                 41  45    0 n
+      42   5 fl                                                 42  53    0 n
+      43   5 fl                                                 43  53    0 n
+      44   5 fl                                                 44  50    0 n
+      46   1 st REG                                             47  78    0 n
+      48   5 st TRAD                                            48  77    0 n
+      49   5 st CGDS                                            49  84    0 n
+      50   5 st ENDW                                            50  80    0 n
+      51   5 st ENDWC                                           51  89    0 n
+      52   5 st PRODN                                           52  55    0 n
+      52   5 ss                                                 52  55    0 n
+      52   5 ss                                                 52  55    0 n
+      53   5 st DEMD                                            53  54    0 n
+      53   5 ss                                                 53  54    0 n
+      53   5 ss                                                 53  54    0 n
+      54   5 st NSAV                                            54  56    0 n
+      54   5 ss                                                 54  56    0 n
+      54   5 ss                                                 54  56    0 n
+      54   5 ss                                                 54  56    0 n
+      54   5 ss                                                 54  56    0 n
+      56   1 ss                                                 57  29    0 n
+      58   5 ss                                                 58  28    0 n
+      68   1 cs VWLD                                            69  80    0 n
+      71   1 cs EVFM                                            72  74    0 n
+      74   1 cs VDFM                                            75  72    0 n
+      77   1 cs VDPM                                            78  68    0 n
+      80   1 cs VIFM                                            81  69    0 n
+      83   1 cs VIPM                                            84  68    0 n
+      88   1 rd VWLD                 a                          89  43    0 n
+      90   5 rd EVFM                 a                          90  43    0 n
+      91   5 rd VIFM                 a                          91  43    0 n
+      92   5 rd VDFM                 a                          92  43    0 n
+      93   5 rd VIPM                 a                          93  43    0 n
+      94   5 rd VDPM                 a                          94  43    0 n
+     100   1 cs VDM                                            101  77    0 n
+     102   1 fm                                                103  54    0 n
+     105   1 cs VXM                                            106  81    0 n
+     107   1 fm                                                108  40    0 n
+     110   1 cs VOM                                            111  59    0 n
+     112   1 fm                                                113  42    0 n
+     114   1 fm                                                115  36    0 n
+     116   1 fm                                                117  18    0 n
+     123   1 cs qxs                                            124  82    0 n
+     126   1 cs qfe                                            127  74    0 n
+     129   1 cs qfd                                            130  66    0 n
+     132   1 cs qpd                                            133  73    0 n
+     135   1 cs qfm                                            136  66    0 n
+     138   1 cs qpm                                            139  73    0 n
+     141   1 cs qo                                             142  65    0 n
+     146   1 rd qo                   a                         147  42    0 n
+     148   5 rd qxs                  a                         148  43    0 n
+     149   5 rd qfe                  a                         149  43    0 n
+     150   5 rd qfm                  a                         150  43    0 n
+     151   5 rd qfd                  a                         151  43    0 n
+     152   5 rd qpm                  a                         152  43    0 n
+     153   5 rd qpd                  a                         153  43    0 n
+     157   1 cs DQXS                                           158  80    0 n
+     159   1 fm                                                160  50    0 n
+     162   1 cs DQFE                                           163  76    0 n
+     164   1 fm                                                165  50    0 n
+     167   1 cs DQFM                                           168  80    0 n
+     169   1 fm                                                170  50    0 n
+     172   1 cs DQFD                                           173  86    0 n
+     174   1 fm                                                175  50    0 n
+     177   1 cs DQPM                                           178  77    0 n
+     179   1 fm                                                180  44    0 n
+     182   1 cs DQPD                                           183  82    0 n
+     184   1 fm                                                185  44    0 n
+     187   1 cs DQO                                            188  68    0 n
+     189   1 fm                                                190  41    0 n
+     192   1 cs DTOT                                           193  63    0 n
+     194   1 fm                                                195  42    0 n
+     209   1 wr DQXS                 a                         211  55    0 n
+     212   5 wr DQFE                 a                         213  66    0 n
+     214   5 wr DQFM                 a                         215  79    0 n
+     216   5 wr DQFD                 a                         217  79    0 n
+     218   5 wr DQPM                 a                         219  69    0 n
+     220   5 wr DQPD                 a                         221  69    0 n
+     222   5 wr DTOT                 a                         223  56    0 n
+     224   5 wr DQO                  a                         225  57    0 n
+     224   5 en DQO                  a                         225  57    0 n
 #GPVER
   121004
 #PRVER
