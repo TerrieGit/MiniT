@@ -12,7 +12,7 @@ GTAPPARM              In     n  HAR
 #TABFILE
 gtapmini.tab
 #TMDATE
-at 17:37:08 on 12-DEC-2026
+at 12:13:47 on 17-DEC-2026
 #STIFILE
 TABmate.sif
 #SETS
@@ -216,11 +216,11 @@ pppppppcpppccccccccpcccccccppppppppc
     2    1
    11 VIW             2 r n n  Imports of commodity i into region s at world prices
     2    1
-   12 VIMPORTS        1 r n n  Imports into region s at world prices
+   12 VIWLD           1 r n n  Imports into region s at world prices
     1
    13 VXW             2 r n n  Exports of commodity i by region r at world prices
     2    1
-   14 VEXPORTS        1 r n n  Exports by region r at world prices
+   14 VXWLD           1 r n n  Exports by region r at world prices
     1
    15 VOM             2 r n n  value of commodity or endow. i in region r at market prices (determined by cost
     7    1
@@ -519,12 +519,12 @@ pppppppcpppccccccccpcccccccppppppppc
      282   1 fm                                                283  28    0 n
      285   1 cs VIW                                            286  69    0 n
      287   1 fm                                                288  39    0 n
-     290   1 cs VIMPORTS                                       291  58    0 n
-     292   1 fm                                                293  41    0 n
+     290   1 cs VIWLD                                          291  55    0 n
+     292   1 fm                                                293  38    0 n
      295   1 cs VXW                                            296  68    0 n
      297   1 fm                                                298  40    0 n
-     300   1 cs VEXPORTS                                       301  56    0 n
-     302   1 fm                                                303  41    0 n
+     300   1 cs VXWLD                                          301  53    0 n
+     302   1 fm                                                303  38    0 n
      310   1 vr qo                   VOM                       311  67    0 n
      313   1 cs VOM                                            314  99    0 n
      315   1 fm                                                316  41    0 n
@@ -575,7 +575,7 @@ pppppppcpppccccccccpcccccccppppppppc
      486   1 cs INCOME_ALT                                     487  54    0 n
      488   1 fm                                                490  58    0 n
      491   1 fm                                                492  30    0 n
-     494   1 eq E_y                                            501  53    0 n
+     494   1 eq E_y                                            501  63    0 n
      507   1 vr yp                                             508  59    0 n
      510   1 eq E_yp                                           513  18    0 n
      515   1 eq E_qsave                                        518  32    0 n
@@ -584,8 +584,8 @@ pppppppcpppccccccccpcccccccppppppppc
      530   1 vr pp                                             531  62    0 n
      532   1 vr up                                             533  58    0 n
      534   1 vr qp                                             535  56    0 n
-     537   1 eq E_pp                                           540  68    0 n
-     542   1 eq E_ppriv                                        545  60    0 n
+     537   1 eq E_pp                                           540  75    0 n
+     542   1 eq E_ppriv                                        545  58    0 n
      547   1 eq E_qpriv                                        550  32    0 n
      552   1 eq E_up                                           555  31    0 n
      557   1 eq E_qp                                           560  46    0 n
@@ -593,140 +593,140 @@ pppppppcpppccccccccpcccccccppppppppc
      568   1 eq E_qpm                                          571  57    0 n
      604   1 vr pf                                             605  65    0 n
      606   1 vr qf                                             607  66    0 n
-     609   1 eq E_pf                                           612  76    0 n
-     614   1 eq E_qf                                           618  19    0 n
-     621   1 eq E_qfd                                          624  62    0 n
-     626   1 eq E_qfm                                          629  63    0 n
-     632   1 vr pva                                            633  71    0 n
-     634   1 vr qva                                            635  55    0 n
-     637   1 cs VVA                                            638  55    0 n
-     639   1 fm                                                640  40    0 n
-     642   1 eq E_pva                                          645  63    0 n
-     647   1 eq E_qva                                          650  23    0 n
-     653   1 eq E_qfe                                          656  61    0 n
-     660   1 eq E_pm                                           666  48    0 n
-     675   1 eq E_pcif                                         678  27    0 n
-     682   1 eq E_pms                                          685  42    0 n
-     688   1 vr qim                                            689  74    0 n
-     691   1 eq E_pim                                          694  78    0 n
-     698   1 eq E_qim                                          703  31    0 n
-     706   1 eq E_qxs                                          711  58    0 n
-     720   1 eq E_qoTRAD                                       726  47    0 n
-     729   1 eq E_qoENDW                                       732  64    0 n
-     742   1 vr cgdslack                                       743  66    0 n
-     744   1 vr pcgdswld                                       745  79    0 n
-     746   1 vr globalcgds                                     747  69    0 n
-     748   1 vr globcgdslack                                   749  77    0 n
-     750   1 vr walras_dem                                     751  75    0 n
-     752   1 vr walras_sup                                     753  77    0 n
-     754   1 vr walraslack                                     755  56    0 n
-     758   1 cs GLOBINV                                        759  54    0 n
-     760   1 fm                                                761  36    0 n
-     764   1 eq E_psave                                        767  25    0 n
-     770   1 eq E_pcgdswld                                     772  60    0 n
-     776   1 cs GLOBINV_ALT                                    777  58    0 n
-     778   1 fm                                                779  38    0 n
-     780   1 fm                                                781  26    0 n
-     783   1 eq E_walras_dem                                   785  71    0 n
-     787   1 eq E_qcgds                                        791  37    0 n
-     793   1 eq E_globcgdslack                                 797  31    0 n
-     800   1 eq E_walras_sup                                   802  39    0 n
-     804   1 eq E_walraslack                                   806  41    0 n
-     829   1 vr pfactreal            1.0                       830  71    0 n
-     831   1 eq E_pfactreal                                    834  40    0 n
-     837   1 vr psw                  1.0                       838  69    0 n
-     839   1 eq E_psw                                          842  79    0 n
-     844   1 vr pdw                  1.0                       845  68    0 n
-     846   1 eq E_pdw                                          849  79    0 n
-     851   1 vr tot                  1.0                       852  69    0 n
-     853   1 eq E_tot                                          856  29    0 n
-     859   1 cs GDP                                            860  50    0 n
-     861   1 fm                                                865  50    0 n
-     867   1 vr qgdp                 GDP                       868  35    0 n
-     869   1 eq E_qgdp                                         875  73    0 n
-     878   1 vr qxw                                            879  67    0 n
-     880   1 eq E_qxw                                          883  65    0 n
-     885   1 vr qxwreg                                         886  59    0 n
-     887   1 eq E_qxwreg                                       890  63    0 n
-     893   1 vr qiw                                            894  67    0 n
-     895   1 eq E_qiw                                          898  63    0 n
-     900   1 vr qiwreg                                         901  59    0 n
-     902   1 eq E_qiwreg                                       905  63    0 n
-     908   1 cs TBAL                                           909  43    0 n
-     910   1 fm                                                911  40    0 n
-     913   1 cs TBAL_ALT                                       914  47    0 n
-     915   1 fm                                                916  50    0 n
-     917   1 fm                                                918  26    0 n
-     920   1 vr DTBAL                                          921  61    0 n
-     922   1 eq E_DTBAL                                        928  52    0 n
-     939   1 vr p                                              940  73    0 n
-     941   1 vr u                                              942  72    0 n
-     944   1 eq E_p                                            948  42    0 n
-     950   1 eq E_u                                            953  35    0 n
-     955   1 vr yev                                            956  67    0 n
-     957   1 eq E_yev                                          960  29    0 n
-     962   1 cs INCOMEEV                                       963  50    0 n
-     964   1 fm                                                965  28    0 n
-     966   1 ud INCOMEEV             ap                        967  25    0 n
-     969   1 vr EV                                             970  49    0 n
-     971   1 eq E_EV                                           974  41    0 n
-     976   1 vr WEV                                            977  47    0 n
-     978   1 eq E_WEV                                          980  28    0 n
-     989   1 vr EV_ALT                                         990  58    0 n
-     991   1 eq E_EV_ALT                                      1004  38    0 n
-    1006   1 vr WEV_ALT                                       1007  63    0 n
-    1008   1 eq E_WEV_ALT                                     1010  36    0 n
-    1012   1 vr CNTpopr                                       1013  74    0 n
-    1014   1 eq E_CNTpopr                                     1016  45    0 n
-    1018   1 vr CNTalleffr                                    1019  78    0 n
-    1020   1 eq E_CNTalleffr                                  1023  73    0 n
-    1025   1 vr CNTalleffir                                   1027  64    0 n
-    1028   1 eq E_CNTalleffir_T                               1031  60    0 n
-    1033   1 vr CNTqimisr                                     1035  69    0 n
-    1036   1 eq E_CNTqimisr                                   1039  46    0 n
-    1041   1 vr pxwwld               1.0                      1042  42    0 n
-    1043   1 eq E_pxwwld                                      1046  75    0 n
-    1048   1 vr CNTtotr                                       1050  69    0 n
-    1051   1 eq E_CNTtotr                                     1055  73    0 n
-    1057   1 vr CNTcgdsr                                      1058  80    0 n
-    1059   1 eq E_CNTcgdsr                                    1062  76    0 n
-    1064   1 vr CNTendwr                                      1065  71    0 n
-    1066   1 eq E_CNTendwr                                    1070  42    0 n
-    1072   1 vr CNTendwir                                     1073  72    0 n
-    1074   1 eq E_CNTendwir                                   1077  42    0 n
-    1079   1 vr CNTtechr                                      1080  72    0 n
-    1081   1 eq E_CNTtechr                                    1084  62    0 n
-    1086   1 vr CNTtech_amsr                                  1087  79    0 n
-    1088   1 eq E_CNTtech_amsr                                1091  60    0 n
-    1093   1 vr CNTtech_amsirs                                1095  71    0 n
-    1096   1 eq E_CNTtech_amsirs                              1099  53    0 n
-    1124   1 vr rental                                        1125  59    0 n
-    1126   1 vr rorc                                          1127  65    0 n
-    1129   1 eq E_rental                                      1132  78    0 n
-    1134   1 cs GRNETRATIO                                    1135  73    0 n
-    1136   1 fm                                               1138  45    0 n
-    1140   1 eq RORCURRENT                                    1143  53    0 n
-    1146   1 vr ke                                            1147  47    0 n
-    1148   1 eq E_ke                                          1152  66    0 n
-    1154   1 vr rore                                          1155  66    0 n
-    1156   1 vr rorg                                          1157  56    0 n
-    1158   1 vr rorslack                                      1159  49    0 n
-    1160   1 vr globrorslack                                  1161  83    0 n
-    1163   1 cs RORFLEX                                       1165  77    0 n
-    1166   1 rd RORFLEX              a                        1166  46    0 n
-    1176   1 eq E_rorslack                                    1179  55    0 n
-    1181   1 eq E_rore                                        1184  34    0 n
-    1186   1 eq E_rorg                                        1188  71    0 n
-    1196   1 vr expand                                        1197  76    0 n
-    1199   1 eq E_expand                                      1202  37    0 n
-    1219   1 st ONE                                           1219  73    0 n
-    1219   1 fm                                               1219  73    0 n
-    1219   1 ss                                               1219  73    0 n
-    1220   1 st REGBUTONE                                     1220  62    0 n
-    1220   1 ss                                               1220  62    0 n
-    1222   1 vr DTBALR                                        1223  70    0 n
-    1224   1 eq E_DTBALR                                      1227  66    0 n
-    1224   1 en E_DTBALR                                      1227  66    0 n
+     609   1 eq E_pf                                           613  50    0 n
+     615   1 eq E_qf                                           619  19    0 n
+     622   1 eq E_qfd                                          625  62    0 n
+     627   1 eq E_qfm                                          630  63    0 n
+     633   1 vr pva                                            634  71    0 n
+     635   1 vr qva                                            636  55    0 n
+     638   1 cs VVA                                            639  55    0 n
+     640   1 fm                                                641  40    0 n
+     643   1 eq E_pva                                          646  61    0 n
+     648   1 eq E_qva                                          651  23    0 n
+     654   1 eq E_qfe                                          657  61    0 n
+     661   1 eq E_pm                                           667  57    0 n
+     676   1 eq E_pcif                                         679  27    0 n
+     683   1 eq E_pms                                          686  42    0 n
+     689   1 vr qim                                            690  74    0 n
+     692   1 eq E_pim                                          695  76    0 n
+     699   1 eq E_qim                                          704  40    0 n
+     707   1 eq E_qxs                                          712  58    0 n
+     721   1 eq E_qoTRAD                                       727  56    0 n
+     730   1 eq E_qoENDW                                       733  62    0 n
+     743   1 vr cgdslack                                       744  66    0 n
+     745   1 vr pcgdswld                                       746  79    0 n
+     747   1 vr globalcgds                                     748  69    0 n
+     749   1 vr globcgdslack                                   750  77    0 n
+     751   1 vr walras_dem                                     752  75    0 n
+     753   1 vr walras_sup                                     754  77    0 n
+     755   1 vr walraslack                                     756  56    0 n
+     759   1 cs GLOBINV                                        760  54    0 n
+     761   1 fm                                                762  36    0 n
+     765   1 eq E_psave                                        769  67    0 n
+     772   1 eq E_pcgdswld                                     774  60    0 n
+     778   1 cs GLOBINV_ALT                                    779  58    0 n
+     780   1 fm                                                781  38    0 n
+     782   1 fm                                                783  26    0 n
+     785   1 eq E_walras_dem                                   787  69    0 n
+     789   1 eq E_qcgds                                        793  37    0 n
+     795   1 eq E_globcgdslack                                 799  31    0 n
+     802   1 eq E_walras_sup                                   804  39    0 n
+     806   1 eq E_walraslack                                   808  41    0 n
+     831   1 vr pfactreal            1.0                       832  71    0 n
+     833   1 eq E_pfactreal                                    836  40    0 n
+     839   1 vr psw                  1.0                       840  69    0 n
+     841   1 eq E_psw                                          844  74    0 n
+     846   1 vr pdw                  1.0                       847  68    0 n
+     848   1 eq E_pdw                                          851  74    0 n
+     853   1 vr tot                  1.0                       854  69    0 n
+     855   1 eq E_tot                                          858  29    0 n
+     861   1 cs GDP                                            862  50    0 n
+     863   1 fm                                                867  50    0 n
+     869   1 vr qgdp                 GDP                       870  35    0 n
+     871   1 eq E_qgdp                                         877  71    0 n
+     880   1 vr qxw                                            881  67    0 n
+     882   1 eq E_qxw                                          885  63    0 n
+     887   1 vr qxwreg                                         888  59    0 n
+     889   1 eq E_qxwreg                                       892  58    0 n
+     895   1 vr qiw                                            896  67    0 n
+     897   1 eq E_qiw                                          900  61    0 n
+     902   1 vr qiwreg                                         903  59    0 n
+     904   1 eq E_qiwreg                                       907  58    0 n
+     910   1 cs TBAL                                           911  43    0 n
+     912   1 fm                                                913  34    0 n
+     915   1 cs TBAL_ALT                                       916  47    0 n
+     917   1 fm                                                918  50    0 n
+     919   1 fm                                                920  26    0 n
+     922   1 vr DTBAL                                          923  61    0 n
+     924   1 eq E_DTBAL                                        930  52    0 n
+     941   1 vr p                                              942  73    0 n
+     943   1 vr u                                              944  72    0 n
+     946   1 eq E_p                                            949  74    0 n
+     951   1 eq E_u                                            954  35    0 n
+     956   1 vr yev                                            957  67    0 n
+     958   1 eq E_yev                                          961  29    0 n
+     963   1 cs INCOMEEV                                       964  50    0 n
+     965   1 fm                                                966  28    0 n
+     967   1 ud INCOMEEV             ap                        968  25    0 n
+     970   1 vr EV                                             971  49    0 n
+     972   1 eq E_EV                                           975  41    0 n
+     977   1 vr WEV                                            978  47    0 n
+     979   1 eq E_WEV                                          981  28    0 n
+     990   1 vr EV_ALT                                         991  58    0 n
+     992   1 eq E_EV_ALT                                      1005  38    0 n
+    1007   1 vr WEV_ALT                                       1008  63    0 n
+    1009   1 eq E_WEV_ALT                                     1011  36    0 n
+    1013   1 vr CNTpopr                                       1014  74    0 n
+    1015   1 eq E_CNTpopr                                     1017  45    0 n
+    1019   1 vr CNTalleffr                                    1020  78    0 n
+    1021   1 eq E_CNTalleffr                                  1024  73    0 n
+    1026   1 vr CNTalleffir                                   1028  64    0 n
+    1029   1 eq E_CNTalleffir_T                               1032  60    0 n
+    1034   1 vr CNTqimisr                                     1036  69    0 n
+    1037   1 eq E_CNTqimisr                                   1040  46    0 n
+    1042   1 vr pxwwld               1.0                      1043  42    0 n
+    1044   1 eq E_pxwwld                                      1047  28    0 n
+    1049   1 vr CNTtotr                                       1051  69    0 n
+    1052   1 eq E_CNTtotr                                     1056  73    0 n
+    1058   1 vr CNTcgdsr                                      1059  80    0 n
+    1060   1 eq E_CNTcgdsr                                    1063  76    0 n
+    1065   1 vr CNTendwr                                      1066  71    0 n
+    1067   1 eq E_CNTendwr                                    1071  42    0 n
+    1073   1 vr CNTendwir                                     1074  72    0 n
+    1075   1 eq E_CNTendwir                                   1078  42    0 n
+    1080   1 vr CNTtechr                                      1081  72    0 n
+    1082   1 eq E_CNTtechr                                    1085  62    0 n
+    1087   1 vr CNTtech_amsr                                  1088  79    0 n
+    1089   1 eq E_CNTtech_amsr                                1092  60    0 n
+    1094   1 vr CNTtech_amsirs                                1096  71    0 n
+    1097   1 eq E_CNTtech_amsirs                              1100  53    0 n
+    1125   1 vr rental                                        1126  59    0 n
+    1127   1 vr rorc                                          1128  65    0 n
+    1130   1 eq E_rental                                      1133  78    0 n
+    1135   1 cs GRNETRATIO                                    1136  73    0 n
+    1137   1 fm                                               1139  45    0 n
+    1141   1 eq RORCURRENT                                    1144  53    0 n
+    1147   1 vr ke                                            1148  47    0 n
+    1149   1 eq E_ke                                          1153  61    0 n
+    1155   1 vr rore                                          1156  66    0 n
+    1157   1 vr rorg                                          1158  56    0 n
+    1159   1 vr rorslack                                      1160  49    0 n
+    1161   1 vr globrorslack                                  1162  83    0 n
+    1164   1 cs RORFLEX                                       1166  77    0 n
+    1167   1 rd RORFLEX              a                        1167  46    0 n
+    1177   1 eq E_rorslack                                    1180  55    0 n
+    1182   1 eq E_rore                                        1185  34    0 n
+    1187   1 eq E_rorg                                        1189  71    0 n
+    1197   1 vr expand                                        1198  76    0 n
+    1200   1 eq E_expand                                      1203  37    0 n
+    1220   1 st ONE                                           1220  73    0 n
+    1220   1 fm                                               1220  73    0 n
+    1220   1 ss                                               1220  73    0 n
+    1221   1 st REGBUTONE                                     1221  62    0 n
+    1221   1 ss                                               1221  62    0 n
+    1223   1 vr DTBALR                                        1224  70    0 n
+    1225   1 eq E_DTBALR                                      1228  66    0 n
+    1225   1 en E_DTBALR                                      1228  66    0 n
 #GPVER
   121004
 #PRVER
